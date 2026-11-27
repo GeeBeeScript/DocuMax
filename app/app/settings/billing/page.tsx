@@ -11,6 +11,7 @@ import { hasRole } from "@/lib/auth/roles";
 import { requireActiveOrg } from "@/lib/auth/session";
 import { PLANS } from "@/lib/billing/plans";
 import { monthPeriod, shiftMonth } from "@/lib/calc/period";
+import { getUsdRates } from "@/lib/fx/rates";
 
 export const metadata: Metadata = { title: billingCopy.title };
 
@@ -22,7 +23,11 @@ export default async function BillingPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const ctx = await requireActiveOrg();
-  const [state, params] = await Promise.all([getBillingState(ctx.org.id), searchParams]);
+  const [state, params, rates] = await Promise.all([
+    getBillingState(ctx.org.id),
+    searchParams,
+    getUsdRates(),
+  ]);
   const owner = hasRole(ctx.role, ["owner"]);
   const { usage } = state;
   const plan = PLANS[usage.plan];
@@ -32,13 +37,18 @@ export default async function BillingPage({
 
   return (
     <div className="flex flex-col gap-6">
-      <RealtimeRefresh orgId={ctx.org.id} tables={["subscriptions"]} active={params.checkout === "success"} />
+      <RealtimeRefresh
+        orgId={ctx.org.id}
+        tables={["subscriptions"]}
+        active={params.checkout === "success" || params.changed === "1"}
+      />
       <PageHeader
         title={billingCopy.title}
         description={billingCopy.description}
         actions={owner && state.hasCustomer && <ManageBillingButton />}
       />
       {params.checkout === "success" && <FormAlert tone="success">{billingCopy.checkoutSuccess}</FormAlert>}
+      {params.changed === "1" && <FormAlert tone="success">{billingCopy.changed}</FormAlert>}
       {state.paymentFailed && <FormAlert tone="danger">{billingCopy.paymentFailed}</FormAlert>}
       {!owner && <FormAlert tone="info">{billingCopy.ownersOnly}</FormAlert>}
 
@@ -58,7 +68,11 @@ export default async function BillingPage({
           </p>
           {periodEnd && usage.plan !== "free" && (
             <p className="text-sm text-muted-foreground">
-              {state.cancelAtPeriodEnd ? billingCopy.ends(periodEnd) : billingCopy.renews(periodEnd)}
+              {state.status === "trialing" && !state.hasCustomer
+                ? billingCopy.trialEnds(periodEnd)
+                : state.cancelAtPeriodEnd
+                  ? billingCopy.ends(periodEnd)
+                  : billingCopy.renews(periodEnd)}
             </p>
           )}
         </div>
@@ -82,7 +96,7 @@ export default async function BillingPage({
         </div>
       </section>
 
-      <PlanPicker current={usage.plan} canManage={owner} />
+      <PlanPicker current={usage.plan} canManage={owner} rates={rates} />
     </div>
   );
 }

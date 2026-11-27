@@ -7,15 +7,26 @@ import { PillButton } from "@/components/brand/pill-button";
 import { billingCopy } from "@/content/app";
 import { planCards } from "@/content/pricing";
 import { PLANS, type BillingInterval, type PlanId } from "@/lib/billing/plans";
-import { formatCents } from "@/lib/calc/money";
+import { CurrencySelect, useDisplayCurrency } from "@/components/app/currency-select";
+import type { FxRates } from "@/lib/fx/currencies";
+import { displayPrice } from "@/lib/fx/display";
 import { cn } from "@/lib/utils";
 import { openBillingPortal, startCheckout } from "../actions";
 
 const ORDER: PlanId[] = ["free", "pro", "business", "enterprise"];
 
-/** Plan cards with a monthly/yearly toggle. Owners go to Stripe Checkout (or the portal when already paying). */
-export function PlanPicker({ current, canManage }: { current: PlanId; canManage: boolean }) {
+/** Plan cards with a monthly/yearly toggle. Owners go to Paddle checkout (or switch plans in place when already paying). */
+export function PlanPicker({
+  current,
+  canManage,
+  rates = null,
+}: {
+  current: PlanId;
+  canManage: boolean;
+  rates?: FxRates | null;
+}) {
   const [interval, setInterval] = useState<BillingInterval>("monthly");
+  const [currency, setCurrency] = useDisplayCurrency(rates);
   const [pending, startTransition] = useTransition();
   const go = (action: () => ReturnType<typeof openBillingPortal>) =>
     startTransition(async () => {
@@ -27,26 +38,29 @@ export function PlanPicker({ current, canManage }: { current: PlanId; canManage:
 
   return (
     <div className="flex flex-col gap-4">
-      <div
-        role="radiogroup"
-        aria-label="Billing interval"
-        className="flex gap-1 self-start rounded-full bg-gray-100 p-1"
-      >
-        {(["monthly", "yearly"] as const).map((i) => (
-          <button
-            key={i}
-            type="button"
-            role="radio"
-            aria-checked={interval === i}
-            onClick={() => setInterval(i)}
-            className={cn(
-              "h-8 rounded-full px-3 text-sm font-semibold text-ink-soft",
-              interval === i && "bg-paper text-ink shadow-sm",
-            )}
-          >
-            {billingCopy.intervals[i]}
-          </button>
-        ))}
+      <div className="flex flex-wrap items-center gap-3">
+        <div
+          role="radiogroup"
+          aria-label="Billing interval"
+          className="flex gap-1 self-start rounded-full bg-gray-100 p-1"
+        >
+          {(["monthly", "yearly"] as const).map((i) => (
+            <button
+              key={i}
+              type="button"
+              role="radio"
+              aria-checked={interval === i}
+              onClick={() => setInterval(i)}
+              className={cn(
+                "h-8 rounded-full px-3 text-sm font-semibold text-ink-soft",
+                interval === i && "bg-paper text-ink shadow-sm",
+              )}
+            >
+              {billingCopy.intervals[i]}
+            </button>
+          ))}
+        </div>
+        <CurrencySelect id="billing-currency" value={currency} onChange={setCurrency} rates={rates} />
       </div>
       <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         {ORDER.map((id) => {
@@ -71,9 +85,7 @@ export function PlanPicker({ current, canManage }: { current: PlanId; canManage:
               </div>
               <p className="text-sm text-muted-foreground">{card.tagline}</p>
               <p className="font-heading text-2xl font-extrabold">
-                {plan.price
-                  ? formatCents(plan.price[interval], "USD").replace(/\.00$/, "")
-                  : billingCopy.contact}
+                {plan.price ? displayPrice(plan.price[interval], currency, rates).text : billingCopy.contact}
                 {plan.price && plan.price.monthly > 0 && (
                   <span className="text-sm font-normal text-muted-foreground">
                     {" "}
@@ -117,6 +129,9 @@ export function PlanPicker({ current, canManage }: { current: PlanId; canManage:
           );
         })}
       </ul>
+      {rates && currency !== "USD" && (
+        <p className="text-xs text-muted-foreground">{billingCopy.currencyEstimate}</p>
+      )}
     </div>
   );
 }

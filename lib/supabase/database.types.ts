@@ -150,6 +150,25 @@ export type Database = {
           },
         ];
       };
+      billing_events: {
+        Row: {
+          id: string;
+          received_at: string;
+          type: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          id: string;
+          received_at?: string;
+          type: string;
+        };
+        Update: {
+          id?: string;
+          received_at?: string;
+          type?: string;
+        };
+        Relationships: [];
+      };
       document_pages: {
         Row: {
           created_at: string;
@@ -1082,28 +1101,11 @@ export type Database = {
           },
         ];
       };
-      stripe_events: {
-        Row: {
-          id: string;
-          received_at: string;
-          type: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          id: string;
-          received_at?: string;
-          type: string;
-        };
-        Update: {
-          id?: string;
-          received_at?: string;
-          type?: string;
-        };
-        Relationships: [];
-      };
       subscriptions: {
         Row: {
+          billing_customer_id: string | null;
           billing_interval: string | null;
+          billing_subscription_id: string | null;
           cancel_at_period_end: boolean;
           created_at: string;
           current_period_end: string | null;
@@ -1114,13 +1116,13 @@ export type Database = {
           payment_failed_at: string | null;
           plan: string;
           status: string;
-          stripe_customer_id: string | null;
-          stripe_subscription_id: string | null;
           updated_at: string;
         };
         ComputedFields: never;
         Insert: {
+          billing_customer_id?: string | null;
           billing_interval?: string | null;
+          billing_subscription_id?: string | null;
           cancel_at_period_end?: boolean;
           created_at?: string;
           current_period_end?: string | null;
@@ -1131,12 +1133,12 @@ export type Database = {
           payment_failed_at?: string | null;
           plan?: string;
           status?: string;
-          stripe_customer_id?: string | null;
-          stripe_subscription_id?: string | null;
           updated_at?: string;
         };
         Update: {
+          billing_customer_id?: string | null;
           billing_interval?: string | null;
+          billing_subscription_id?: string | null;
           cancel_at_period_end?: boolean;
           created_at?: string;
           current_period_end?: string | null;
@@ -1147,8 +1149,6 @@ export type Database = {
           payment_failed_at?: string | null;
           plan?: string;
           status?: string;
-          stripe_customer_id?: string | null;
-          stripe_subscription_id?: string | null;
           updated_at?: string;
         };
         Relationships: [
@@ -1167,6 +1167,22 @@ export type Database = {
             referencedColumns: ["plan"];
           },
         ];
+      };
+      trial_grants: {
+        Row: {
+          granted_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          granted_at?: string;
+          user_id: string;
+        };
+        Update: {
+          granted_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
       };
       usage_counters: {
         Row: {
@@ -1628,7 +1644,6 @@ export type Database = {
         };
         Returns: number;
       };
-      set_stripe_customer: { Args: { p_customer: string; p_org: string }; Returns: undefined };
       shares_org_with: { Args: { p_user: string }; Returns: boolean };
       slugify: { Args: { p_text: string }; Returns: string };
       start_import: {

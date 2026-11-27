@@ -59,7 +59,7 @@ describe("plan limits", () => {
     );
   });
 
-  it("org_usage reports plan, usage and seats; Stripe status decides the plan", async () => {
+  it("org_usage reports plan, usage and seats; the subscription status decides the plan", async () => {
     await setUsed(freeOrg, 3);
     const read = async () => (await owner.client.rpc("org_usage", { p_org: freeOrg }).single()).data!;
     expect(await read()).toMatchObject({
@@ -69,7 +69,7 @@ describe("plan limits", () => {
       seats_used: 2,
       seats_cap: 1,
     });
-    await setPlan(freeOrg, "pro", "past_due"); // Stripe still retrying: keep the plan
+    await setPlan(freeOrg, "pro", "past_due"); // payment being retried: keep the plan
     expect(await read()).toMatchObject({ plan: "pro", documents_cap: 500 });
     await setPlan(freeOrg, "pro", "canceled");
     expect(await read()).toMatchObject({ plan: "free" });

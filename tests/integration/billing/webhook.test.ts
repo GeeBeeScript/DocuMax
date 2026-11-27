@@ -1,62 +1,54 @@
 import { randomUUID } from "node:crypto";
-import Stripe from "stripe";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { signPaddleBody } from "@/lib/billing/paddle";
 import { adminClient, cleanup, createOrg, createUser, type TestUser } from "../helpers";
 
-process.env.STRIPE_WEBHOOK_SECRET = "whsec_test_documax";
-process.env.STRIPE_PRICE_PRO_MONTHLY = "price_pro_monthly";
-process.env.STRIPE_PRICE_BUSINESS_YEARLY = "price_business_yearly";
-const { POST } = await import("@/app/api/stripe/webhook/route");
+process.env.PADDLE_WEBHOOK_SECRET = "pdl_ntfset_test_documax";
+process.env.PADDLE_PRICE_PRO_MONTHLY = "pri_pro_monthly";
+process.env.PADDLE_PRICE_BUSINESS_YEARLY = "pri_business_yearly";
+const { POST } = await import("@/app/api/paddle/webhook/route");
 
 const admin = adminClient();
-const signer = new Stripe("sk_test_unused").webhooks;
 let owner: TestUser;
 let orgId: string;
-const customer = `cus_${randomUUID().slice(0, 8)}`;
+const customer = `ctm_${randomUUID().slice(0, 8)}`;
 const subscriptionId = `sub_${randomUUID().slice(0, 8)}`;
 
-/** A Stripe event, as Stripe would send it, signed with the test secret. */
-function post(event: Record<string, unknown>, secret = process.env.STRIPE_WEBHOOK_SECRET!) {
-  const payload = JSON.stringify({
-    object: "event",
-    api_version: "2025-08-27.basil",
-    livemode: false,
-    ...event,
-  });
+/** A Paddle notification, as Paddle would send it, signed with the test secret. */
+function post(event: Record<string, unknown>, secret = process.env.PADDLE_WEBHOOK_SECRET!) {
+  const payload = JSON.stringify({ notification_id: `ntf_${randomUUID()}`, ...event });
   return POST(
-    new Request("http://localhost/api/stripe/webhook", {
+    new Request("http://localhost/api/paddle/webhook", {
       method: "POST",
       body: payload,
-      headers: { "stripe-signature": signer.generateTestHeaderString({ payload, secret }) },
+      headers: { "paddle-signature": signPaddleBody(payload, secret) },
     }),
   );
 }
 const subscriptionEvent = (
   type: string,
-  created: number,
-  { price = "price_pro_monthly", interval = "month", status = "active", cancel = false } = {},
+  occurredAt: string,
+  {
+    price = "pri_pro_monthly",
+    interval = "month",
+    status = "active",
+    cancel = false,
+    customData = { org_id: orgId } as Record<string, unknown> | null,
+  } = {},
 ) => ({
-  id: `evt_${randomUUID()}`,
-  type,
-  created,
+  event_id: `evt_${randomUUID()}`,
+  event_type: type,
+  occurred_at: occurredAt,
   data: {
-    object: {
-      id: subscriptionId,
-      object: "subscription",
-      customer,
-      status,
-      cancel_at_period_end: cancel,
-      metadata: { org_id: orgId },
-      items: {
-        data: [
-          {
-            price: { id: price, metadata: {}, recurring: { interval } },
-            current_period_start: 1_793_491_200,
-            current_period_end: 1_796_083_200,
-          },
-        ],
-      },
-    },
+    id: subscriptionId,
+    status,
+    customer_id: customer,
+    custom_data: customData,
+    items: [
+      { price: { id: price, custom_data: null, billing_cycle: { interval, frequency: 1 } }, quantity: 1 },
+    ],
+    current_billing_period: { starts_at: "2026-11-01T00:00:00Z", ends_at: "2026-12-01T00:00:00Z" },
+    scheduled_change: cancel ? { action: "cancel", effective_at: "2026-12-01T00:00:00Z" } : null,
   },
 });
 const sub = async () =>
@@ -69,115 +61,104 @@ beforeAll(async () => {
 });
 afterAll(() => cleanup([orgId], [owner]));
 
-describe("Stripe webhook", () => {
-  it("rejects unsigned or wrongly signed requests", async () => {
+describe("Paddle webhook", () => {
+  it("rejects unsigned, wrongly signed and stale requests", async () => {
     expect((await POST(new Request("http://x", { method: "POST", body: "{}" }))).status).toBe(400);
-    expect(
-      (await post({ id: "evt_bad", type: "invoice.paid", created: 1, data: { object: {} } }, "whsec_wrong"))
-        .status,
-    ).toBe(400);
+    const event = subscriptionEvent("subscription.created", "2026-11-01T00:00:00Z");
+    expect((await post(event, "pdl_wrong")).status).toBe(400);
+    const payload = JSON.stringify(event);
+    const old = signPaddleBody(
+      payload,
+      process.env.PADDLE_WEBHOOK_SECRET!,
+      Math.floor(Date.now() / 1000) - 3600,
+    );
+    const res = await POST(
+      new Request("http://x", { method: "POST", body: payload, headers: { "paddle-signature": old } }),
+    );
+    expect(res.status).toBe(400);
+    expect(await sub()).toBeNull();
   });
 
-  it("checkout completion links the Stripe customer and subscription to the org", async () => {
-    const res = await post({
-      id: `evt_${randomUUID()}`,
-      type: "checkout.session.completed",
-      created: 1_793_491_100,
-      data: {
-        object: {
-          object: "checkout.session",
-          mode: "subscription",
-          client_reference_id: orgId,
-          customer,
-          subscription: subscriptionId,
-        },
-      },
-    });
-    expect(res.status).toBe(200);
-    expect(await sub()).toMatchObject({
-      stripe_customer_id: customer,
-      stripe_subscription_id: subscriptionId,
-      plan: "free",
-    });
-  });
-
-  it("subscription events set plan, interval, status and period; duplicates are ignored", async () => {
-    const created = subscriptionEvent("customer.subscription.created", 1_793_491_200);
+  it("subscription events set customer, plan, interval, status and period; duplicates are ignored", async () => {
+    const created = subscriptionEvent("subscription.created", "2026-11-01T00:00:00Z");
     expect((await post(created)).status).toBe(200);
     expect(await sub()).toMatchObject({
+      billing_customer_id: customer,
+      billing_subscription_id: subscriptionId,
       plan: "pro",
       billing_interval: "monthly",
       status: "active",
       current_period_end: "2026-12-01T00:00:00+00:00",
     });
     expect(await plan()).toBe("pro");
-    // Same event again (Stripe retries): processed once.
+    // Same event again (Paddle retries): processed once.
     await admin.from("subscriptions").update({ plan: "business" }).eq("org_id", orgId);
     expect((await post(created)).status).toBe(200);
     expect((await sub())?.plan).toBe("business");
     await admin.from("subscriptions").update({ plan: "pro" }).eq("org_id", orgId);
   });
 
-  it("applies upgrades and ignores events older than the last one applied", async () => {
+  it("applies plan changes and ignores events older than the last one applied", async () => {
     await post(
-      subscriptionEvent("customer.subscription.updated", 1_793_500_000, {
-        price: "price_business_yearly",
+      subscriptionEvent("subscription.updated", "2026-11-05T00:00:00Z", {
+        price: "pri_business_yearly",
         interval: "year",
       }),
     );
     expect(await sub()).toMatchObject({ plan: "business", billing_interval: "yearly" });
-    await post(
-      subscriptionEvent("customer.subscription.updated", 1_793_499_000, { price: "price_pro_monthly" }),
-    );
+    await post(subscriptionEvent("subscription.updated", "2026-11-04T00:00:00Z"));
     expect((await sub())?.plan).toBe("business");
   });
 
-  it("payment failures are flagged; cancellation at period end keeps the plan until Stripe deletes it", async () => {
-    await post({
-      id: `evt_${randomUUID()}`,
-      type: "invoice.payment_failed",
-      created: 1_793_600_000,
-      data: { object: { object: "invoice", customer } },
-    });
+  it("events without custom_data find the org by customer", async () => {
+    await post(
+      subscriptionEvent("subscription.updated", "2026-11-06T00:00:00Z", {
+        price: "pri_business_yearly",
+        interval: "year",
+        customData: null,
+      }),
+    );
+    expect((await sub())?.last_event_at).toBe("2026-11-06T00:00:00+00:00");
+  });
+
+  it("past due is flagged and keeps the plan; cancellation at period end keeps it until Paddle cancels", async () => {
+    const business = { price: "pri_business_yearly", interval: "year" };
+    await post(
+      subscriptionEvent("subscription.past_due", "2026-11-10T00:00:00Z", { ...business, status: "past_due" }),
+    );
     expect((await sub())?.payment_failed_at).not.toBeNull();
-    await post({
-      id: `evt_${randomUUID()}`,
-      type: "invoice.paid",
-      created: 1_793_600_100,
-      data: { object: { object: "invoice", customer } },
-    });
+    expect(await plan()).toBe("business");
+    await post(subscriptionEvent("subscription.updated", "2026-11-11T00:00:00Z", business));
     expect((await sub())?.payment_failed_at).toBeNull();
 
     await post(
-      subscriptionEvent("customer.subscription.updated", 1_793_700_000, {
-        price: "price_business_yearly",
-        interval: "year",
-        cancel: true,
-      }),
+      subscriptionEvent("subscription.updated", "2026-11-12T00:00:00Z", { ...business, cancel: true }),
     );
     expect(await sub()).toMatchObject({ cancel_at_period_end: true, status: "active" });
     expect(await plan()).toBe("business");
     await post(
-      subscriptionEvent("customer.subscription.deleted", 1_796_083_200, {
-        price: "price_business_yearly",
-        interval: "year",
-        status: "canceled",
-      }),
+      subscriptionEvent("subscription.canceled", "2026-12-01T00:00:00Z", { ...business, status: "canceled" }),
     );
     expect((await sub())?.status).toBe("canceled");
     expect(await plan()).toBe("free");
   });
 
-  it("unknown prices and unrelated events change nothing", async () => {
+  it("unknown prices, malformed data and unrelated events change nothing", async () => {
     const before = await sub();
     await post(
-      subscriptionEvent("customer.subscription.updated", 1_799_000_000, { price: "price_someone_else" }),
+      subscriptionEvent("subscription.updated", "2027-01-01T00:00:00Z", { price: "pri_someone_else" }),
     );
     await post({
-      id: `evt_${randomUUID()}`,
-      type: "customer.created",
-      created: 1_799_000_001,
-      data: { object: {} },
+      event_id: `evt_${randomUUID()}`,
+      event_type: "subscription.updated",
+      occurred_at: "2027-01-02T00:00:00Z",
+      data: { id: "x" },
+    });
+    await post({
+      event_id: `evt_${randomUUID()}`,
+      event_type: "customer.created",
+      occurred_at: "2027-01-03T00:00:00Z",
+      data: {},
     });
     expect(await sub()).toEqual(before);
   });

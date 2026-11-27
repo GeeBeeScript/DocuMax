@@ -9,6 +9,8 @@ describe("securityHeaders", () => {
     const h = securityHeaders({ supabaseUrl: "https://abc.supabase.co", dev: false });
     expect(csp(h)).toContain("connect-src 'self' https://abc.supabase.co wss://abc.supabase.co");
     expect(csp(h)).toContain("frame-ancestors 'none'");
+    expect(csp(h)).toContain("script-src 'self' 'unsafe-inline' https://cdn.paddle.com");
+    expect(csp(h)).toContain("frame-src 'self' blob: https://*.paddle.com");
     expect(csp(h)).toContain("object-src 'none'");
     expect(csp(h)).not.toContain("unsafe-eval");
     expect(h.find((x) => x.key === "Strict-Transport-Security")).toBeDefined();

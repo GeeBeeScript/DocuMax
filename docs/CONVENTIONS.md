@@ -52,7 +52,7 @@ lib/                   → nothing UI
   1. parse input with zod, 2. get user + active org, 3. check role (`assertRole`), 4. perform the write (RLS also
      enforces), 5. `revalidatePath`/`revalidateTag`, 6. return a typed `ActionResult<T>`
      (`{ ok: true, data } | { ok: false, error, fieldErrors? }`).
-- **Route Handlers** only for: webhooks (Stripe), file downloads/streams, upload confirmation callbacks, health.
+- **Route Handlers** only for: webhooks (Paddle), file downloads/streams, upload confirmation callbacks, health.
 - Never call the service-role client from actions that run on behalf of a user.
 
 ## Forms

@@ -1,9 +1,14 @@
 import { expect, test } from "@playwright/test";
-import { orgOfOwner, setDocumentsUsed } from "./support/admin";
+import { endTrial, orgOfOwner, setDocumentsUsed } from "./support/admin";
 
-/** Free plan limits in the app. Stripe itself is never called from E2E (webhooks are covered by integration tests). */
+/**
+ * The free trial, then Free plan limits in the app. Paddle itself is never called from E2E (webhooks and actions are
+ * covered by integration tests).
+ */
 
-test("free plan: usage meter, over-limit dialog, seat limit, billing page", async ({ page }) => {
+test("free trial, then free plan: usage meter, over-limit dialog, seat limit, billing page", async ({
+  page,
+}) => {
   const email = `billing-${Date.now()}@example.test`;
   await page.goto("/signup");
   await page.getByLabel("Full name").fill("Bo Billing");
@@ -15,12 +20,21 @@ test("free plan: usage meter, over-limit dialog, seat limit, billing page", asyn
   await page.getByRole("button", { name: "Create organization" }).click();
   await expect(page).toHaveURL(/\/onboarding\/invite$/);
 
-  // One seat on Free: inviting is refused with an upgrade hint.
+  // A new organization starts with a month of Pro, no card needed.
+  const orgId = await orgOfOwner(email);
+  await page.goto("/app/settings/billing");
+  const current = page.getByRole("region", { name: "Current plan" });
+  await expect(current).toContainText("Pro");
+  await expect(current).toContainText("Free trial ends");
+  await expect(current).toContainText("of 500");
+
+  // When the trial ends the org is on Free. One seat: inviting is refused with an upgrade hint.
+  await endTrial(orgId);
+  await page.goto("/onboarding/invite");
   await page.getByLabel("Email").fill("teammate@example.test");
   await page.getByRole("button", { name: "Create invite link" }).click();
   await expect(page.getByText(/Your plan includes 1 seat/)).toBeVisible();
 
-  const orgId = await orgOfOwner(email);
   await setDocumentsUsed(orgId, 24);
   await page.goto("/app/documents");
   await expect(page.getByRole("meter", { name: "24 of 25 documents used this month" }).first()).toBeVisible();
@@ -47,7 +61,7 @@ test("free plan: usage meter, over-limit dialog, seat limit, billing page", asyn
   await expect(page.getByRole("region", { name: "Current plan" })).toContainText("Free");
   await expect(page.getByRole("region", { name: "Current plan" })).toContainText("25 of 25");
 
-  // Without Stripe keys, upgrading explains instead of failing.
+  // Without Paddle keys, upgrading explains instead of failing.
   await page.getByRole("button", { name: "Upgrade to Pro" }).click();
   await expect(page.getByText("Billing isn't set up yet.")).toBeVisible();
 });

@@ -5,7 +5,7 @@ import type { Database } from "./database.types";
 /**
  * Service-role client — BYPASSES RLS.
  *
- * Allowed only in: the worker, Stripe webhooks, and test setup.
+ * Allowed only in: the worker, billing (Paddle) webhooks, and test setup.
  * Never import from Client Components or user-facing Server Actions.
  * Every query made with it MUST filter by an explicit `org_id`
  * (see docs/MULTI_TENANCY.md → "Service-role rules"). Phase 2 wraps this in

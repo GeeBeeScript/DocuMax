@@ -22,7 +22,7 @@ export interface BillingState {
   hasCustomer: boolean;
 }
 
-/** This month's usage and the effective plan (members; the database decides the plan from Stripe's status). */
+/** This month's usage and the effective plan (members; the database decides the plan from the subscription status and trial end). */
 export async function getUsage(orgId: string): Promise<Usage> {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.rpc("org_usage", { p_org: orgId }).single();
@@ -44,7 +44,7 @@ export async function getBillingState(orgId: string): Promise<BillingState> {
     supabase
       .from("subscriptions")
       .select(
-        "status, billing_interval, current_period_end, cancel_at_period_end, payment_failed_at, stripe_customer_id",
+        "status, billing_interval, current_period_end, cancel_at_period_end, payment_failed_at, billing_customer_id",
       )
       .eq("org_id", orgId)
       .maybeSingle(),
@@ -56,6 +56,6 @@ export async function getBillingState(orgId: string): Promise<BillingState> {
     currentPeriodEnd: sub?.current_period_end ?? null,
     cancelAtPeriodEnd: sub?.cancel_at_period_end ?? false,
     paymentFailed: !!sub?.payment_failed_at,
-    hasCustomer: !!sub?.stripe_customer_id,
+    hasCustomer: !!sub?.billing_customer_id,
   };
 }

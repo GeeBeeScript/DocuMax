@@ -5,7 +5,7 @@
 ## Scope
 
 - E2E suite (Playwright): full happy path (sign up → org → upload → review → approve → statement → download),
-  role restrictions, billing upgrade (Stripe test mode).
+  role restrictions, billing upgrade (payment provider test mode).
 - Observability: Sentry (web + worker), pino logs, BullMQ dashboard (admin-only) or metrics, `/api/health`.
 - Security: rate limiting (uploads, auth, actions) via Upstash Ratelimit; security headers/CSP; signed URL TTL
   review; dependency audit; run the `security-review` skill; secrets rotation doc.
@@ -45,5 +45,5 @@
       integration + component tests. Backup verification procedure in the runbook.
 - [x] Legal: Terms and Privacy pages (drafts) in the footer and sitemap; no analytics, so no cookie banner.
 - [ ] **Needs the owner (not code):** production accounts and secrets (Vercel, Railway/Fly, Supabase project,
-      Upstash, Sentry DSN, Stripe — see Phase 10), GitHub Actions secrets for `deploy.yml`, legal review of the
+      Upstash, Sentry DSN, Paddle — see ADR-025), GitHub Actions secrets for `deploy.yml`, legal review of the
       Terms and Privacy drafts, and the decision to upgrade to Next 16.

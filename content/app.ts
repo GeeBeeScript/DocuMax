@@ -815,7 +815,7 @@ export const billingCopy = {
   status: {
     none: "",
     active: "Active",
-    trialing: "Trial",
+    trialing: "Free trial",
     past_due: "Payment failed — update your card",
     canceled: "Canceled",
     unpaid: "Unpaid",
@@ -846,7 +846,15 @@ export const billingCopy = {
   manage: "Manage billing",
   contact: "Contact sales",
   yourPlan: "Your plan",
-  checkoutSuccess: "Thanks! Your plan updates as soon as Stripe confirms the payment.",
+  checkoutSuccess: "Thanks! Your plan updates as soon as Paddle confirms the payment.",
+  changed: "Plan change requested — it shows here as soon as Paddle confirms it.",
+  checkoutTitle: "Checkout",
+  currencyEstimate:
+    "Estimates at today's exchange rate. You're charged in US dollars, or in your local currency at checkout where available.",
+  checkoutLoading: "Opening the secure checkout…",
+  checkoutFailed:
+    "The checkout couldn't load. Check your connection or ad blocker, then try again from Billing.",
+  trialEnds: (date: string) => `Free trial ends ${date} — choose a plan to keep Pro`,
   overLimit: {
     title: "Monthly limit reached",
     body: (plan: string, cap: number) =>

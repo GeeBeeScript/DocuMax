@@ -10,7 +10,7 @@ test.describe("marketing site", () => {
     await expect(page.getByRole("article", { name: "Pro" })).toBeVisible();
 
     await page.getByRole("radio", { name: "Monthly" }).click();
-    await expect(page.getByRole("article", { name: "Pro" }).getByText("$49")).toBeVisible();
+    await expect(page.getByRole("article", { name: "Pro" }).getByText("$15", { exact: true })).toBeVisible();
 
     await page.goto("/");
     await page.getByLabel("Work email").fill("owner@example.com");

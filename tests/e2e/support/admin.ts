@@ -3,7 +3,7 @@ import { config } from "dotenv";
 
 /**
  * E2E-only service-role helpers (tests may use the service role — AGENTS.md non-negotiable 1). They stand in for
- * Stripe, which E2E never calls: an org's plan is set as if the webhook had arrived.
+ * Paddle, which E2E never calls: an org's plan is set as if the webhook had arrived.
  */
 config({ path: ".env.local", quiet: true });
 config({ path: ".env", quiet: true });
@@ -31,7 +31,16 @@ export async function orgOfOwner(email: string): Promise<string> {
 export async function setPlan(orgId: string, plan: "free" | "pro" | "business" | "enterprise") {
   const { error } = await admin()
     .from("subscriptions")
-    .upsert({ org_id: orgId, plan, status: "active" }, { onConflict: "org_id" });
+    .upsert(
+      { org_id: orgId, plan, status: "active", current_period_start: null, current_period_end: null },
+      { onConflict: "org_id" },
+    );
+  if (error) throw error;
+}
+
+/** Ends the free trial a new org starts with: the org is on Free. */
+export async function endTrial(orgId: string) {
+  const { error } = await admin().from("subscriptions").delete().eq("org_id", orgId);
   if (error) throw error;
 }
 

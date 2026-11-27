@@ -15,18 +15,18 @@
    └── Realtime subscription ◄── Supabase Realtime (documents.status)
 ```
 
-| Concern       | Choice                                                                      |
-| ------------- | --------------------------------------------------------------------------- |
-| Web           | Next.js 15 App Router at repo root, deployed on Vercel                      |
-| Backend logic | Server Actions (mutations), Route Handlers (webhooks, file downloads)       |
-| Long work     | Node worker in `worker/` (BullMQ), Docker image on Railway or Fly.io        |
-| Queue         | Redis (Upstash in prod, Docker locally)                                     |
-| DB / Auth     | Supabase Postgres + Supabase Auth via `@supabase/ssr`                       |
-| Files         | Supabase Storage (S3-compatible); private buckets; signed URLs              |
-| Live status   | Supabase Realtime on `documents` (RLS-filtered)                             |
-| AI            | Vercel AI SDK, provider set by `AI_PROVIDER`/`AI_MODEL` (`lib/ai/provider`) |
-| PDF           | HTML templates → Playwright Chromium `page.pdf()` in the worker             |
-| Payments      | Stripe Checkout + Customer Portal + signed webhook (`/api/stripe/webhook`)  |
+| Concern       | Choice                                                                                           |
+| ------------- | ------------------------------------------------------------------------------------------------ |
+| Web           | Next.js 15 App Router at repo root, deployed on Vercel                                           |
+| Backend logic | Server Actions (mutations), Route Handlers (webhooks, file downloads)                            |
+| Long work     | Node worker in `worker/` (BullMQ), Docker image on Railway or Fly.io                             |
+| Queue         | Redis (Upstash in prod, Docker locally)                                                          |
+| DB / Auth     | Supabase Postgres + Supabase Auth via `@supabase/ssr`                                            |
+| Files         | Supabase Storage (S3-compatible); private buckets; signed URLs                                   |
+| Live status   | Supabase Realtime on `documents` (RLS-filtered)                                                  |
+| AI            | Vercel AI SDK, provider set by `AI_PROVIDER`/`AI_MODEL` (`lib/ai/provider`)                      |
+| PDF           | HTML templates → Playwright Chromium `page.pdf()` in the worker                                  |
+| Payments      | Paddle (merchant of record): checkout + customer portal + signed webhook (`/api/paddle/webhook`) |
 
 No separate Node API server: Next.js covers request/response work; the worker covers everything long-running
 (see ADR-002).

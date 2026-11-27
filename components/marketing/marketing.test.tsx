@@ -180,9 +180,42 @@ describe("PricingCards", () => {
   it("defaults to yearly prices and switches to monthly", () => {
     render(<PricingCards cards={planCards} />);
     const pro = screen.getByRole("article", { name: "Pro" });
-    expect(within(pro).getByText("$39")).toBeInTheDocument();
+    expect(within(pro).getByText("$12.50")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("radio", { name: "Monthly" }));
-    expect(within(pro).getByText("$49")).toBeInTheDocument();
+    expect(within(pro).getByText("$15")).toBeInTheDocument();
+    expect(within(screen.getByRole("article", { name: "Business" })).getByText("$45")).toBeInTheDocument();
+  });
+
+  it("is in USD with no currency picker when there are no rates", () => {
+    render(<PricingCards cards={planCards} />);
+    expect(screen.queryByRole("combobox", { name: "Currency" })).toBeNull();
+  });
+
+  it("converts to the chosen currency at today's rate, with a note and attribution", () => {
+    window.localStorage.clear();
+    const rates = {
+      updatedAt: "2026-11-26T00:00:00.000Z",
+      rates: { USD: 1_000_000, EUR: 920_000, NGN: 1_532_420_000 },
+    };
+    render(<PricingCards cards={planCards} rates={rates} />);
+    const pro = screen.getByRole("article", { name: "Pro" });
+    const select = screen.getByRole("combobox", { name: "Currency" });
+    expect(select).toHaveValue("USD"); // dollars by default
+    expect(
+      within(select)
+        .getAllByRole("option")
+        .map((o) => o.getAttribute("value")),
+    ).toEqual(["USD", "EUR", "NGN"]);
+    fireEvent.change(select, { target: { value: "EUR" } });
+    expect(within(pro).getByText("≈ €12")).toBeInTheDocument(); // $12.50 yearly-equivalent × 0.92 = €11.50 → €12
+    expect(
+      screen.getByText(/Prices in EUR are estimates at the exchange rate of Nov 26, 2026/),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Rates by Exchange Rate API" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("radio", { name: "Monthly" }));
+    expect(within(pro).getByText("≈ €14")).toBeInTheDocument();
+    expect(within(screen.getByRole("article", { name: "Free" })).getByText("€0")).toBeInTheDocument();
+    expect(window.localStorage.getItem("documax.currency")).toBe("EUR");
   });
 
   it("shows caps from the plan catalogue", () => {

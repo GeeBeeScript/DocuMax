@@ -86,7 +86,8 @@ Both are served by one data model: an org chooses a **mode** (`property` or `job
 
 ### R9 Billing & usage limits
 
-- Plans with a monthly document cap; Stripe subscriptions (Checkout + Customer Portal).
+- Plans with a monthly document cap; Paddle subscriptions (checkout + customer portal), priced in USD with
+  currency estimates on the pricing page; a one-month Pro trial for new organizations (ADR-025).
 - Usage meter in the app; uploads blocked with a clear upgrade path when the cap is reached.
 
 | Plan (placeholder) | Docs / month | Seats | Price |

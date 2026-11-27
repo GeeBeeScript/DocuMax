@@ -1,28 +1,35 @@
 "use server";
 
+import { z } from "zod";
 import { RATE_LIMITED } from "@/lib/security/rate-limit";
 import { allow } from "@/lib/security/rate-limit.server";
 import { billingCopy } from "@/content/app";
 import { fail, failCode, invalid, ok, type ActionResult } from "@/lib/actions/result";
 import { ForbiddenError, hasRole } from "@/lib/auth/roles";
 import { requireActiveOrg } from "@/lib/auth/session";
-import { BillingNotConfigured, priceIdFor, stripe } from "@/lib/billing/stripe";
+import { BillingNotConfigured, billingConfigured, paddleApi, priceIdFor } from "@/lib/billing/paddle";
+import { PLAN_IDS } from "@/lib/billing/plans";
 import { clientEnv } from "@/lib/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { CheckoutSchema } from "./schema";
 
 /*
- * Billing Server Actions (owners only — PRD). Both return a Stripe-hosted URL the browser goes to; the plan itself
- * changes only when the signed webhook arrives (lib/billing/sync.ts), never from these actions.
+ * Billing Server Actions (owners only — PRD). They return a URL the browser goes to: Paddle checkout, the Paddle
+ * customer portal, or back to the billing page after a plan change. The plan itself changes only when the signed
+ * webhook arrives (lib/billing/sync.ts), never from these actions.
  */
 
 const BILLING_PATH = "/app/settings/billing";
-const ACTIVE = new Set(["active", "trialing", "past_due"]);
+/** A Paddle subscription in these states can be changed in place instead of buying a second one. */
+const CHANGEABLE = new Set(["active", "trialing", "past_due"]);
+
+const Transaction = z.object({ id: z.string(), checkout: z.object({ url: z.string().nullish() }).nullish() });
+const PortalSession = z.object({ urls: z.object({ general: z.object({ overview: z.string() }) }) });
 
 function billingError(error: unknown) {
   if (error instanceof BillingNotConfigured)
     return failCode("billing_not_configured", billingCopy.notConfigured);
-  console.error("stripe call failed", { message: (error as Error).message });
+  console.error("paddle call failed", { message: (error as Error).message });
   return fail("Couldn't reach the payment provider. Please try again.");
 }
 
@@ -31,69 +38,56 @@ async function ownerContext() {
   return hasRole(ctx.role, ["owner"]) ? ctx : null;
 }
 
-/** Stripe Checkout for a paid plan, or the Customer Portal when the org already pays (plan changes happen there). */
+/**
+ * Buy a paid plan (Paddle checkout for a new transaction), or — when the org already has a Paddle subscription —
+ * switch it to the new plan/interval in place: upgrades are charged pro rata now, downgrades are credited on the
+ * next bill.
+ */
 export async function startCheckout(input: unknown): Promise<ActionResult<{ url: string }>> {
   const parsed = CheckoutSchema.safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
   const ctx = await ownerContext();
   if (!ctx) return fail(new ForbiddenError().message);
   if (!(await allow("billing", ctx.userId))) return fail(RATE_LIMITED);
-  let api: ReturnType<typeof stripe>;
-  try {
-    api = stripe(); // not configured → say so before anything else
-  } catch (error) {
-    return billingError(error);
-  }
+  if (!billingConfigured()) return billingError(new BillingNotConfigured());
   const price = priceIdFor(parsed.data.plan, parsed.data.interval);
   if (!price) return fail(billingCopy.notAvailable);
 
   const supabase = await createSupabaseServerClient();
   const { data: sub } = await supabase
     .from("subscriptions")
-    .select("stripe_customer_id, status, stripe_subscription_id")
+    .select("billing_customer_id, billing_subscription_id, status, plan")
     .eq("org_id", ctx.org.id)
     .maybeSingle();
-  const appUrl = clientEnv().NEXT_PUBLIC_APP_URL;
   try {
-    let customer = sub?.stripe_customer_id ?? null;
-    if (customer && sub?.stripe_subscription_id && ACTIVE.has(sub.status)) {
-      const portal = await api.billingPortal.sessions.create({
-        customer,
-        return_url: `${appUrl}${BILLING_PATH}`,
+    if (sub?.billing_subscription_id && CHANGEABLE.has(sub.status)) {
+      const upgrade = PLAN_IDS.indexOf(parsed.data.plan) > PLAN_IDS.indexOf(sub.plan as never);
+      await paddleApi(`/subscriptions/${encodeURIComponent(sub.billing_subscription_id)}`, z.unknown(), {
+        method: "PATCH",
+        body: {
+          items: [{ price_id: price, quantity: 1 }],
+          proration_billing_mode: upgrade ? "prorated_immediately" : "prorated_next_billing_period",
+        },
       });
-      return ok({ url: portal.url });
+      return ok({ url: `${BILLING_PATH}?changed=1` });
     }
-    if (!customer) {
-      const created = await api.customers.create({
-        name: ctx.org.name,
-        email: ctx.email,
-        metadata: { org_id: ctx.org.id },
-      });
-      customer = created.id;
-      const { error } = await supabase.rpc("set_stripe_customer", {
-        p_org: ctx.org.id,
-        p_customer: customer,
-      });
-      if (error) return fail("Something went wrong. Please try again.");
-    }
-    const session = await api.checkout.sessions.create({
-      mode: "subscription",
-      customer,
-      client_reference_id: ctx.org.id,
-      line_items: [{ price, quantity: 1 }],
-      subscription_data: { metadata: { org_id: ctx.org.id } },
-      allow_promotion_codes: true,
-      success_url: `${appUrl}${BILLING_PATH}?checkout=success`,
-      cancel_url: `${appUrl}${BILLING_PATH}`,
+    const transaction = await paddleApi("/transactions", Transaction, {
+      method: "POST",
+      body: {
+        items: [{ price_id: price, quantity: 1 }],
+        custom_data: { org_id: ctx.org.id },
+        ...(sub?.billing_customer_id ? { customer_id: sub.billing_customer_id } : {}),
+        checkout: { url: `${clientEnv().NEXT_PUBLIC_APP_URL}/app/checkout` },
+      },
     });
-    if (!session.url) return fail("Couldn't reach the payment provider. Please try again.");
-    return ok({ url: session.url });
+    if (!transaction.checkout?.url) return fail("Couldn't reach the payment provider. Please try again.");
+    return ok({ url: transaction.checkout.url });
   } catch (error) {
     return billingError(error);
   }
 }
 
-/** Stripe Customer Portal: card, invoices, plan changes and cancellation (downgrades apply at period end). */
+/** Paddle customer portal: payment method, invoices and cancellation (cancellations apply at period end). */
 export async function openBillingPortal(): Promise<ActionResult<{ url: string }>> {
   const ctx = await ownerContext();
   if (!ctx) return fail(new ForbiddenError().message);
@@ -101,16 +95,20 @@ export async function openBillingPortal(): Promise<ActionResult<{ url: string }>
   const supabase = await createSupabaseServerClient();
   const { data: sub } = await supabase
     .from("subscriptions")
-    .select("stripe_customer_id")
+    .select("billing_customer_id, billing_subscription_id")
     .eq("org_id", ctx.org.id)
     .maybeSingle();
-  if (!sub?.stripe_customer_id) return fail("There's no billing account yet — choose a plan first.");
+  if (!sub?.billing_customer_id) return fail("There's no billing account yet — choose a plan first.");
   try {
-    const portal = await stripe().billingPortal.sessions.create({
-      customer: sub.stripe_customer_id,
-      return_url: `${clientEnv().NEXT_PUBLIC_APP_URL}${BILLING_PATH}`,
-    });
-    return ok({ url: portal.url });
+    const session = await paddleApi(
+      `/customers/${encodeURIComponent(sub.billing_customer_id)}/portal-sessions`,
+      PortalSession,
+      {
+        method: "POST",
+        body: sub.billing_subscription_id ? { subscription_ids: [sub.billing_subscription_id] } : {},
+      },
+    );
+    return ok({ url: session.urls.general.overview });
   } catch (error) {
     return billingError(error);
   }

@@ -42,7 +42,7 @@ export const terms: LegalDocument = {
     {
       heading: "Plans, billing and limits",
       paragraphs: [
-        "Paid plans renew automatically each month or year until canceled. Payments are processed by Stripe. Cancellations and downgrades take effect at the end of the current period.",
+        "Paid plans renew automatically each month or year until canceled. Payments are processed by Paddle.com, our reseller and merchant of record, which also handles sales tax and VAT. Cancellations and downgrades take effect at the end of the current period.",
         "Each plan includes a monthly number of documents and seats. When a limit is reached, new uploads or invites are paused until the next month or an upgrade.",
       ],
     },
@@ -91,7 +91,7 @@ export const privacy: LegalDocument = {
     {
       heading: "Service providers",
       paragraphs: [
-        "Supabase (database, authentication, file storage), Vercel and our worker host (application hosting), Upstash (queues), Stripe (payments), Sentry (error reports, scrubbed of personal details), and an AI model provider for extraction, configured so prompts are not retained or used for training.",
+        "Supabase (database, authentication, file storage), Vercel and our worker host (application hosting), Upstash (queues), Paddle (payments, as merchant of record), Sentry (error reports, scrubbed of personal details), and an AI model provider for extraction, configured so prompts are not retained or used for training.",
       ],
     },
     {

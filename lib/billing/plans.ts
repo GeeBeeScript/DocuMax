@@ -1,7 +1,7 @@
 /**
- * Plan catalogue — single source of truth for document caps, seats and list prices.
- * Used by the pricing page now and by quota enforcement + Stripe in Phase 10.
- * Prices are per organization per month, in cents. PLACEHOLDER prices — confirm before launch.
+ * Plan catalogue — single source of truth for document caps, seats and list prices (pricing page, billing page,
+ * quota enforcement mirror in `plan_limits`). Prices are per organization, in US cents, as a monthly equivalent:
+ * yearly = 10 × monthly billed once a year (two months free). The Paddle prices (dashboard) must match them.
  */
 import { cents, type Cents } from "@/lib/calc/money";
 
@@ -9,6 +9,12 @@ export const PLAN_IDS = ["free", "pro", "business", "enterprise"] as const;
 export type PlanId = (typeof PLAN_IDS)[number];
 
 export type BillingInterval = "monthly" | "yearly";
+
+/** Prices are set and charged in this currency; the pricing page can show estimates in others (lib/fx). */
+export const BASE_CURRENCY = "USD";
+
+/** New organizations (a user's first) get this plan free for one month — `start_trial()` in the database. */
+export const TRIAL = { plan: "pro", months: 1 } as const;
 
 export interface Plan {
   id: PlanId;
@@ -34,14 +40,14 @@ export const PLANS: Record<PlanId, Plan> = {
     name: "Pro",
     documentsPerMonth: 500,
     seats: 5,
-    price: { monthly: cents(4900), yearly: cents(3900) },
+    price: { monthly: cents(1500), yearly: cents(1250) },
   },
   business: {
     id: "business",
     name: "Business",
     documentsPerMonth: 2500,
     seats: 20,
-    price: { monthly: cents(14900), yearly: cents(11900) },
+    price: { monthly: cents(4500), yearly: cents(3750) },
   },
   enterprise: {
     id: "enterprise",

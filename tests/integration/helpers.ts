@@ -58,7 +58,8 @@ export async function createUser(label: string): Promise<TestUser> {
 
 /**
  * Creates an org through the real RPC (the caller becomes its owner). Test orgs are on an active Business subscription unless `plan` says otherwise, so
- * seat and document caps (Phase 10) only matter in the tests about them.
+ * seat and document caps (Phase 10) only matter in the tests about them. `plan: "free"` also ends the free trial
+ * a user's first org gets (tests/integration/billing/trial.test.ts covers the trial itself).
  */
 export async function createOrg(
   owner: TestUser,
@@ -71,11 +72,18 @@ export async function createOrg(
     p_entity_kind: kind,
   });
   if (error || !data) throw error ?? new Error("create_organization failed");
-  if (plan !== "free") await setPlan(data.id, plan);
+  if (plan === "free") await endTrial(data.id);
+  else await setPlan(data.id, plan);
   return data;
 }
 
-/** Puts an org on a plan as if Stripe said so (service role). */
+/** Removes an org's subscription row (its free trial, if any): the org is on Free. */
+export async function endTrial(orgId: string) {
+  const { error } = await adminClient().from("subscriptions").delete().eq("org_id", orgId);
+  if (error) throw error;
+}
+
+/** Puts an org on a plan as if the Paddle webhook said so (service role). */
 export async function setPlan(
   orgId: string,
   plan: "free" | "pro" | "business" | "enterprise",
@@ -83,7 +91,10 @@ export async function setPlan(
 ) {
   const { error } = await adminClient()
     .from("subscriptions")
-    .upsert({ org_id: orgId, plan, status }, { onConflict: "org_id" });
+    .upsert(
+      { org_id: orgId, plan, status, current_period_start: null, current_period_end: null },
+      { onConflict: "org_id" },
+    );
   if (error) throw error;
 }
 

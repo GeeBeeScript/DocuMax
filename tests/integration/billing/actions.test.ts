@@ -2,23 +2,18 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 import { addMember, adminClient, cleanup, createOrg, createUser, setPlan, type TestUser } from "../helpers";
 import { actAs } from "../next-mocks";
 
-/** Stripe is mocked: these tests cover who may do what and what we store, not Stripe itself. */
-const fake = vi.hoisted(() => ({
-  configured: true,
-  customers: { create: vi.fn() },
-  checkout: { sessions: { create: vi.fn() } },
-  billingPortal: { sessions: { create: vi.fn() } },
-}));
-vi.mock("@/lib/billing/stripe", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@/lib/billing/stripe")>();
+/** Paddle is mocked: these tests cover who may do what and what we send, not Paddle itself. */
+const fake = vi.hoisted(() => ({ configured: true, api: vi.fn() }));
+vi.mock("@/lib/billing/paddle", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/billing/paddle")>();
   return {
     ...actual,
-    stripe: () => {
+    billingConfigured: () => fake.configured,
+    paddleApi: (path: string, _schema: unknown, init: unknown) => {
       if (!fake.configured) throw new actual.BillingNotConfigured();
-      return fake;
+      return fake.api(path, init);
     },
-    priceIdFor: (plan: string, interval: string) =>
-      plan === "pro" && interval === "monthly" ? "price_pro_monthly" : null,
+    priceIdFor: (plan: string, interval: string) => (interval === "monthly" ? `pri_${plan}_monthly` : null),
   };
 });
 
@@ -35,9 +30,13 @@ beforeAll(async () => {
 afterAll(() => cleanup([orgId], [owner, adminUser]));
 beforeEach(() => {
   fake.configured = true;
-  fake.customers.create.mockReset().mockResolvedValue({ id: "cus_new" });
-  fake.checkout.sessions.create.mockReset().mockResolvedValue({ url: "https://checkout.stripe.test/s" });
-  fake.billingPortal.sessions.create.mockReset().mockResolvedValue({ url: "https://billing.stripe.test/p" });
+  fake.api.mockReset().mockImplementation(async (path: string) => {
+    if (path === "/transactions")
+      return { id: "txn_1", checkout: { url: "https://app.test/app/checkout?_ptxn=txn_1" } };
+    if (path.endsWith("/portal-sessions"))
+      return { urls: { general: { overview: "https://customer-portal.paddle.test/o" } } };
+    return {};
+  });
 });
 
 describe("billing actions", () => {
@@ -45,68 +44,101 @@ describe("billing actions", () => {
     actAs(adminUser);
     expect((await actions.startCheckout({ plan: "pro", interval: "monthly" })).ok).toBe(false);
     expect((await actions.openBillingPortal()).ok).toBe(false);
-    expect(fake.checkout.sessions.create).not.toHaveBeenCalled();
+    expect(fake.api).not.toHaveBeenCalled();
   });
 
-  it("checkout creates the Stripe customer once, stores it, and tags the session with the org", async () => {
+  it("checkout creates a Paddle transaction tagged with the org and returns its checkout URL", async () => {
     actAs(owner);
     expect(await actions.startCheckout({ plan: "pro", interval: "monthly" })).toEqual({
       ok: true,
-      data: { url: "https://checkout.stripe.test/s" },
+      data: { url: "https://app.test/app/checkout?_ptxn=txn_1" },
     });
-    expect(fake.customers.create).toHaveBeenCalledWith(
-      expect.objectContaining({ metadata: { org_id: orgId } }),
-    );
-    expect(fake.checkout.sessions.create).toHaveBeenCalledWith(
-      expect.objectContaining({
-        mode: "subscription",
-        customer: "cus_new",
-        client_reference_id: orgId,
-        line_items: [{ price: "price_pro_monthly", quantity: 1 }],
-        subscription_data: { metadata: { org_id: orgId } },
+    expect(fake.api).toHaveBeenCalledWith("/transactions", {
+      method: "POST",
+      body: expect.objectContaining({
+        items: [{ price_id: "pri_pro_monthly", quantity: 1 }],
+        custom_data: { org_id: orgId },
+        checkout: { url: expect.stringMatching(/\/app\/checkout$/) },
       }),
-    );
-    const { data } = await admin
-      .from("subscriptions")
-      .select("stripe_customer_id, plan")
-      .eq("org_id", orgId)
-      .single();
-    expect(data).toEqual({ stripe_customer_id: "cus_new", plan: "free" }); // the plan changes only via the webhook
-
-    await actions.startCheckout({ plan: "pro", interval: "monthly" });
-    expect(fake.customers.create).toHaveBeenCalledTimes(1);
+    });
+    expect(fake.api.mock.calls[0]![1].body).not.toHaveProperty("customer_id");
+    // The plan changes only via the webhook.
+    expect(
+      (await admin.from("subscriptions").select("plan").eq("org_id", orgId).maybeSingle()).data,
+    ).toBeNull();
   });
 
-  it("an org that already pays is sent to the portal; unavailable plans and missing config are explained", async () => {
+  it("an org with a Paddle subscription switches it in place (upgrade now, downgrade next bill)", async () => {
     actAs(owner);
+    await admin.from("subscriptions").upsert(
+      {
+        org_id: orgId,
+        plan: "pro",
+        status: "active",
+        billing_customer_id: "ctm_1",
+        billing_subscription_id: "sub_1",
+      },
+      { onConflict: "org_id" },
+    );
+    expect(await actions.startCheckout({ plan: "business", interval: "monthly" })).toEqual({
+      ok: true,
+      data: { url: "/app/settings/billing?changed=1" },
+    });
+    expect(fake.api).toHaveBeenLastCalledWith("/subscriptions/sub_1", {
+      method: "PATCH",
+      body: {
+        items: [{ price_id: "pri_business_monthly", quantity: 1 }],
+        proration_billing_mode: "prorated_immediately",
+      },
+    });
+    await admin.from("subscriptions").update({ plan: "business" }).eq("org_id", orgId);
+    await actions.startCheckout({ plan: "pro", interval: "monthly" });
+    expect(fake.api.mock.lastCall![1].body.proration_billing_mode).toBe("prorated_next_billing_period");
+  });
+
+  it("a canceled subscription buys again as the same Paddle customer", async () => {
+    actAs(owner);
+    await admin.from("subscriptions").update({ status: "canceled" }).eq("org_id", orgId);
+    await actions.startCheckout({ plan: "pro", interval: "monthly" });
+    expect(fake.api.mock.lastCall).toEqual([
+      "/transactions",
+      expect.objectContaining({ body: expect.objectContaining({ customer_id: "ctm_1" }) }),
+    ]);
+  });
+
+  it("the portal opens for the org's Paddle customer; unavailable plans and missing config are explained", async () => {
+    actAs(owner);
+    expect(await actions.openBillingPortal()).toEqual({
+      ok: true,
+      data: { url: "https://customer-portal.paddle.test/o" },
+    });
+    expect(fake.api).toHaveBeenLastCalledWith("/customers/ctm_1/portal-sessions", {
+      method: "POST",
+      body: { subscription_ids: ["sub_1"] },
+    });
     expect(await actions.startCheckout({ plan: "business", interval: "yearly" })).toEqual({
       ok: false,
       error: "This plan can't be bought online yet — contact us.",
     });
-    await admin
-      .from("subscriptions")
-      .update({ stripe_subscription_id: "sub_1", status: "active", plan: "pro" })
-      .eq("org_id", orgId);
-    expect(await actions.startCheckout({ plan: "pro", interval: "monthly" })).toEqual({
-      ok: true,
-      data: { url: "https://billing.stripe.test/p" },
-    });
-    expect((await actions.openBillingPortal()).ok).toBe(true);
     fake.configured = false;
+    expect(await actions.startCheckout({ plan: "pro", interval: "monthly" })).toMatchObject({
+      ok: false,
+      code: "billing_not_configured",
+    });
     expect(await actions.openBillingPortal()).toMatchObject({ ok: false, code: "billing_not_configured" });
+    await setPlan(orgId, "free");
   });
 
-  it("set_stripe_customer is owners-only and never overwrites an existing customer", async () => {
-    const { error } = await adminUser.client.rpc("set_stripe_customer", {
-      p_org: orgId,
-      p_customer: "cus_evil",
-    });
-    expect(error).not.toBeNull();
-    await owner.client.rpc("set_stripe_customer", { p_org: orgId, p_customer: "cus_other" });
+  it("subscriptions can't be written by users (webhook only)", async () => {
+    const { error } = await owner.client
+      .from("subscriptions")
+      .update({ billing_customer_id: "ctm_evil" })
+      .eq("org_id", orgId)
+      .select();
     expect(
-      (await admin.from("subscriptions").select("stripe_customer_id").eq("org_id", orgId).single()).data
-        ?.stripe_customer_id,
-    ).toBe("cus_new");
-    await setPlan(orgId, "free");
+      (await admin.from("subscriptions").select("billing_customer_id").eq("org_id", orgId).single()).data
+        ?.billing_customer_id,
+    ).toBe("ctm_1");
+    expect(error === null || error.code === "42501").toBe(true);
   });
 });

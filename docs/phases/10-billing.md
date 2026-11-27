@@ -2,6 +2,10 @@
 
 **Goal:** Stripe subscriptions with a per-plan monthly document cap enforced atomically.
 
+> **Update (2026-11-27):** the payment provider is now **Paddle** (ADR-025): USD prices, currency estimates on the
+> pricing page and a one-month free trial. The quota and seat design below is unchanged; Stripe-specific items are
+> historical.
+
 ## Scope
 
 - Deps: `stripe`. `lib/billing/plans.ts` (plan ids, caps, seats, Stripe price ids from env).

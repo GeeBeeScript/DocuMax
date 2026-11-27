@@ -26,13 +26,18 @@ const serverSchema = clientSchema.extend({
   ANTHROPIC_API_KEY: z.string().optional(),
   OPENAI_API_KEY: z.string().optional(),
   OPENROUTER_API_KEY: z.string().optional(),
-  STRIPE_SECRET_KEY: z.string().optional(),
-  STRIPE_WEBHOOK_SECRET: z.string().optional(),
-  /** Stripe price ids per plan and interval (lib/billing/stripe.ts). Unset = that plan can't be bought yet. */
-  STRIPE_PRICE_PRO_MONTHLY: z.string().optional(),
-  STRIPE_PRICE_PRO_YEARLY: z.string().optional(),
-  STRIPE_PRICE_BUSINESS_MONTHLY: z.string().optional(),
-  STRIPE_PRICE_BUSINESS_YEARLY: z.string().optional(),
+  /** Paddle Billing (ADR-025). Without an API key, billing actions say "billing isn't set up". */
+  PADDLE_ENVIRONMENT: z.enum(["sandbox", "production"]).default("sandbox"),
+  PADDLE_API_KEY: z.string().optional(),
+  /** Secret of the notification destination (Paddle → Developer tools → Notifications). */
+  PADDLE_WEBHOOK_SECRET: z.string().optional(),
+  /** Paddle price ids (pri_…) per plan and interval (lib/billing/paddle.ts). Unset = that plan can't be bought yet. */
+  PADDLE_PRICE_PRO_MONTHLY: z.string().optional(),
+  PADDLE_PRICE_PRO_YEARLY: z.string().optional(),
+  PADDLE_PRICE_BUSINESS_MONTHLY: z.string().optional(),
+  PADDLE_PRICE_BUSINESS_YEARLY: z.string().optional(),
+  /** Client-side token for Paddle.js on the checkout page (safe to expose). */
+  NEXT_PUBLIC_PADDLE_CLIENT_TOKEN: z.string().optional(),
   SENTRY_DSN: z.string().optional(),
 });
 

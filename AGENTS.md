@@ -11,7 +11,7 @@ docs it links. Never start a phase without reading its file; never mark it done 
 
 Next.js 15 (App Router, RSC) · TypeScript strict · Tailwind v4 · shadcn/ui (Base UI flavour) · Motion (`motion/react`)
 · Supabase (Postgres + Auth + Storage + Realtime) · BullMQ + Redis worker (`worker/`) · Vercel AI SDK (provider-agnostic)
-· Playwright (PDF rendering + e2e) · Vitest · zod v4 · Stripe.
+· Playwright (PDF rendering + e2e) · Vitest · zod v4 · Paddle (billing).
 
 ## Commands
 

@@ -52,7 +52,7 @@ export const planCards = [
   {
     planId: "business",
     tagline: "For larger portfolios and multi-crew operations.",
-    cta: { label: "Start free trial", href: "/signup?plan=business" },
+    cta: { label: "Get started", href: "/signup?plan=business" },
     featuresHeading: "Everything in Pro, plus:",
     features: [
       "Advanced roles and permissions",
@@ -172,6 +172,13 @@ export const security = {
   ],
 } satisfies SectionIntro & { items: TrustBadge[] };
 
+/** Shown under the plan cards when prices are shown in another currency (rates: ExchangeRate-API, attribution). */
+export const currencyNote = {
+  estimate: (currency: string, date: string) =>
+    `Prices in ${currency} are estimates at the exchange rate of ${date}. You're charged in US dollars, or in your local currency at checkout where available.`,
+  attribution: { label: "Rates by Exchange Rate API", href: "https://www.exchangerate-api.com" },
+};
+
 export const pricingFaq = {
   title: "Frequently asked questions",
   items: [
@@ -192,7 +199,17 @@ export const pricingFaq = {
     },
     {
       question: "Can I switch between monthly and yearly billing?",
-      answer: "Yes, at any time from your billing settings. Yearly billing saves 20%.",
+      answer: "Yes, at any time from your billing settings. Yearly billing gives you two months free.",
+    },
+    {
+      question: "How does the free trial work?",
+      answer:
+        "Your first organization gets Pro free for one month — no card needed. When it ends, choose a plan or carry on with Free; nothing you've processed is lost.",
+    },
+    {
+      question: "Which currency am I charged in?",
+      answer:
+        "Prices are set in US dollars. You can view estimates in your currency on this page; checkout shows the exact amount, in your local currency where our payment partner Paddle supports it, including any sales tax or VAT.",
     },
     {
       question: "Does the AI decide what goes into my statements?",
@@ -209,7 +226,7 @@ export const pricingFaq = {
 
 export const pricingCta = {
   title: "Start free today",
-  description: "25 documents a month on us. Upgrade when you're ready.",
+  description: "A month of Pro free, then 25 documents a month on us. Upgrade when you're ready.",
   primary: { label: "Sign up free", href: "/signup" },
   secondary: { label: "Contact sales", href: "mailto:sales@documax.app" },
 };

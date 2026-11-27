@@ -11,7 +11,7 @@ environment (never committed). See [ARCHITECTURE.md](ARCHITECTURE.md) for the mo
 | Worker (BullMQ)       | Railway or Fly.io, image from GHCR              | `.github/workflows/deploy.yml` → `WORKER_DEPLOY_HOOK`          |
 | Database/Auth/Storage | Supabase project                                | Migrations: `deploy.yml` (`supabase db push`)                  |
 | Redis                 | Upstash (TLS `rediss://` URL)                   | —                                                              |
-| Payments              | Stripe (webhook → `/api/stripe/webhook`)        | Stripe dashboard                                               |
+| Payments              | Paddle (webhook → `/api/paddle/webhook`)        | Paddle dashboard                                               |
 | Errors                | Sentry (`SENTRY_DSN`, `NEXT_PUBLIC_SENTRY_DSN`) | —                                                              |
 
 Health: `GET /api/health` → `200 {"status":"ok"}` when Supabase and Redis answer, `503` otherwise. Point the uptime
@@ -43,8 +43,8 @@ store (Vercel env, Railway/Fly secrets, GitHub Actions secrets), redeploy, then 
 | ------------------------------------------ | --------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | `SUPABASE_SERVICE_ROLE_KEY`                | worker, webhook | Supabase → Settings → API → roll keys (also rolls the anon key: update `NEXT_PUBLIC_SUPABASE_ANON_KEY` in the same deploy) |
 | `SUPABASE_DB_PASSWORD`                     | deploy workflow | Supabase → Database → reset password                                                                                       |
-| `STRIPE_SECRET_KEY`                        | web             | Stripe → Developers → API keys → roll (keep the old one valid for the overlap)                                             |
-| `STRIPE_WEBHOOK_SECRET`                    | web             | Stripe → Webhooks → endpoint → roll signing secret                                                                         |
+| `PADDLE_API_KEY`                           | web             | Paddle → Developer tools → Authentication → new API key → deploy → revoke old                                              |
+| `PADDLE_WEBHOOK_SECRET`                    | web             | Paddle → Developer tools → Notifications → destination → rotate secret (both are accepted during the overlap)              |
 | `OPENROUTER_API_KEY` / `ANTHROPIC_API_KEY` | worker          | provider console → create new key → deploy → delete old                                                                    |
 | `REDIS_URL`                                | web, worker     | Upstash → reset password                                                                                                   |
 | `SENTRY_DSN`                               | web, worker     | Sentry → Client Keys → new key → deploy → disable old                                                                      |
@@ -68,7 +68,7 @@ store (Vercel env, Railway/Fly secrets, GitHub Actions secrets), redeploy, then 
 ## Data retention and deletion
 
 - Owners delete an organization in _Organization → Delete organization_: every object under `{org_id}/` in all
-  buckets, then all rows (cascade). Irreversible; Stripe subscriptions must be canceled in the portal first.
+  buckets, then all rows (cascade). Irreversible; cancel the Paddle subscription first (billing → Manage billing).
 - Users leave organizations from _Team_; deleting a user account is done by an operator in Supabase Auth on request.
 - Logs carry ids and counts only; Sentry events are scrubbed (`lib/observability/scrub.ts`).
 - Signed URLs: uploads and previews 5 minutes, downloads 60 seconds (`createSignedUrl` calls).
@@ -87,3 +87,20 @@ store (Vercel env, Railway/Fly secrets, GitHub Actions secrets), redeploy, then 
 2. Queue backlog: in Redis, `LLEN bull:process-document:wait` (and `render-report`, `import-csv`).
 3. AI provider status / credit (extraction failures say so in the document's error).
 4. Communicate in-app if users are affected; reprocess after the fix.
+
+## Paddle setup (once per environment)
+
+Start in the sandbox (`PADDLE_ENVIRONMENT=sandbox`, sandbox-vendors.paddle.com), then repeat in production.
+
+1. **Catalog:** product "DocuMax" with four recurring prices in USD — Pro $15/month and $150/year, Business
+   $45/month and $450/year (must match `lib/billing/plans.ts`). Give each price custom data `{"plan": "pro"}` or
+   `{"plan": "business"}`. Put the `pri_…` ids in `PADDLE_PRICE_{PRO,BUSINESS}_{MONTHLY,YEARLY}`.
+2. **Checkout → Checkout settings:** default payment link `{NEXT_PUBLIC_APP_URL}/app/checkout`; approve the domain.
+3. **Developer tools → Authentication:** an API key (`PADDLE_API_KEY`, server only) and a client-side token
+   (`NEXT_PUBLIC_PADDLE_CLIENT_TOKEN`).
+4. **Developer tools → Notifications:** destination `{NEXT_PUBLIC_APP_URL}/api/paddle/webhook` with the
+   `subscription.*` events; its secret → `PADDLE_WEBHOOK_SECRET`.
+5. **Verify end to end in the sandbox** (the integration was built against Paddle's documented API without live
+   calls — ADR-025): buy Pro with a test card → the billing page shows Pro; switch to Business yearly; open
+   _Manage billing_ (customer portal); cancel → "Ends …"; simulate a failed renewal → "Payment failed". Use
+   Paddle's notification simulator to replay events.

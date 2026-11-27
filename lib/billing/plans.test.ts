@@ -17,7 +17,15 @@ describe("plans", () => {
     }
   });
 
+  it("yearly is billed as 10 months (whole cents)", () => {
+    for (const id of ["pro", "business"] as const) {
+      const price = PLANS[id].price!;
+      expect(price.yearly * 12).toBe(price.monthly * 10);
+    }
+  });
+
   it("computes the yearly discount", () => {
-    expect(yearlyDiscountPercent()).toBe(20);
+    expect(yearlyDiscountPercent()).toBe(17); // two months free
+    expect(yearlyDiscountPercent(PLANS.business)).toBe(17);
   });
 });

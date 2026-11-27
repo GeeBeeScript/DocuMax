@@ -253,7 +253,7 @@ Choices:
 
 ## ADR-023 — Billing: Stripe owns the subscription, Postgres enforces the limits
 
-**Status:** Accepted (2026-11-12)
+**Status:** Accepted (2026-11-12) — provider replaced by Paddle in ADR-025; the limits design below still holds
 
 - **The plan changes only through the signed webhook.** Checkout and the portal are Stripe-hosted; our actions only
   create sessions. `subscriptions` mirrors Stripe (idempotent per event id, older events ignored), and
@@ -302,3 +302,34 @@ Choices:
   go through `create_document_upload`, which counts quota); invite updates limited to `role`, seat trigger also on
   updates that reopen an invite, and `accept_invite` re-checks seats; `safeNext` resolves the target like a browser
   and accepts it only on our origin (control characters and backslashes are rejected).
+
+## ADR-025 — Paddle replaces Stripe; USD prices with currency estimates; one-month free trial
+
+**Status:** Accepted (2026-11-27) — supersedes ADR-023's provider
+
+**Context:** Stripe doesn't onboard Nigeria-based businesses, and the product sells to an international audience
+first. Paystack was considered: it handles local African payments well, but USD settlement for Nigerian merchants is
+a limited pilot and it leaves foreign sales tax/VAT to us.
+
+- **Paddle Billing as merchant of record.** Paddle sells to the customer, charges in their local currency where it
+  can, collects and remits VAT/sales tax worldwide, and pays out in USD (≈ 5% + $0.50 per payment). Integration is
+  plain `fetch` + zod (`lib/billing/paddle.ts`) — four endpoints don't need an SDK.
+- **Same shape as before:** the plan changes only through the signed webhook (`/api/paddle/webhook`,
+  `Paddle-Signature` HMAC-SHA256 of `ts:body`, 5-minute replay window), idempotent per event id
+  (`billing_events`), older events ignored. Checkout = a Paddle transaction tagged `custom_data.org_id`, opened by
+  Paddle.js on `/app/checkout` (the account's default payment link). An existing subscription is changed in place
+  (upgrade: prorated now; downgrade: credited on the next bill); payment method, invoices and cancellation are in
+  Paddle's customer portal (cancellation at period end → `cancel_at_period_end`). `past_due` keeps the plan and
+  flags the payment.
+- **Provider-neutral columns** (`billing_customer_id`, `billing_subscription_id`). The customer id arrives with
+  the webhook, so the owner-callable `set_stripe_customer()` is gone and users can't write subscriptions at all.
+- **Prices in USD** (`lib/billing/plans.ts`): Pro $15/month, Business $45/month; yearly = 10 months (two months
+  free). The pricing page and billing page show estimates in other currencies at today's rate
+  (ExchangeRate-API's open endpoint, cached 6 hours, attribution shown; any failure → USD only). Conversion is integer
+  math in `lib/calc/fx.ts`. Estimates are display only: Paddle decides the charged amount.
+- **Free trial without a card:** the first organization a user creates gets Pro for one month — a `trialing`
+  subscription row written by a trigger (`start_trial`), one per user ever (`trial_grants`). `org_plan()` honours a
+  trial only until `current_period_end`, so it ends on its own with no scheduled job. Buying a plan replaces the row.
+- **CSP** allows `https://cdn.paddle.com` (script/style) and `https://*.paddle.com` (frames, API, images).
+- **Built without the Paddle docs reachable from the development sandbox:** endpoint shapes follow Paddle Billing's
+  API as known at the time. Verify in Paddle's sandbox before going live (checklist in RUNBOOKS.md).

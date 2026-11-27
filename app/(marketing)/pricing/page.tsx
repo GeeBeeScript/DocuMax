@@ -7,13 +7,18 @@ import { PricingCards } from "@/components/marketing/pricing-cards";
 import { PricingTable } from "@/components/marketing/pricing-table";
 import { TrustGrid } from "@/components/marketing/trust-grid";
 import { comparison, planCards, pricingCta, pricingFaq, pricingHero, security } from "@/content/pricing";
+import { getUsdRates } from "@/lib/fx/rates";
 
 export const metadata: Metadata = {
   title: "Pricing",
   description: pricingHero.description,
 };
 
-export default function PricingPage() {
+/** Static, re-rendered every 6 hours with fresh exchange rates (lib/fx/rates.ts). */
+export const revalidate = 21600;
+
+export default async function PricingPage() {
+  const rates = await getUsdRates();
   return (
     <>
       <MarketingSection spacing="md" size="wide" className="pt-12 md:pt-20">
@@ -25,7 +30,7 @@ export default function PricingPage() {
           title={pricingHero.title}
           description={pricingHero.description}
         />
-        <PricingCards cards={planCards} />
+        <PricingCards cards={planCards} rates={rates} />
       </MarketingSection>
       <MarketingSection spacing="sm" size="wide">
         <PricingTable groups={comparison} cards={planCards} />
