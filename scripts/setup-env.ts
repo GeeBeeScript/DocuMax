@@ -3,7 +3,7 @@ import { chmodSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { EXTERNAL_KEYS, buildEnvFile, parseEnv, supabaseValues } from "./env-file";
 
 /**
- * `npm run env:local` — writes `.env.local` from your running local Supabase (start it first: `npx supabase start`).
+ * `npm run env:local` — writes `.env.local` from your running local Supabase (start it first: `npm run db:start`).
  * Safe to re-run: keys you added yourself are kept. Prints key NAMES only, never values.
  */
 function main() {
@@ -11,9 +11,7 @@ function main() {
   try {
     status = execSync("npx supabase status -o env", { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
   } catch {
-    throw new Error(
-      "Couldn't read local Supabase. Start Docker, then run `npx supabase start` and try again.",
-    );
+    throw new Error("Couldn't read local Supabase. Start Docker, then run `npm run db:start` and try again.");
   }
   const current = existsSync(".env.local") ? parseEnv(readFileSync(".env.local", "utf8")) : {};
   const { text, missing } = buildEnvFile(

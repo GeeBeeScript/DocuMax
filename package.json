@@ -24,7 +24,9 @@
     "eval:extraction": "tsx scripts/eval-extraction.ts",
     "pdf:preview": "tsx --tsconfig tsconfig.worker.json scripts/report-preview.ts",
     "reprocess": "tsx --tsconfig tsconfig.worker.json scripts/reprocess-failed.ts",
-    "env:local": "tsx scripts/setup-env.ts"
+    "env:local": "tsx scripts/setup-env.ts",
+    "db:start": "supabase start -x studio,logflare,vector,imgproxy,edge-runtime,postgres-meta,supavisor",
+    "db:stop": "supabase stop"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.101",

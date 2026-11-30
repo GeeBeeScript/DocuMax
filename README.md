@@ -16,7 +16,7 @@ get checked structured data, review it, and produce polished monthly cost statem
 ```bash
 npm install
 docker compose up -d redis          # Redis for the job queue
-npx supabase start                  # local Postgres/Auth/Storage
+npm run db:start                    # local Supabase: database, logins, file storage, live updates (~4 GB, once)
 npm run env:local                   # writes .env.local from local Supabase (re-run any time; keeps your own keys)
 npm run dev                         # web app on http://localhost:3000
 npm run worker:dev                  # background worker (separate terminal)
@@ -27,21 +27,26 @@ Without an AI key, `env:local` sets `AI_PROVIDER=mock` (deterministic fake extra
 offline. Add `OPENROUTER_API_KEY` to `.env.local` (and remove `AI_PROVIDER=mock`) for real extraction, and the
 `PADDLE_*` values for checkout ([docs/RUNBOOKS.md](docs/RUNBOOKS.md)). Never commit `.env.local`.
 
+`db:start` skips Supabase's optional extras (Studio dashboard, logging, edge functions, image resizing, connection
+pooler), which DocuMax doesn't use and which would add several GB. Want the Studio database browser? Run
+`npx supabase start` instead.
+
 ## Scripts
 
-| Script                     | What it does                                           |
-| -------------------------- | ------------------------------------------------------ |
-| `npm run dev`              | Next.js dev server (Turbopack)                         |
-| `npm run worker:dev`       | BullMQ worker with watch mode                          |
-| `npm run env:local`        | Write `.env.local` from the running local Supabase     |
-| `npm run check`            | Lint + typecheck + unit tests                          |
-| `npm test`                 | Unit tests (Vitest)                                    |
-| `npm run test:integration` | Integration + tenancy isolation suite (local Supabase) |
-| `npm run db:reset`         | Re-apply migrations locally                            |
-| `npm run db:types`         | Regenerate DB types                                    |
-| `npm run e2e`              | Playwright end-to-end tests                            |
-| `npm run format`           | Prettier                                               |
-| `npm run build`            | Production build                                       |
+| Script                         | What it does                                                 |
+| ------------------------------ | ------------------------------------------------------------ |
+| `npm run dev`                  | Next.js dev server (Turbopack)                               |
+| `npm run worker:dev`           | BullMQ worker with watch mode                                |
+| `npm run db:start` / `db:stop` | Start / stop local Supabase (only the services DocuMax uses) |
+| `npm run env:local`            | Write `.env.local` from the running local Supabase           |
+| `npm run check`                | Lint + typecheck + unit tests                                |
+| `npm test`                     | Unit tests (Vitest)                                          |
+| `npm run test:integration`     | Integration + tenancy isolation suite (local Supabase)       |
+| `npm run db:reset`             | Re-apply migrations locally                                  |
+| `npm run db:types`             | Regenerate DB types                                          |
+| `npm run e2e`                  | Playwright end-to-end tests                                  |
+| `npm run format`               | Prettier                                                     |
+| `npm run build`                | Production build                                             |
 
 ## Documentation
 
