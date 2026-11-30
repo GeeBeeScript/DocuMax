@@ -15,13 +15,17 @@ get checked structured data, review it, and produce polished monthly cost statem
 
 ```bash
 npm install
-cp .env.example .env.local          # fill in values (see below)
 docker compose up -d redis          # Redis for the job queue
-npx supabase start                  # local Postgres/Auth/Storage; copy keys from `npx supabase status`
+npx supabase start                  # local Postgres/Auth/Storage
+npm run env:local                   # writes .env.local from local Supabase (re-run any time; keeps your own keys)
 npm run dev                         # web app on http://localhost:3000
 npm run worker:dev                  # background worker (separate terminal)
 npm run queue:ping                  # verify web → Redis → worker round-trip
 ```
+
+Without an AI key, `env:local` sets `AI_PROVIDER=mock` (deterministic fake extraction) so the whole flow works
+offline. Add `OPENROUTER_API_KEY` to `.env.local` (and remove `AI_PROVIDER=mock`) for real extraction, and the
+`PADDLE_*` values for checkout ([docs/RUNBOOKS.md](docs/RUNBOOKS.md)). Never commit `.env.local`.
 
 ## Scripts
 
@@ -29,6 +33,7 @@ npm run queue:ping                  # verify web → Redis → worker round-trip
 | -------------------------- | ------------------------------------------------------ |
 | `npm run dev`              | Next.js dev server (Turbopack)                         |
 | `npm run worker:dev`       | BullMQ worker with watch mode                          |
+| `npm run env:local`        | Write `.env.local` from the running local Supabase     |
 | `npm run check`            | Lint + typecheck + unit tests                          |
 | `npm test`                 | Unit tests (Vitest)                                    |
 | `npm run test:integration` | Integration + tenancy isolation suite (local Supabase) |
