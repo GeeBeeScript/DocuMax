@@ -1,5 +1,6 @@
 import path from "node:path";
 import { expect, test } from "@playwright/test";
+import { clickUntil } from "./support/interact";
 
 /** Needs local Supabase + Redis; Playwright starts the worker with the mock model. */
 
@@ -46,7 +47,10 @@ test("approve a cost, split it across two properties, and see each property's fi
 
   // Split 60 / 40 from the record.
   await page.getByRole("table", { name: "Approved costs in this period" }).getByRole("link").first().click();
-  await page.getByRole("button", { name: "Split this cost" }).click();
+  await clickUntil(
+    page.getByRole("button", { name: "Split this cost" }),
+    page.getByLabel("Share (%), row 1"),
+  );
   await page.getByLabel("Share (%), row 1").fill("60");
   await page.getByLabel("Property, row 2").selectOption({ label: "4 Oak Court" });
   await page.getByLabel("Share (%), row 2").fill("40");

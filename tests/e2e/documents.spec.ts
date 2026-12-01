@@ -52,6 +52,8 @@ test("documents are gated behind login", async ({ page }) => {
 });
 
 test("a scanned PDF is OCR'd and its text shown per page", async ({ page }) => {
+  // Real OCR of 3 pages, then the first visit to the document page (a cold route in dev): slow on small machines.
+  test.slow();
   await page.goto("/signup");
   await page.getByLabel("Full name").fill("Olga OCR");
   await page.getByLabel("Work email").fill(`ocr-${Date.now()}@example.test`);

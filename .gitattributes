@@ -1,0 +1,17 @@
+# LF everywhere, including Windows checkouts (where core.autocrlf would otherwise write CRLF and make
+# Prettier's format:check and generated files like database.types.ts show phantom changes).
+* text=auto eol=lf
+
+# Binary fixtures and assets — never touch.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.pdf binary
+*.zip binary
+*.xlsx binary
+*.woff binary
+*.woff2 binary
+*.traineddata binary

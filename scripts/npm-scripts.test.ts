@@ -31,6 +31,13 @@ describe("package.json scripts are cross-platform", () => {
   }
 });
 
+describe("line endings", () => {
+  it("checkouts use LF on every OS (Windows autocrlf would break Prettier's format:check)", () => {
+    const attributes = readFileSync(".gitattributes", "utf8");
+    expect(attributes).toMatch(/^\* text=auto eol=lf$/m);
+  });
+});
+
 describe("slow-test switch", () => {
   it("is off by default and on in --mode slow or with SLOW_TESTS", () => {
     expect(includeSlowTests("test", {})).toBe(false);
