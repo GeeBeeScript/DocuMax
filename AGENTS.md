@@ -88,6 +88,7 @@ docs/                 Product, architecture and phase docs
 - [docs/TESTING.md](docs/TESTING.md) — test strategy and required coverage
 - [docs/ROADMAP.md](docs/ROADMAP.md) — phases and status
 - [docs/DECISIONS.md](docs/DECISIONS.md) — architecture decision records
+- [docs/HANDOFF.md](docs/HANDOFF.md) — current state, local dev on the owner's machine, open work, session log
 
 ## Gotchas
 
