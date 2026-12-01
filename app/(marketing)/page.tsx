@@ -3,7 +3,7 @@ import { CalloutBand } from "@/components/marketing/callout-band";
 import { CtaBand } from "@/components/marketing/cta-band";
 import { FeatureGrid } from "@/components/marketing/feature-grid";
 import { Hero } from "@/components/marketing/hero";
-import { HeroBoard } from "@/components/marketing/visuals/hero-board";
+import { HeroDocuments } from "@/components/marketing/visuals/hero-documents";
 import { LogoStrip } from "@/components/marketing/logo-strip";
 import { MarketingSection } from "@/components/marketing/marketing-section";
 import { PersonaCards } from "@/components/marketing/persona-cards";
@@ -28,7 +28,7 @@ import {
 export default function HomePage() {
   return (
     <>
-      <Hero content={homeHero} visual={<HeroBoard />} />
+      <Hero content={homeHero} backdrop={<HeroDocuments />} />
       <LogoStrip heading={logoStrip.heading} names={logoStrip.names} />
       <MarketingSection id="how-it-works" tone="canvas" intro={useCases} size="wide">
         <UseCaseTabs tabs={useCases.tabs} />

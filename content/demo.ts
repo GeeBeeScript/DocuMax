@@ -54,3 +54,30 @@ export const demoIssues = [
   { tone: "attention" as const, text: "Tax amount read with 72% confidence" },
   { tone: "danger" as const, text: "Possible duplicate of INV-4021 (Oct 3)" },
 ];
+
+/** Hero backdrop documents (home page). Fictional. */
+export const demoReceipt = {
+  store: "Hartley Hardware",
+  location: "Store #118 · Maple Ave",
+  date: "10/09/2026 14:32",
+  items: [
+    { name: "PVC ELBOW 3/4 x4", amount: cents(696) },
+    { name: "TEFLON TAPE", amount: cents(349) },
+    { name: "SHUTOFF VALVE", amount: cents(1899) },
+    { name: "SILICONE CLEAR", amount: cents(799) },
+  ],
+  tax: cents(299),
+  total: cents(4042),
+};
+
+export const demoUtilityBill = {
+  provider: "Riverside Water & Sewer",
+  account: "Acct 0047-2219",
+  period: "Sep 01 – Sep 30, 2026",
+  amountDue: cents(21875),
+};
+
+export const heroNotes = {
+  input: "Unit 3B — leaky faucet, paid cash $85",
+  output: "✓ 24 statements ready · ZIP",
+};
