@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { looksMasked, MASKED_SECRET_HINT } from "./masked-secret";
 
 /**
  * Environment validation. Import `serverEnv()` only from server code / the worker,
@@ -6,14 +7,20 @@ import { z } from "zod";
  * don't require a fully populated environment.
  */
 
+/** A Supabase key: present and not a masked placeholder copied from a status table. */
+const supabaseKey = z
+  .string()
+  .min(1)
+  .refine((v) => !looksMasked(v), MASKED_SECRET_HINT);
+
 const clientSchema = z.object({
   NEXT_PUBLIC_SUPABASE_URL: z.url(),
-  NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(1),
+  NEXT_PUBLIC_SUPABASE_ANON_KEY: supabaseKey,
   NEXT_PUBLIC_APP_URL: z.url().default("http://localhost:3000"),
 });
 
 const serverSchema = clientSchema.extend({
-  SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
+  SUPABASE_SERVICE_ROLE_KEY: supabaseKey,
   REDIS_URL: z.string().min(1).default("redis://localhost:6379"),
   /** `mock` = deterministic dev/test model (lib/ai/dev-model.ts); extractionModel() refuses it in production. */
   AI_PROVIDER: z.enum(["anthropic", "openai", "openrouter", "mock"]).default("openrouter"),
@@ -48,6 +55,17 @@ function format(error: z.ZodError) {
   return error.issues.map((i) => `  - ${i.path.join(".")}: ${i.message}`).join("\n");
 }
 
+/**
+ * `KEY=` (empty) in an env file means "not set". Dropping empty values lets defaults and `.optional()` apply —
+ * otherwise `AI_MODEL=` fails `min(1)` and `AI_EFFORT=` fails the enum, as in a fresh `.env.local` from
+ * `npm run env:local`, which keeps the template's empty optional keys.
+ */
+export function withoutEmptyValues(env: Record<string, string | undefined>): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [key, value] of Object.entries(env)) if (value !== undefined && value !== "") out[key] = value;
+  return out;
+}
+
 let cachedServer: ServerEnv | undefined;
 
 export function serverEnv(): ServerEnv {
@@ -55,7 +73,7 @@ export function serverEnv(): ServerEnv {
     throw new Error("serverEnv() must not be called in the browser");
   }
   if (!cachedServer) {
-    const parsed = serverSchema.safeParse(process.env);
+    const parsed = serverSchema.safeParse(withoutEmptyValues(process.env));
     if (!parsed.success) {
       throw new Error(`Invalid server environment:\n${format(parsed.error)}`);
     }
@@ -69,11 +87,13 @@ let cachedClient: ClientEnv | undefined;
 export function clientEnv(): ClientEnv {
   if (!cachedClient) {
     // NEXT_PUBLIC_* must be referenced literally so Next inlines them.
-    const parsed = clientSchema.safeParse({
-      NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
-      NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
-      NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
-    });
+    const parsed = clientSchema.safeParse(
+      withoutEmptyValues({
+        NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+        NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
+      }),
+    );
     if (!parsed.success) {
       throw new Error(`Invalid client environment:\n${format(parsed.error)}`);
     }

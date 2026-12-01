@@ -6,6 +6,8 @@
  * is kept; anything still unset gets the template's default. Secrets never leave the machine.
  */
 
+import { looksMasked } from "../lib/masked-secret";
+
 export type EnvMap = Record<string, string>;
 
 const LINE = /^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$/;
@@ -52,6 +54,17 @@ export function supabaseValues(status: EnvMap): EnvMap {
     .filter(([, v]) => !v)
     .map(([k]) => k);
   if (missing.length) throw new Error(`Local Supabase isn't running (missing ${missing.join(", ")}).`);
+  // The Supabase CLI can print keys masked (e.g. when it detects it is being run by an automated agent).
+  // Writing those would leave an .env.local that can't authenticate — refuse instead (names only, no values).
+  const masked = Object.entries(required)
+    .filter(([, v]) => looksMasked(v))
+    .map(([k]) => k);
+  if (masked.length) {
+    throw new Error(
+      `Supabase printed masked values for ${masked.join(", ")}. Run \`npm run env:local\` yourself in a normal ` +
+        "terminal (not through an automated agent) so the real local keys are written.",
+    );
+  }
   return {
     NEXT_PUBLIC_SUPABASE_URL: status.API_URL!,
     NEXT_PUBLIC_SUPABASE_ANON_KEY: status.ANON_KEY!,

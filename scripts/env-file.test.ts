@@ -43,6 +43,16 @@ describe("env file builder", () => {
     expect(() => supabaseValues({})).toThrow(/isn't running/);
   });
 
+  it("refuses masked keys from supabase status and names them (never the values)", () => {
+    const masked = { ...status, ANON_KEY: "eyJhbGciOiJI••••", SERVICE_ROLE_KEY: "sb_secret_****" };
+    expect(() => supabaseValues(masked)).toThrow(/masked values for ANON_KEY, SERVICE_ROLE_KEY/);
+    try {
+      supabaseValues(masked);
+    } catch (e) {
+      expect((e as Error).message).not.toContain("eyJhbGciOiJI");
+    }
+  });
+
   it("fresh file: supabase keys filled, template defaults, mock AI without a key, external keys listed", () => {
     const { text, missing } = buildEnvFile(template, supabaseValues(status), {});
     const env = parseEnv(text);
