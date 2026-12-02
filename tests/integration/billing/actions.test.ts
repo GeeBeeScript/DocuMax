@@ -96,6 +96,17 @@ describe("billing actions", () => {
     expect(fake.api.mock.lastCall![1].body.proration_billing_mode).toBe("prorated_next_billing_period");
   });
 
+  it("a past-due subscription must fix its payment first: no Paddle call, no second subscription", async () => {
+    actAs(owner);
+    await admin.from("subscriptions").update({ status: "past_due" }).eq("org_id", orgId);
+    fake.api.mockClear();
+    const result = await actions.startCheckout({ plan: "business", interval: "monthly" });
+    expect(result).toEqual({ ok: false, error: expect.stringMatching(/payment failed.*Manage billing/i) });
+    expect(fake.api).not.toHaveBeenCalled(); // Paddle rejects PATCH on past_due; a new transaction would double up
+    // The portal (where the card is fixed) still opens.
+    expect((await actions.openBillingPortal()).ok).toBe(true);
+  });
+
   it("a canceled subscription buys again as the same Paddle customer", async () => {
     actAs(owner);
     await admin.from("subscriptions").update({ status: "canceled" }).eq("org_id", orgId);

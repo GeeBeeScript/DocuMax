@@ -21,7 +21,12 @@ import { CheckoutSchema } from "./schema";
 
 const BILLING_PATH = "/app/settings/billing";
 /** A Paddle subscription in these states can be changed in place instead of buying a second one. */
-const CHANGEABLE = new Set(["active", "trialing", "past_due"]);
+const CHANGEABLE = new Set(["active", "trialing"]);
+/**
+ * Paddle refuses item changes on a past_due subscription (only clearing a scheduled change is allowed), and buying a
+ * new plan would leave a second subscription next to the failed one — the card has to be fixed first.
+ */
+const NEEDS_PAYMENT_FIX = new Set(["past_due"]);
 
 const Transaction = z.object({ id: z.string(), checkout: z.object({ url: z.string().nullish() }).nullish() });
 const PortalSession = z.object({ urls: z.object({ general: z.object({ overview: z.string() }) }) });
@@ -59,6 +64,9 @@ export async function startCheckout(input: unknown): Promise<ActionResult<{ url:
     .select("billing_customer_id, billing_subscription_id, status, plan")
     .eq("org_id", ctx.org.id)
     .maybeSingle();
+  if (sub?.billing_subscription_id && NEEDS_PAYMENT_FIX.has(sub.status)) {
+    return fail(billingCopy.fixPaymentFirst);
+  }
   try {
     if (sub?.billing_subscription_id && CHANGEABLE.has(sub.status)) {
       const upgrade = PLAN_IDS.indexOf(parsed.data.plan) > PLAN_IDS.indexOf(sub.plan as never);

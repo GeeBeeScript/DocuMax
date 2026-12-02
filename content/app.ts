@@ -810,6 +810,8 @@ export const billingCopy = {
     `Your plan includes ${seats} ${seats === 1 ? "seat" : "seats"}, and they're all taken or invited. Upgrade to add teammates.`,
   notConfigured: "Billing isn't set up yet.",
   notAvailable: "This plan can't be bought online yet — contact us.",
+  fixPaymentFirst:
+    "Your last payment failed, so the plan can't be changed yet. Update your card under Manage billing, then try again.",
   ownersOnly: "Only owners can change the plan or payment details.",
   current: "Current plan",
   status: {
