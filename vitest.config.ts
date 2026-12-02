@@ -1,5 +1,6 @@
 import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
+import { availableParallelism } from "node:os";
 import { fileURLToPath } from "node:url";
 
 /**
@@ -12,6 +13,19 @@ export function includeSlowTests(
   env: Record<string, string | undefined> = process.env,
 ): boolean {
   return mode === "slow" || Boolean(env.SLOW_TESTS);
+}
+
+/**
+ * Local test-file parallelism: half the logical CPUs (min 1). Vitest's default (all but one) starts so many
+ * jsdom + React forks at once that on a 2-core Windows laptop some missed Vitest's worker start-up deadline
+ * ("Failed to start forks worker … Timeout waiting for worker to respond"). CI keeps Vitest's default.
+ */
+export function localMaxWorkers(
+  env: Record<string, string | undefined> = process.env,
+  cpus = availableParallelism(),
+) {
+  if (env.CI) return undefined;
+  return Math.max(1, Math.floor(cpus / 2));
 }
 
 export default defineConfig(({ mode }) => ({
@@ -32,5 +46,6 @@ export default defineConfig(({ mode }) => ({
       ...(includeSlowTests(mode) ? [] : ["**/*.slow.test.ts"]),
     ],
     css: false,
+    maxWorkers: localMaxWorkers(),
   },
 }));

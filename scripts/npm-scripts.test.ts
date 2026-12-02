@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { includeSlowTests } from "../vitest.config";
+import { includeSlowTests, localMaxWorkers } from "../vitest.config";
 import { nodeBin } from "./node-bin";
 
 /**
@@ -35,6 +35,15 @@ describe("line endings", () => {
   it("checkouts use LF on every OS (Windows autocrlf would break Prettier's format:check)", () => {
     const attributes = readFileSync(".gitattributes", "utf8");
     expect(attributes).toMatch(/^\* text=auto eol=lf$/m);
+  });
+});
+
+describe("unit-test parallelism", () => {
+  it("uses half the logical CPUs locally (never 0) and Vitest's default on CI", () => {
+    expect(localMaxWorkers({}, 4)).toBe(2); // the 2-core / 4-thread laptop that hit worker start-up timeouts
+    expect(localMaxWorkers({}, 16)).toBe(8);
+    expect(localMaxWorkers({}, 1)).toBe(1);
+    expect(localMaxWorkers({ CI: "true" }, 4)).toBeUndefined();
   });
 });
 
