@@ -76,6 +76,27 @@ export function supabaseValues(status: EnvMap): EnvMap {
 const quote = (v: string) => (/[\s#"'=]/.test(v) ? JSON.stringify(v) : v);
 
 /**
+ * Set specific keys in an existing env file: replaces the value on an existing `KEY=` line (keeping its trailing
+ * comment and the rest of the file untouched) or appends missing keys at the end. Line endings are preserved.
+ */
+export function setEnvValues(text: string, updates: EnvMap): string {
+  const eol = text.includes("\r\n") ? "\r\n" : "\n";
+  const pending = new Map(Object.entries(updates));
+  const lines = text.split(/\r?\n/).map((line) => {
+    if (/^\s*#/.test(line)) return line;
+    const m = LINE.exec(line);
+    if (!m || !pending.has(m[1]!)) return line;
+    const v = pending.get(m[1]!)!;
+    pending.delete(m[1]!);
+    const comment = /^\s*(["']).*\1/.test(m[2]!) ? "" : (/(?:^|\s+)(#.*)$/.exec(m[2]!)?.[1] ?? "");
+    return `${m[1]}=${quote(v)}${comment ? `  ${comment}` : ""}`;
+  });
+  while (lines.length && lines.at(-1) === "") lines.pop();
+  for (const [k, v] of pending) lines.push(`${k}=${quote(v)}`);
+  return lines.join(eol) + eol;
+}
+
+/**
  * The new file: the template's layout and comments, with values filled in. Keys in the current file that the
  * template doesn't know are kept at the end.
  */

@@ -92,15 +92,25 @@ store (Vercel env, Railway/Fly secrets, GitHub Actions secrets), redeploy, then 
 
 Start in the sandbox (`PADDLE_ENVIRONMENT=sandbox`, sandbox-vendors.paddle.com), then repeat in production.
 
-1. **Catalog:** product "DocuMax" with four recurring prices in USD — Pro $15/month and $150/year, Business
-   $45/month and $450/year (must match `lib/billing/plans.ts`). Give each price custom data `{"plan": "pro"}` or
-   `{"plan": "business"}`. Put the `pri_…` ids in `PADDLE_PRICE_{PRO,BUSINESS}_{MONTHLY,YEARLY}`.
-2. **Checkout → Checkout settings:** default payment link `{NEXT_PUBLIC_APP_URL}/app/checkout`; approve the domain.
-3. **Developer tools → Authentication:** an API key (`PADDLE_API_KEY`, server only) and a client-side token
-   (`NEXT_PUBLIC_PADDLE_CLIENT_TOKEN`).
-4. **Developer tools → Notifications:** destination `{NEXT_PUBLIC_APP_URL}/api/paddle/webhook` with the
-   `subscription.*` events; its secret → `PADDLE_WEBHOOK_SECRET`.
-5. **Verify end to end in the sandbox** (the integration was built against Paddle's documented API without live
+1. **API key (dashboard):** Developer tools → Authentication → new API key → `PADDLE_API_KEY` (server only). Keys
+   have scoped permissions; grant `product.write`, `price.write`, `client_token.write`, `checkout_settings.write`,
+   `notification_setting.write` (setup) and `transaction.write`, `subscription.write`, `customer_portal_session.write`
+   (the app). A missing permission shows up as HTTP 403.
+2. **Everything else:** `npm run paddle:setup -- --app-url <https origin>` (add `--production` for the live account).
+   Safe to re-run; prints ids only. It creates or finds:
+   - product "DocuMax" (`tax_category: saas`) and the four USD prices derived from `lib/billing/plans.ts` (Pro
+     $15/month, $150/year; Business $45/month, $450/year), each tagged `{"plan", "interval"}` →
+     `PADDLE_PRICE_{PRO,BUSINESS}_{MONTHLY,YEARLY}`;
+   - a client-side token → `NEXT_PUBLIC_PADDLE_CLIENT_TOKEN`;
+   - the **default payment link** `<app-url>/app/checkout` — Paddle refuses every transaction
+     (`transaction_default_checkout_url_not_set`) until it is set; https only;
+   - the notification destination `<app-url>/api/paddle/webhook` for the subscription events → `PADDLE_WEBHOOK_SECRET`.
+
+   Locally the app URL must be a tunnel: run `cloudflared tunnel --url http://localhost:3000` yourself, then pass the
+   `https://….trycloudflare.com` URL. Each quick tunnel has a new URL — re-run the script when it changes.
+
+3. **Production only:** approve the domain under Paddle → Settings → Website approval (can't be done via the API).
+4. **Verify end to end in the sandbox** (the integration was built against Paddle's documented API without live
    calls — ADR-025): buy Pro with a test card → the billing page shows Pro; switch to Business yearly; open
    _Manage billing_ (customer portal); cancel → "Ends …"; simulate a failed renewal → "Payment failed". Use
    Paddle's notification simulator to replay events.

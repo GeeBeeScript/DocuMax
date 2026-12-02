@@ -44,7 +44,8 @@ const Subscription = z.object({
   scheduled_change: z.object({ action: z.string(), effective_at: z.string().nullish() }).nullish(),
 });
 
-const SUBSCRIPTION_EVENTS = new Set([
+/** Subscription events we apply — also the events `npm run paddle:setup` subscribes the webhook destination to. */
+export const SUBSCRIPTION_EVENT_TYPES = [
   "subscription.created",
   "subscription.updated",
   "subscription.activated",
@@ -53,7 +54,8 @@ const SUBSCRIPTION_EVENTS = new Set([
   "subscription.paused",
   "subscription.resumed",
   "subscription.canceled",
-]);
+] as const;
+const SUBSCRIPTION_EVENTS = new Set<string>(SUBSCRIPTION_EVENT_TYPES);
 
 async function orgFor(db: Db, { orgId, customerId }: { orgId?: unknown; customerId?: string | null }) {
   if (typeof orgId === "string" && UUID.test(orgId)) {
