@@ -14,16 +14,21 @@ bottom when you finish a piece of work, so the next session can pick up from the
   default and converts to EUR/GBP/NGN/… as estimates (`lib/fx`, ExchangeRate-API open endpoint, 6 h cache, USD
   fallback). **The Paddle code was written without live access to Paddle's docs or sandbox — it must be verified
   against a real Paddle sandbox** (see "Open work").
-- **Branches:** `secondary` has all current work. `main` is 3 commits behind (fast-forward possible; merging is the
+- **Branches:** `secondary` has all current work. `main` is behind it (fast-forward possible; merging is the
   owner's call). The old `claude/elegant-allen-jgnz83` branch is obsolete and should be deleted on GitHub.
-- **Last verified in the cloud session (Linux):** `npm run check` (472 unit tests), integration suite (392),
-  E2E (19) all green.
+- **Last verified on the owner's Windows machine (2026-12-02):** `npm run check` (529 unit tests), integration
+  suite (392), E2E (19), `test:slow` (67, real OCR + Chromium), `format:check` all green; manual smoke test
+  (steps 1–10 below) passed.
 
 ## The owner's machine
 
 - **Windows**, Docker Desktop installed (all-users, WSL 2, Linux containers). Local Supabase + Redis run in Docker.
 - `.env.local` exists with the standard local Supabase keys, `AI_PROVIDER=mock`, Paddle values empty.
-  **Never print, log, commit or ask for its values** — refer to keys by name only.
+  **Never print, log, commit or ask for its values** — refer to keys by name only. Regenerate it with
+  `npm run env:local` (keeps your own values). If a key was ever copied in masked form (`••••`, e.g. from a status
+  table), the app and the test setup now stop with "… looks masked — regenerate with `npm run env:local`".
+- Hardware: 2-core / 4-thread laptop CPU. Local test runs are tuned for it (half the CPUs for unit tests, serial
+  E2E); expect `npm run check` ≈ 4 min, integration ≈ 3 min, E2E ≈ 7–9 min.
 - Start of day: open Docker Desktop, then
   `docker compose up -d redis` · `npm run db:start` · `npm run dev` · `npm run worker:dev` (second terminal).
 - End of day: Ctrl+C both, `npm run db:stop`, `docker compose stop`.
@@ -45,15 +50,16 @@ bottom when you finish a piece of work, so the next session can pick up from the
 
 ### Automated (run before every commit)
 
-| Command                    | Needs                                                | Notes                                                                                                              |
-| -------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `npm run check`            | nothing                                              | lint + typecheck + unit tests. Must pass.                                                                          |
-| `npm run test:integration` | local Supabase                                       | Server Actions, RLS isolation, billing webhook, trial, worker jobs.                                                |
-| `npm run e2e`              | Supabase + Redis + `npx playwright install chromium` | Starts the dev server and a worker itself (`AI_PROVIDER=mock`). Stop your own `npm run dev` first or it is reused. |
-| `npm run test:slow`        | Chromium                                             | Real OCR + PDF renders. **Broken on Windows** — see Open work #1.                                                  |
+| Command                    | Needs                                                | Notes                                                                                                                                                         |
+| -------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run check`            | nothing                                              | lint + typecheck + unit tests. Must pass.                                                                                                                     |
+| `npm run test:integration` | local Supabase                                       | Server Actions, RLS isolation, billing webhook, trial, worker jobs.                                                                                           |
+| `npm run e2e`              | Supabase + Redis + `npx playwright install chromium` | Starts the dev server and a worker itself (`AI_PROVIDER=mock`). Stop your own `npm run dev` first or it is reused. Serial locally (`PW_WORKERS=n` to change). |
+| `npm run test:slow`        | Chromium                                             | Real OCR + PDF renders (`vitest run --mode slow`).                                                                                                            |
+| `npm run format:check`     | nothing                                              | Prettier. Works on Windows since `.gitattributes` forces LF checkouts.                                                                                        |
 
-After changing migrations: `npm run db:reset` then `npm run db:types` (**`db:types` is also broken on Windows** — Open
-work #1).
+After changing migrations: `npm run db:reset` then `npm run db:types`. All scripts run under cmd.exe and sh alike;
+`scripts/npm-scripts.test.ts` fails if a POSIX-only construct (env prefix, `mv`/`rm`, redirection…) creeps back in.
 
 ### Manual smoke test (what the owner should click through)
 
@@ -74,19 +80,18 @@ and `AI_PROVIDER=openrouter` in `.env.local` (costs money per document; `npm run
 
 ## Open work (suggested order)
 
-1. **Windows-compatible npm scripts.** `test:slow` uses POSIX `SLOW_TESTS=1 …`; `db:types` uses `mv`/`rm`. npm runs
-   scripts with `cmd.exe` on Windows, so both fail. Fix with small Node/tsx scripts (no new dependency needed), keep
-   behaviour identical on Linux CI.
-2. **Run the full test suite on Windows** (`check`, `test:integration`, `e2e`) and fix anything platform-specific
-   (paths, line endings, file locking, Tesseract/sharp/canvas native modules).
-3. **Manual smoke test** above; fix bugs found, adding a test for each.
-4. **Paddle sandbox verification** (owner creates the sandbox account and fills `PADDLE_*` in `.env.local`; steps in
+1. ✅ **Windows-compatible npm scripts** — done 2026-12-02 (see Log).
+2. ✅ **Full test suite on Windows** — done 2026-12-02 (see Log).
+3. ✅ **Manual smoke test** — done 2026-12-02: steps 1–10 passed, no app bugs found. Not covered: the "job" wording of
+   step 2 (only a Properties org was created; job wording is covered by
+   `features/entities/components/entities.test.tsx`).
+4. **Paddle sandbox verification** ← next (owner creates the sandbox account and fills `PADDLE_*` in `.env.local`; steps in
    [RUNBOOKS.md](RUNBOOKS.md) → "Paddle setup"). Verify against Paddle's current docs: transaction checkout URL +
    Paddle.js overlay on `/app/checkout`, `PATCH /subscriptions/{id}` proration modes, portal sessions, webhook
    `Paddle-Signature` verification and event shapes (`lib/billing/sync.ts`). Local webhooks need a tunnel (e.g.
    `cloudflared tunnel --url http://localhost:3000`) registered as the sandbox notification destination.
-5. **FX rates endpoint** (`https://open.er-api.com/v6/latest/USD`) could not be reached from the cloud sandbox —
-   confirm the pricing page shows live conversions locally.
+5. ✅ **FX rates endpoint** — confirmed 2026-12-02: `https://open.er-api.com/v6/latest/USD` is reachable from the
+   owner's machine and the pricing page shows NGN/EUR/GBP estimates (smoke step 9).
 6. Owner decisions pending (do not act without them): merge `secondary` → `main`; Cloudflare adoption (analysis was
    given: keep Supabase for DB/Auth; Cloudflare for DNS/WAF/Turnstile, R2, Queues, AI Gateway is the candidate
    scope); refund policy page.
@@ -103,5 +108,25 @@ and `AI_PROVIDER=openrouter` in `.env.local` (costs money per document; `npm run
 
 Newest first. One entry per session: date, what changed (commits), test results, anything left half-done.
 
+- 2026-12-02 — local session on the owner's Windows machine: Open work #1–#3 (and #5) done.
+  - `d6ac305` Home hero: paperwork pinned along both edges of the board (finished earlier, committed here).
+  - `66036fe` `test:slow` → `vitest run --mode slow`; `db:types` → `scripts/db-types.ts` (Supabase CLI + Prettier
+    via `node`, temp file + rename, old types untouched on failure). Guard test for POSIX-only npm scripts.
+  - `6cc5cdd` `.env.local` had **masked** Supabase keys (`••••`), so every Supabase call crashed ("Cannot convert
+    argument to a ByteString"). `env:local` now refuses masked `supabase status` output, the env schema and the
+    integration setup reject masked keys with a fix-it message (names only). Also: empty optional keys
+    (`AI_MODEL=`, `AI_EFFORT=`, as `env:local` writes them) made `serverEnv()` throw — empty now means unset.
+    `.env.local` was regenerated with `npm run env:local` (previous copy kept as `.env.local.bak`, git-ignored —
+    delete it once you're happy).
+  - `ccf2315` `.gitattributes` (`* text=auto eol=lf`): Windows CRLF checkouts made `format:check` fail on 436 files.
+    E2E tuned for small machines (local only, CI unchanged): serial, longer timeouts, one OCR thread, longer server
+    start-up; `clickUntil()` for clicks that land before hydration; the 3-page OCR test marked `test.slow()`.
+  - `59f5379` Unit tests use half the logical CPUs locally: Vitest's default intermittently failed with "Failed to
+    start forks worker" on this 2-core laptop.
+  - Results (Windows): check 529 ✔ (twice), integration 392 ✔, E2E 19 ✔, test:slow 67 ✔, format:check ✔,
+    `db:types` regenerates identical types. Smoke test 1–10 ✔.
+  - Left as is: `package-lock.json` shows local npm 11 metadata churn (`dev`/`devOptional` flags only, no package
+    changes) — not committed; `git checkout package-lock.json` discards it. Use `npm ci`, not `npm install`, to
+    avoid it. Next: Open work #4 (Paddle sandbox — needs the owner's sandbox account).
 - 2026-12-01 — cloud session: added `npm run env:local`, `npm run db:start`/`db:stop`, this handoff. Owner's local
   setup confirmed working (Docker, 8 images running). Next: Open work #1–#3.
