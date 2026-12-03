@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { includeSlowTests, localMaxWorkers } from "../vitest.config";
+import { includeSlowTests, localMaxWorkers, localPool } from "../vitest.config";
 import { nodeBin } from "./node-bin";
 
 /**
@@ -44,6 +44,15 @@ describe("unit-test parallelism", () => {
     expect(localMaxWorkers({}, 16)).toBe(8);
     expect(localMaxWorkers({}, 1)).toBe(1);
     expect(localMaxWorkers({ CI: "true" }, 4)).toBeUndefined();
+  });
+});
+
+describe("unit-test pool", () => {
+  it("threads for local unit runs; forks (default) for slow tests and on CI", () => {
+    expect(localPool("test", {})).toBe("threads");
+    expect(localPool("slow", {})).toBeUndefined(); // Tesseract.js / Chromium hang in a worker thread
+    expect(localPool("test", { SLOW_TESTS: "1" })).toBeUndefined();
+    expect(localPool("test", { CI: "true" })).toBeUndefined();
   });
 });
 

@@ -28,6 +28,19 @@ export function localMaxWorkers(
   return Math.max(1, Math.floor(cpus / 2));
 }
 
+/**
+ * Locally, unit test files run in worker threads instead of forked processes: on the 2-core Windows laptop starting
+ * jsdom forks repeatedly exceeded Vitest's fixed 60 s worker start-up limit ("Failed to start forks worker"), even
+ * at half the CPUs; threads passed every file in a third of the time. Not for slow tests — Tesseract.js (its own
+ * worker threads) and Chromium hung inside a worker thread. CI keeps Vitest's default (forks).
+ */
+export function localPool(
+  mode: string | undefined,
+  env: Record<string, string | undefined> = process.env,
+): "threads" | undefined {
+  return env.CI || includeSlowTests(mode, env) ? undefined : "threads";
+}
+
 export default defineConfig(({ mode }) => ({
   plugins: [react()],
   resolve: {
@@ -47,5 +60,6 @@ export default defineConfig(({ mode }) => ({
     ],
     css: false,
     maxWorkers: localMaxWorkers(),
+    ...(localPool(mode) ? { pool: localPool(mode) } : {}),
   },
 }));
