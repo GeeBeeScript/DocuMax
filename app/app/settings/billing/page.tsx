@@ -16,6 +16,7 @@ import { getUsdRates } from "@/lib/fx/rates";
 export const metadata: Metadata = { title: billingCopy.title };
 
 const dateFormat = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" });
+const PAID_STATUSES = new Set(["active", "past_due"]);
 
 export default async function BillingPage({
   searchParams,
@@ -34,6 +35,8 @@ export default async function BillingPage({
   const resets = shiftMonth(monthPeriod(usage.periodStart), 1).start;
   const periodEnd = state.currentPeriodEnd ? dateFormat.format(new Date(state.currentPeriodEnd)) : null;
   const statusLabel = billingCopy.status[state.status] ?? state.status;
+  // A Paddle subscription currently grants the plan (the in-app trial has no Paddle customer).
+  const paid = state.hasCustomer && PAID_STATUSES.has(state.status) && usage.plan !== "free";
 
   return (
     <div className="flex flex-col gap-6">
@@ -47,7 +50,12 @@ export default async function BillingPage({
         description={billingCopy.description}
         actions={owner && state.hasCustomer && <ManageBillingButton />}
       />
-      {params.checkout === "success" && <FormAlert tone="success">{billingCopy.checkoutSuccess}</FormAlert>}
+      {params.checkout === "success" && (
+        <FormAlert tone="success">
+          {/* Once the webhook has landed, say so instead of "updates as soon as Paddle confirms". */}
+          {paid ? billingCopy.checkoutConfirmed(plan.name) : billingCopy.checkoutSuccess}
+        </FormAlert>
+      )}
       {params.changed === "1" && <FormAlert tone="success">{billingCopy.changed}</FormAlert>}
       {state.paymentFailed && <FormAlert tone="danger">{billingCopy.paymentFailed}</FormAlert>}
       {!owner && <FormAlert tone="info">{billingCopy.ownersOnly}</FormAlert>}
@@ -96,7 +104,12 @@ export default async function BillingPage({
         </div>
       </section>
 
-      <PlanPicker current={usage.plan} canManage={owner} rates={rates} />
+      <PlanPicker
+        current={usage.plan}
+        canManage={owner}
+        subscribedInterval={paid ? state.interval : null}
+        rates={rates}
+      />
     </div>
   );
 }

@@ -58,10 +58,12 @@ describe("billing actions", () => {
       body: expect.objectContaining({
         items: [{ price_id: "pri_pro_monthly", quantity: 1 }],
         custom_data: { org_id: orgId },
-        checkout: { url: expect.stringMatching(/\/app\/checkout$/) },
       }),
     });
     expect(fake.api.mock.calls[0]![1].body).not.toHaveProperty("customer_id");
+    // Checkout opens on the account's default payment link: a per-transaction checkout.url needs an approved
+    // domain (transaction_checkout_url_domain_is_not_approved), even in the sandbox.
+    expect(fake.api.mock.calls[0]![1].body).not.toHaveProperty("checkout");
     // The plan changes only via the webhook.
     expect(
       (await admin.from("subscriptions").select("plan").eq("org_id", orgId).maybeSingle()).data,
@@ -94,6 +96,23 @@ describe("billing actions", () => {
     await admin.from("subscriptions").update({ plan: "business" }).eq("org_id", orgId);
     await actions.startCheckout({ plan: "pro", interval: "monthly" });
     expect(fake.api.mock.lastCall![1].body.proration_billing_mode).toBe("prorated_next_billing_period");
+  });
+
+  it("an interval change is prorated now (Paddle rejects next-billing-period modes for it)", async () => {
+    actAs(owner);
+    await admin
+      .from("subscriptions")
+      .update({ plan: "business", billing_interval: "yearly", status: "active" })
+      .eq("org_id", orgId);
+    fake.api.mockClear();
+    expect((await actions.startCheckout({ plan: "business", interval: "monthly" })).ok).toBe(true);
+    expect(fake.api).toHaveBeenLastCalledWith("/subscriptions/sub_1", {
+      method: "PATCH",
+      body: {
+        items: [{ price_id: "pri_business_monthly", quantity: 1 }],
+        proration_billing_mode: "prorated_immediately",
+      },
+    });
   });
 
   it("a past-due subscription must fix its payment first: no Paddle call, no second subscription", async () => {

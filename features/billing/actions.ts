@@ -9,7 +9,6 @@ import { ForbiddenError, hasRole } from "@/lib/auth/roles";
 import { requireActiveOrg } from "@/lib/auth/session";
 import { BillingNotConfigured, billingConfigured, paddleApi, priceIdFor } from "@/lib/billing/paddle";
 import { PLAN_IDS } from "@/lib/billing/plans";
-import { clientEnv } from "@/lib/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { CheckoutSchema } from "./schema";
 
@@ -61,7 +60,7 @@ export async function startCheckout(input: unknown): Promise<ActionResult<{ url:
   const supabase = await createSupabaseServerClient();
   const { data: sub } = await supabase
     .from("subscriptions")
-    .select("billing_customer_id, billing_subscription_id, status, plan")
+    .select("billing_customer_id, billing_subscription_id, status, plan, billing_interval")
     .eq("org_id", ctx.org.id)
     .maybeSingle();
   if (sub?.billing_subscription_id && NEEDS_PAYMENT_FIX.has(sub.status)) {
@@ -70,11 +69,16 @@ export async function startCheckout(input: unknown): Promise<ActionResult<{ url:
   try {
     if (sub?.billing_subscription_id && CHANGEABLE.has(sub.status)) {
       const upgrade = PLAN_IDS.indexOf(parsed.data.plan) > PLAN_IDS.indexOf(sub.plan as never);
+      // Paddle rejects a billing-interval change with a *_next_billing_period mode (subscription_new_items_not_valid,
+      // verified in the sandbox), so interval changes are prorated now — as are upgrades; same-interval downgrades
+      // are credited on the next bill.
+      const intervalChange = !!sub.billing_interval && sub.billing_interval !== parsed.data.interval;
       await paddleApi(`/subscriptions/${encodeURIComponent(sub.billing_subscription_id)}`, z.unknown(), {
         method: "PATCH",
         body: {
           items: [{ price_id: price, quantity: 1 }],
-          proration_billing_mode: upgrade ? "prorated_immediately" : "prorated_next_billing_period",
+          proration_billing_mode:
+            upgrade || intervalChange ? "prorated_immediately" : "prorated_next_billing_period",
         },
       });
       return ok({ url: `${BILLING_PATH}?changed=1` });
@@ -85,7 +89,9 @@ export async function startCheckout(input: unknown): Promise<ActionResult<{ url:
         items: [{ price_id: price, quantity: 1 }],
         custom_data: { org_id: ctx.org.id },
         ...(sub?.billing_customer_id ? { customer_id: sub.billing_customer_id } : {}),
-        checkout: { url: `${clientEnv().NEXT_PUBLIC_APP_URL}/app/checkout` },
+        // No `checkout.url`: Paddle then uses the account's default payment link ({APP_URL}/app/checkout, set by
+        // `npm run paddle:setup`). A per-transaction URL must be on an approved domain — even in the sandbox —
+        // and fails with transaction_checkout_url_domain_is_not_approved otherwise (seen on a tunnel URL).
       },
     });
     if (!transaction.checkout?.url) return fail("Couldn't reach the payment provider. Please try again.");

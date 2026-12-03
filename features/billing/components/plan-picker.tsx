@@ -15,14 +15,20 @@ import { openBillingPortal, startCheckout } from "../actions";
 
 const ORDER: PlanId[] = ["free", "pro", "business", "enterprise"];
 
-/** Plan cards with a monthly/yearly toggle. Owners go to Paddle checkout (or switch plans in place when already paying). */
+/**
+ * Plan cards with a monthly/yearly toggle. Owners go to Paddle checkout (or switch plans in place when already
+ * paying). `subscribedInterval` is the interval of the paid Paddle subscription behind `current` — null on the free
+ * trial or the Free plan — so a trialing org can subscribe to its trial plan and a paying org can change interval.
+ */
 export function PlanPicker({
   current,
   canManage,
+  subscribedInterval = null,
   rates = null,
 }: {
   current: PlanId;
   canManage: boolean;
+  subscribedInterval?: BillingInterval | null;
   rates?: FxRates | null;
 }) {
   const [interval, setInterval] = useState<BillingInterval>("monthly");
@@ -108,17 +114,23 @@ export function PlanPicker({
                 </li>
               </ul>
               <div className="mt-auto pt-2">
-                {canManage && !isCurrent && (id === "pro" || id === "business") && (
-                  <PillButton
-                    size="sm"
-                    disabled={pending}
-                    onClick={() => go(() => startCheckout({ plan: id, interval }))}
-                  >
-                    {rank(id) > rank(current)
-                      ? billingCopy.upgrade(plan.name)
-                      : billingCopy.switchTo(plan.name)}
-                  </PillButton>
-                )}
+                {canManage &&
+                  (id === "pro" || id === "business") &&
+                  !(isCurrent && subscribedInterval === interval) && (
+                    <PillButton
+                      size="sm"
+                      disabled={pending}
+                      onClick={() => go(() => startCheckout({ plan: id, interval }))}
+                    >
+                      {!isCurrent
+                        ? rank(id) > rank(current)
+                          ? billingCopy.upgrade(plan.name)
+                          : billingCopy.switchTo(plan.name)
+                        : subscribedInterval === null
+                          ? billingCopy.subscribe(plan.name) // on the free trial of this plan
+                          : billingCopy.switchInterval(interval)}
+                    </PillButton>
+                  )}
                 {id === "enterprise" && !isCurrent && (
                   <PillButton href={card.cta.href} variant="outline" size="sm">
                     {billingCopy.contact}

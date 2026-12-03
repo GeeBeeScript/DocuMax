@@ -845,10 +845,13 @@ export const billingCopy = {
   billedYearly: "billed yearly",
   upgrade: (plan: string) => `Upgrade to ${plan}`,
   switchTo: (plan: string) => `Switch to ${plan}`,
+  subscribe: (plan: string) => `Subscribe to ${plan}`,
+  switchInterval: (interval: "monthly" | "yearly") => `Switch to ${interval} billing`,
   manage: "Manage billing",
   contact: "Contact sales",
   yourPlan: "Your plan",
   checkoutSuccess: "Thanks! Your plan updates as soon as Paddle confirms the payment.",
+  checkoutConfirmed: (plan: string) => `Payment confirmed — you're on ${plan}.`,
   changed: "Plan change requested — it shows here as soon as Paddle confirms it.",
   checkoutTitle: "Checkout",
   currencyEstimate:

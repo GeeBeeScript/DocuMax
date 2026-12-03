@@ -102,4 +102,22 @@ describe("PlanPicker", () => {
     rerender(<PlanPicker current="free" canManage={false} />);
     expect(screen.queryByRole("button", { name: /Upgrade/ })).toBeNull();
   });
+
+  it("on the free trial of Pro, the owner can subscribe to Pro itself (not only upgrade)", async () => {
+    startCheckout.mockClear().mockResolvedValue({ ok: false, error: "x" });
+    render(<PlanPicker current="pro" canManage subscribedInterval={null} />);
+    fireEvent.click(screen.getByRole("button", { name: "Subscribe to Pro" }));
+    await waitFor(() => expect(startCheckout).toHaveBeenCalledWith({ plan: "pro", interval: "monthly" }));
+    expect(screen.getByRole("button", { name: "Upgrade to Business" })).toBeInTheDocument();
+  });
+
+  it("a paying org sees no button for its own plan + interval, but can change interval", async () => {
+    startCheckout.mockClear().mockResolvedValue({ ok: false, error: "x" });
+    render(<PlanPicker current="business" canManage subscribedInterval="monthly" />);
+    expect(screen.queryByRole("button", { name: /Subscribe to Business|Switch to monthly/ })).toBeNull();
+    expect(screen.getByRole("button", { name: "Switch to Pro" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("radio", { name: "Yearly" }));
+    fireEvent.click(screen.getByRole("button", { name: "Switch to yearly billing" }));
+    await waitFor(() => expect(startCheckout).toHaveBeenCalledWith({ plan: "business", interval: "yearly" }));
+  });
 });
