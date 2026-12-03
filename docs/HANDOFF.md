@@ -85,11 +85,9 @@ and `AI_PROVIDER=openrouter` in `.env.local` (costs money per document; `npm run
 3. ✅ **Manual smoke test** — done 2026-12-02: steps 1–10 passed, no app bugs found. Not covered: the "job" wording of
    step 2 (only a Properties org was created; job wording is covered by
    `features/entities/components/entities.test.tsx`).
-4. **Paddle sandbox verification** ← next (owner creates the sandbox account and fills `PADDLE_*` in `.env.local`; steps in
-   [RUNBOOKS.md](RUNBOOKS.md) → "Paddle setup"). Verify against Paddle's current docs: transaction checkout URL +
-   Paddle.js overlay on `/app/checkout`, `PATCH /subscriptions/{id}` proration modes, portal sessions, webhook
-   `Paddle-Signature` verification and event shapes (`lib/billing/sync.ts`). Local webhooks need a tunnel (e.g.
-   `cloudflared tunnel --url http://localhost:3000`) registered as the sandbox notification destination.
+4. ✅ **Paddle sandbox verification** — done 2026-12-03 (see Log). Re-run any time with the opt-in E2E
+   (RUNBOOKS → "Paddle setup", step 4). **Production Paddle** (live account review, domain approval, then
+   `npm run paddle:setup -- --app-url https://<domain> --production`) is part of the launch work.
 5. ✅ **FX rates endpoint** — confirmed 2026-12-02: `https://open.er-api.com/v6/latest/USD` is reachable from the
    owner's machine and the pricing page shows NGN/EUR/GBP estimates (smoke step 9).
 6. Owner decisions pending (do not act without them): merge `secondary` → `main`; Cloudflare adoption (analysis was
@@ -107,6 +105,29 @@ and `AI_PROVIDER=openrouter` in `.env.local` (costs money per document; `npm run
 ## Log
 
 Newest first. One entry per session: date, what changed (commits), test results, anything left half-done.
+
+- 2026-12-03 — local session: Open work #4 (Paddle sandbox) done, verified live with Playwright through a
+  cloudflared tunnel. Billing code checked against Paddle's current docs (endpoints, fields, event names,
+  `Paddle-Signature`, proration modes, permissions): no wrong field names.
+  - `63a8322` past-due subscriptions must fix payment first (Paddle refuses item changes on `past_due`).
+  - `2f429a4` + `ef85237` `npm run paddle:setup [-- --app-url https://…] [--production]`: product, four prices from
+    `plans.ts` (quantity fixed to 1), client token, default payment link, webhook destination (sandbox accepts
+    simulator traffic; old destinations deactivated); writes ids/token/secret to `.env.local`, prints ids only.
+    Sandbox catalog: product `pro_01m8vhygrzj5ahj6jyshvym32p`, prices in `.env.local`.
+  - `f8abdae` checkout via the default payment link (per-transaction `checkout.url` needs an approved domain);
+    interval changes prorated immediately; trial orgs can **Subscribe to Pro**; paying orgs can switch interval;
+    "Payment confirmed" banner once the webhook lands.
+  - `9b0dfe5` CSP allows `sandbox-cdn.paddle.com`; Permissions-Policy allows `payment` for Paddle's checkout.
+  - `38199a6` opt-in `tests/e2e/paddle-sandbox.spec.ts` (`PADDLE_E2E_URL=<tunnel>`): trial → Pro checkout →
+    yearly → Business → portal → cancel. Failed renewal replayed with Paddle's simulator: `past_due` then
+    `canceled` applied, org drops to Free.
+  - `7ac65cc` unit tests use worker threads locally (forks kept for slow tests and CI): fork start-up kept missing
+    Vitest's fixed 60 s limit on this laptop.
+  - Results: check 548 ✔ (twice), billing integration 28 ✔, test:slow 67 ✔, Paddle sandbox E2E ✔.
+  - Notes: quick tunnels expire after a while — re-run `paddle:setup -- --app-url <new URL>` and rebuild with
+    `NEXT_PUBLIC_APP_URL=<new URL>`. Test users created today exist only in the local DB. Local backups
+    `.env.local.bak` / `.env.local.bak2` (git-ignored) can be deleted. `package-lock.json` npm-11 churn still
+    uncommitted. Next: production launch tasks (see the deployment checklist given on 2026-12-02).
 
 - 2026-12-02 — local session on the owner's Windows machine: Open work #1–#3 (and #5) done.
   - `d6ac305` Home hero: paperwork pinned along both edges of the board (finished earlier, committed here).
