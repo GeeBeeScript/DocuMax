@@ -39,13 +39,24 @@ export function desiredPrices(): DesiredPrice[] {
   });
 }
 
+/**
+ * One plan per organization: exactly one unit. Paddle's default (1–100) shows a quantity picker in checkout, which
+ * would let a customer pay several times for the same org plan.
+ */
+export const SINGLE_QUANTITY = { minimum: 1, maximum: 1 } as const;
+
 export interface ExistingPrice {
   id: string;
   status: string;
   unit_price: { amount: string; currency_code: string };
   billing_cycle: { interval: string; frequency: number } | null;
   custom_data?: Record<string, unknown> | null;
+  quantity?: { minimum: number; maximum: number } | null;
 }
+
+/** True when the price still allows buying more than one unit (needs a PATCH to SINGLE_QUANTITY). */
+export const allowsMultipleUnits = (price: ExistingPrice) =>
+  price.quantity?.minimum !== SINGLE_QUANTITY.minimum || price.quantity?.maximum !== SINGLE_QUANTITY.maximum;
 
 /** An active USD price that already matches `want` exactly (plan, interval, amount, cycle), if any. */
 export function findMatchingPrice(existing: readonly ExistingPrice[], want: DesiredPrice) {

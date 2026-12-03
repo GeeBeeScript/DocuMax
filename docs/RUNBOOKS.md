@@ -110,7 +110,16 @@ Start in the sandbox (`PADDLE_ENVIRONMENT=sandbox`, sandbox-vendors.paddle.com),
    `https://….trycloudflare.com` URL. Each quick tunnel has a new URL — re-run the script when it changes.
 
 3. **Production only:** approve the domain under Paddle → Settings → Website approval (can't be done via the API).
-4. **Verify end to end in the sandbox** (the integration was built against Paddle's documented API without live
-   calls — ADR-025): buy Pro with a test card → the billing page shows Pro; switch to Business yearly; open
-   _Manage billing_ (customer portal); cancel → "Ends …"; simulate a failed renewal → "Payment failed". Use
-   Paddle's notification simulator to replay events.
+4. **Verify end to end in the sandbox** — automated (`tests/e2e/paddle-sandbox.spec.ts`, verified 2026-12-03):
+   serve the app on port 3000 with `NEXT_PUBLIC_APP_URL=<tunnel URL>` (a production build is fastest), then
+   `PADDLE_E2E_URL=<tunnel URL> npx playwright test tests/e2e/paddle-sandbox.spec.ts`. It signs up a fresh owner and
+   drives Paddle's real checkout with the test card (4242 4242 4242 4242, any future expiry, CVC 100): trial →
+   Subscribe to Pro → webhook → monthly→yearly → Business → customer portal → cancel at period end ("Ends …").
+   A failed renewal can be replayed with Paddle's simulator (`POST /simulations`, type `subscription_renewal`,
+   `payment_outcome: failed`, the real `sub_…` in `entities`); sandbox destinations created by the script accept
+   simulator traffic. Verified: `past_due` then `canceled` arrive and the org drops to Free.
+
+Paddle behaviours learned live (all handled in code): no transaction can be created until a default payment link
+exists; a per-transaction `checkout.url` must be on an approved domain even in the sandbox (we don't send one); a
+`past_due` subscription can't change items (owner is sent to _Manage billing_); a billing-interval change only
+accepts immediate proration (`prorated_immediately`).

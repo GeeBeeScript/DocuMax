@@ -1,7 +1,13 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { PLANS } from "../lib/billing/plans";
-import { desiredPrices, findMatchingPrice, type ExistingPrice } from "./paddle-catalog";
+import {
+  SINGLE_QUANTITY,
+  allowsMultipleUnits,
+  desiredPrices,
+  findMatchingPrice,
+  type ExistingPrice,
+} from "./paddle-catalog";
 import { setEnvValues } from "./env-file";
 
 describe("desiredPrices", () => {
@@ -56,6 +62,25 @@ describe("findMatchingPrice", () => {
     ["no custom data", { custom_data: null }],
   ])("ignores a price that differs: %s", (_, change) => {
     expect(findMatchingPrice([{ ...base, ...change } as ExistingPrice], want)).toBeUndefined();
+  });
+});
+
+describe("allowsMultipleUnits", () => {
+  const price = (quantity: ExistingPrice["quantity"]): ExistingPrice => ({
+    id: "pri_1",
+    status: "active",
+    unit_price: { amount: "1500", currency_code: "USD" },
+    billing_cycle: { interval: "month", frequency: 1 },
+    quantity,
+  });
+
+  it("flags Paddle's default 1–100 (checkout would show a quantity picker) and a missing range", () => {
+    expect(allowsMultipleUnits(price({ minimum: 1, maximum: 100 }))).toBe(true);
+    expect(allowsMultipleUnits(price(null))).toBe(true);
+  });
+
+  it("accepts exactly one unit", () => {
+    expect(allowsMultipleUnits(price(SINGLE_QUANTITY))).toBe(false);
   });
 });
 

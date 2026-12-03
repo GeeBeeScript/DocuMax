@@ -2,7 +2,14 @@ import { config } from "dotenv";
 import { readFileSync, writeFileSync } from "node:fs";
 import { SUBSCRIPTION_EVENT_TYPES } from "../lib/billing/sync";
 import { setEnvValues } from "./env-file";
-import { PRODUCT_MARKER, desiredPrices, findMatchingPrice, type ExistingPrice } from "./paddle-catalog";
+import {
+  PRODUCT_MARKER,
+  SINGLE_QUANTITY,
+  allowsMultipleUnits,
+  desiredPrices,
+  findMatchingPrice,
+  type ExistingPrice,
+} from "./paddle-catalog";
 
 /**
  * `npm run paddle:setup [-- --app-url https://your-app] [--production]`
@@ -99,7 +106,12 @@ async function main() {
   for (const want of desiredPrices()) {
     let price = findMatchingPrice(existing, want);
     if (price) {
-      console.log(`✔ price exists          ${price.id}  ${want.description}`);
+      if (allowsMultipleUnits(price)) {
+        await api(`/prices/${price.id}`, { method: "PATCH", body: { quantity: SINGLE_QUANTITY } });
+        console.log(`✔ price fixed (qty 1)   ${price.id}  ${want.description}`);
+      } else {
+        console.log(`✔ price exists          ${price.id}  ${want.description}`);
+      }
     } else {
       price = await api<ExistingPrice>("/prices", {
         method: "POST",
@@ -109,6 +121,7 @@ async function main() {
           name: want.description,
           unit_price: { amount: want.amount, currency_code: "USD" },
           billing_cycle: want.billingCycle,
+          quantity: SINGLE_QUANTITY,
           custom_data: { plan: want.plan, interval: want.interval },
         },
       });
@@ -146,24 +159,50 @@ async function main() {
 
   // 5. Webhook destination (needs a public https URL — e.g. a cloudflared tunnel locally)
   if (webhookUrl) {
-    type Destination = { id: string; destination: string; active: boolean; endpoint_secret_key: string };
+    type Destination = {
+      id: string;
+      description: string;
+      destination: string;
+      active: boolean;
+      endpoint_secret_key: string;
+      traffic_source: string;
+    };
+    const DESCRIPTION = "DocuMax subscriptions";
+    // Sandbox: also receive Paddle's webhook-simulator events (e.g. a failed renewal) — the default is real
+    // traffic only. Production keeps real traffic only.
+    const trafficSource = environment === "production" ? "platform" : "all";
     const destinations = await api<Destination[]>("/notification-settings");
     let destination = destinations.find((d) => d.destination === webhookUrl);
     if (destination) {
+      if (!destination.active || destination.traffic_source !== trafficSource) {
+        await api(`/notification-settings/${destination.id}`, {
+          method: "PATCH",
+          body: { active: true, traffic_source: trafficSource },
+        });
+      }
       console.log(`✔ webhook exists        ${destination.id}  ${webhookUrl}`);
     } else {
       destination = await api<Destination>("/notification-settings", {
         method: "POST",
         body: {
-          description: "DocuMax subscriptions",
+          description: DESCRIPTION,
           type: "url",
           destination: webhookUrl,
           subscribed_events: SUBSCRIPTION_EVENT_TYPES,
+          traffic_source: trafficSource,
         },
       });
       console.log(`✔ webhook created       ${destination.id}  ${webhookUrl}`);
     }
     updates.PADDLE_WEBHOOK_SECRET = destination.endpoint_secret_key;
+    // One app per environment: switch off our older destinations (e.g. an expired tunnel URL) so Paddle doesn't
+    // keep retrying them. Destinations someone else created (other descriptions) are left alone.
+    for (const old of destinations) {
+      if (old.active && old.description === DESCRIPTION && old.destination !== webhookUrl) {
+        await api(`/notification-settings/${old.id}`, { method: "PATCH", body: { active: false } });
+        console.log(`✔ webhook deactivated   ${old.id}  ${old.destination}`);
+      }
+    }
   } else {
     console.log("· webhook               skipped (pass --app-url https://…)");
   }
