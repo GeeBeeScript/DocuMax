@@ -1,11 +1,12 @@
 # Testing
 
-| Layer       | Tool                     | Location                                  | Command                    |
-| ----------- | ------------------------ | ----------------------------------------- | -------------------------- |
-| Unit        | Vitest (+ jsdom, RTL)    | next to source: `*.test.ts(x)`            | `npm test`                 |
-| Integration | Vitest (node env)        | `tests/integration/**`                    | `npm run test:integration` |
-| E2E         | Playwright               | `tests/e2e/**`                            | `npm run e2e`              |
-| Fixtures    | Sample invoices/receipts | `tests/fixtures/{pdf,scanned,images,csv}` | —                          |
+| Layer       | Tool                        | Location                                    | Command                                                                                                            |
+| ----------- | --------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Unit        | Vitest (+ jsdom, RTL)       | next to source: `*.test.ts(x)`              | `npm test`                                                                                                         |
+| Integration | Vitest (node env)           | `tests/integration/**`                      | `npm run test:integration`                                                                                         |
+| E2E         | Playwright                  | `tests/e2e/**`                              | `npm run e2e`                                                                                                      |
+| Paddle E2E  | Playwright + Paddle sandbox | `tests/e2e/paddle-sandbox.spec.ts` (opt-in) | `PADDLE_E2E_URL=<https tunnel> npx playwright test tests/e2e/paddle-sandbox.spec.ts` — see RUNBOOKS "Paddle setup" |
+| Fixtures    | Sample invoices/receipts    | `tests/fixtures/{pdf,scanned,images,csv}`   | —                                                                                                                  |
 
 ## What must be tested
 
