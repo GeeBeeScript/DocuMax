@@ -16,6 +16,16 @@ describe("securityHeaders", () => {
     expect(h.find((x) => x.key === "Strict-Transport-Security")).toBeDefined();
   });
 
+  it("lets Paddle checkout work: sandbox CDN assets and the Payment Request API in Paddle's frame", () => {
+    const h = securityHeaders({ supabaseUrl: "https://abc.supabase.co", dev: false });
+    expect(csp(h)).toMatch(/script-src [^;]*https:\/\/sandbox-cdn\.paddle\.com/);
+    expect(csp(h)).toMatch(/style-src [^;]*https:\/\/sandbox-cdn\.paddle\.com/);
+    const permissions = h.find((x) => x.key === "Permissions-Policy")!.value;
+    expect(permissions).toContain('payment=(self "https://buy.paddle.com" "https://sandbox-buy.paddle.com")');
+    expect(permissions).toContain("microphone=()"); // everything else stays off
+    expect(permissions).toContain("geolocation=()");
+  });
+
   it("development: eval for React refresh, ws for local Supabase, no HSTS", () => {
     const h = securityHeaders({ supabaseUrl: "http://127.0.0.1:54321", dev: true });
     expect(csp(h)).toContain("'unsafe-eval'");

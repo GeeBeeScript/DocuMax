@@ -8,10 +8,12 @@ export function securityHeaders({ supabaseUrl, dev }: { supabaseUrl: string; dev
   const supabase = new URL(supabaseUrl);
   const ws = `${supabase.protocol === "https:" ? "wss" : "ws"}://${supabase.host}`;
   const paddle = "https://*.paddle.com";
+  // Paddle.js loads its own assets from the sandbox CDN when the sandbox environment is set (seen blocked live).
+  const paddleCdn = "https://cdn.paddle.com https://sandbox-cdn.paddle.com";
   const csp = [
     "default-src 'self'",
-    `script-src 'self' 'unsafe-inline' https://cdn.paddle.com${dev ? " 'unsafe-eval'" : ""}`,
-    "style-src 'self' 'unsafe-inline' https://cdn.paddle.com",
+    `script-src 'self' 'unsafe-inline' ${paddleCdn}${dev ? " 'unsafe-eval'" : ""}`,
+    `style-src 'self' 'unsafe-inline' ${paddleCdn}`,
     `img-src 'self' data: blob: ${supabase.origin} ${paddle}`,
     "font-src 'self' data:",
     `connect-src 'self' ${supabase.origin} ${ws} ${paddle}`,
@@ -28,7 +30,13 @@ export function securityHeaders({ supabaseUrl, dev }: { supabaseUrl: string; dev
     { key: "X-Frame-Options", value: "DENY" },
     { key: "X-Content-Type-Options", value: "nosniff" },
     { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-    { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=(), payment=()" },
+    {
+      key: "Permissions-Policy",
+      // payment: Paddle's checkout frame uses the Payment Request API (Apple Pay / Google Pay); "payment=()"
+      // blocked it ("Permissions policy violation: payment is not allowed", seen in the sandbox checkout).
+      value:
+        'camera=(self), microphone=(), geolocation=(), payment=(self "https://buy.paddle.com" "https://sandbox-buy.paddle.com")',
+    },
     ...(dev
       ? []
       : [{ key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" }]),
