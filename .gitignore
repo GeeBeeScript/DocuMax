@@ -53,3 +53,6 @@ supabase/.branches
 # PDF template previews (npm run pdf:preview)
 .preview/
 .lighthouseci/
+
+# Sentry Config File
+.env.sentry-build-plugin

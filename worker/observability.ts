@@ -12,6 +12,8 @@ export function initObservability(options: Partial<Sentry.NodeOptions> = {}) {
     dsn,
     environment: process.env.SENTRY_ENVIRONMENT ?? process.env.NODE_ENV,
     tracesSampleRate: 0,
+    // Sentry v11 collects user info and HTTP bodies by default; we send neither (scrubEvent also strips PII).
+    dataCollection: { userInfo: false, httpBodies: [] },
     beforeSend: (event) => scrubEvent(event),
     ...options,
   });
