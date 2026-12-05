@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- DocuMax mark, same as components/brand/logo.tsx. Colors: yellow, ink and paper tokens from app/globals.css. -->
+  <rect width="32" height="32" rx="8" fill="#ffd02f"/>
+  <path d="M10 7h8.5L23 11.5V25H10z" fill="#ffffff" stroke="#050038" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M18 7v5h5" fill="none" stroke="#050038" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M13.5 17h6M13.5 20.5h4" stroke="#050038" stroke-width="2" stroke-linecap="round"/>
+</svg>

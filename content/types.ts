@@ -1,3 +1,4 @@
+import type { EntityKind } from "@/lib/entities/labels";
 /**
  * Content shapes for marketing pages. Components accept these types as props; content
  * files declare data with `satisfies`. Keeping types here means content never imports components.
@@ -25,6 +26,10 @@ export type NavEntry = ({ kind: "link" } & Link) | ({ kind: "menu" } & NavMenuGr
 
 export interface HeroContent {
   badge?: string;
+  /** Icon shown with `badge` (persona pages). */
+  badgeKind?: EntityKind;
+  /** Replaces `badge` with one linked chip per audience (home page). */
+  audiences?: { label: string; items: { kind: EntityKind; label: string; href: string }[] };
   title: { before: string; marked: string; after?: string };
   description: string;
   cta: { label: string; emailPlaceholder: string; microcopy?: string };

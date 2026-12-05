@@ -55,6 +55,15 @@ describe("static marketing blocks", () => {
     render(<Hero content={homeHero} />);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(homeHero.title.marked);
     expect(screen.getByRole("button", { name: homeHero.cta.label })).toBeInTheDocument();
+    const audiences = screen.getByRole("navigation", { name: "Built for" });
+    expect(within(audiences).getByRole("link", { name: "Property managers" })).toHaveAttribute(
+      "href",
+      "/property-managers",
+    );
+    expect(within(audiences).getByRole("link", { name: "Contractors" })).toHaveAttribute(
+      "href",
+      "/contractors",
+    );
   });
 
   it("LogoStrip lists every name", () => {

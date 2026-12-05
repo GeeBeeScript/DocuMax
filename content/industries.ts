@@ -15,6 +15,7 @@ export const propertyManagers = {
   },
   hero: {
     badge: "For property managers",
+    badgeKind: "property",
     title: { before: "Owner statements for every property,", marked: "without the retyping" },
     description:
       "Upload a month of supplier invoices across your portfolio. DocuMax extracts the costs, matches them to properties, flags what needs a second look and produces a branded statement for each owner.",
@@ -181,6 +182,7 @@ export const contractors = {
   },
   hero: {
     badge: "For home-service contractors",
+    badgeKind: "job",
     title: { before: "Know what every job", marked: "really cost" },
     description:
       "Snap supplier receipts from the truck, upload invoices from the office. DocuMax extracts materials and labor, assigns them to jobs and builds job cost statements you can trust when quoting the next one.",

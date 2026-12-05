@@ -25,7 +25,13 @@ import type {
 /** Home page copy. Section order mirrors docs/DESIGN_SYSTEM.md → page mapping. */
 
 export const homeHero = {
-  badge: "For property managers & contractors",
+  audiences: {
+    label: "Built for",
+    items: [
+      { kind: "property", label: "Property managers", href: "/property-managers" },
+      { kind: "job", label: "Contractors", href: "/contractors" },
+    ],
+  },
   title: { before: "Messy paperwork in.", marked: "Polished statements", after: "out." },
   description:
     "Drop in supplier invoices and receipts. DocuMax reads them, checks every number, routes doubts to your team, and turns approved costs into branded monthly statements per property or job.",

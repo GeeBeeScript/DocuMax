@@ -6,6 +6,7 @@ import { Reveal } from "@/components/motion/reveal";
 import type { HeroContent } from "@/content/types";
 import { cn } from "@/lib/utils";
 import { EmailCtaForm } from "./email-cta-form";
+import { HeroBadge } from "./hero-badge";
 
 export type HeroProps = {
   content: HeroContent;
@@ -21,7 +22,7 @@ export type HeroProps = {
 
 /** Centered hero: badge, display headline with marker, lead, email CTA, microcopy; optional backdrop or visual. */
 export function Hero({ content, visual, backdrop, className }: HeroProps) {
-  const { badge, title, description, cta, secondary } = content;
+  const { badge, badgeKind, audiences, title, description, cta, secondary } = content;
   return (
     <section
       className={cn(
@@ -36,12 +37,7 @@ export function Hero({ content, visual, backdrop, className }: HeroProps) {
       <Container className="flex flex-col items-center text-center">
         {/* No Reveal here: the headline is the LCP element and must paint without JS. */}
         <div className="flex flex-col items-center gap-6">
-          {badge && (
-            <span className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-paper px-3 py-1 text-sm font-semibold text-ink-soft shadow-card">
-              <span aria-hidden className="size-2 rounded-full bg-yellow" />
-              {badge}
-            </span>
-          )}
+          <HeroBadge badge={badge} badgeKind={badgeKind} audiences={audiences} />
           <h1
             className={cn(
               "text-display-md font-extrabold text-balance sm:text-display-lg lg:text-display-xl",
