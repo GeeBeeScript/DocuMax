@@ -25,5 +25,8 @@ export async function GET(request: NextRequest) {
   // Relative Location: behind the proxy `request.url` carries the server's bind address (0.0.0.0:3000), not the
   // public domain; the browser resolves a relative path against the address it actually used.
   const location = error ? "/login?error=link" : next;
-  return new NextResponse(null, { status: 307, headers: { Location: location, "Cache-Control": "no-store" } });
+  return new NextResponse(null, {
+    status: 307,
+    headers: { Location: location, "Cache-Control": "no-store" },
+  });
 }
