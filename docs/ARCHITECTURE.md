@@ -3,12 +3,12 @@
 ## Overview
 
 ```
- Browser ──► Next.js (Vercel) ──────────────► Supabase Postgres (RLS)
+ Browser ──► Caddy ──► Next.js ─────────────► Supabase Postgres (RLS)
    │            │  Server Components            ▲        ▲
    │            │  Server Actions               │        │ service role, org-scoped
    │            │  Route Handlers (webhooks,    │        │
    │            │   downloads)                  │        │
-   │            └──► enqueue() ──► Redis ──► Worker (Railway/Fly, Docker)
+   │            └──► enqueue() ──► Redis ──► Worker (Docker)
    │                            (BullMQ)         │  text extraction, OCR, AI, validation,
    │                                             │  PDF rendering (Playwright), ZIP
    ├── direct upload (signed URL) ──► Supabase Storage ◄──┘
@@ -17,10 +17,10 @@
 
 | Concern       | Choice                                                                                           |
 | ------------- | ------------------------------------------------------------------------------------------------ |
-| Web           | Next.js 15 App Router at repo root, deployed on Vercel                                           |
+| Web           | Next.js 15 App Router at repo root; standalone Docker image behind Caddy on one server (ADR-026) |
 | Backend logic | Server Actions (mutations), Route Handlers (webhooks, file downloads)                            |
-| Long work     | Node worker in `worker/` (BullMQ), Docker image on Railway or Fly.io                             |
-| Queue         | Redis (Upstash in prod, Docker locally)                                                          |
+| Long work     | Node worker in `worker/` (BullMQ), Docker image on the same server                               |
+| Queue         | Redis in Docker (same server in production, `docker compose` locally)                            |
 | DB / Auth     | Supabase Postgres + Supabase Auth via `@supabase/ssr`                                            |
 | Files         | Supabase Storage (S3-compatible); private buckets; signed URLs                                   |
 | Live status   | Supabase Realtime on `documents` (RLS-filtered)                                                  |
@@ -115,12 +115,16 @@ Default: 3 attempts, exponential backoff from 5s.
 
 ## Deployment
 
-| Piece    | Where             | Notes                                                  |
-| -------- | ----------------- | ------------------------------------------------------ |
-| Web      | Vercel            | Env from Vercel project settings                       |
-| Worker   | Railway or Fly.io | `worker/Dockerfile` (Playwright base image), ≥1 GB RAM |
-| Redis    | Upstash           | TLS URL (`rediss://`) in `REDIS_URL`                   |
-| Database | Supabase cloud    | Migrations applied via `supabase db push` in CI        |
+One server, Docker Compose (`deploy/compose.yml`, ADR-026); procedures in [RUNBOOKS.md](RUNBOOKS.md).
+
+| Piece    | Where            | Notes                                                                            |
+| -------- | ---------------- | -------------------------------------------------------------------------------- |
+| HTTPS    | Server: `caddy`  | Let's Encrypt certificates, reverse proxy to `web:3000` (`deploy/Caddyfile`)     |
+| Web      | Server: `web`    | `Dockerfile` (Next.js standalone); `NEXT_PUBLIC_*` baked in at build time        |
+| Worker   | Server: `worker` | `worker/Dockerfile` (Playwright base image); `REPORT_WORKERS=1` on small servers |
+| Redis    | Server: `redis`  | Not published; AOF on a volume; `noeviction` (BullMQ)                            |
+| Database | Supabase cloud   | Migrations via `supabase db push` in `deploy.yml`                                |
+| Images   | GHCR             | `documax-web` / `documax-worker`, tagged with the commit SHA                     |
 
 Local: `docker compose up -d redis`, `npx supabase start`, `npm run dev`, `npm run worker:dev`.
 

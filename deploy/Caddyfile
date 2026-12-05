@@ -1,0 +1,10 @@
+# HTTPS for the app domain (certificates from Let's Encrypt, renewed automatically). APP_DOMAIN comes from compose.
+{$APP_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy web:3000
+}
+
+# Redirect www → apex. Only enable once a www DNS record points at this server (otherwise certificate issuance fails).
+# www.{$APP_DOMAIN} {
+# 	redir https://{$APP_DOMAIN}{uri} permanent
+# }

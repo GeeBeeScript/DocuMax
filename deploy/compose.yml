@@ -1,0 +1,59 @@
+# Production stack on one server (ADR-026): Caddy (HTTPS) → web; worker; Redis. Lives in /opt/documax on the server,
+# copied there by .github/workflows/deploy.yml. Images come from GHCR; IMAGE_PREFIX, DOCUMAX_TAG and APP_DOMAIN are
+# written to /opt/documax/.env by the deploy job. Runtime secrets live in /opt/documax/app.env (owner-created from
+# deploy/app.env.example; never committed).
+name: documax
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:?set APP_DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - web
+
+  web:
+    image: ${IMAGE_PREFIX:?set IMAGE_PREFIX}/documax-web:${DOCUMAX_TAG:-latest}
+    restart: unless-stopped
+    env_file: app.env
+    environment:
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      - redis
+    # Not published: only Caddy reaches it, over the compose network.
+    expose:
+      - "3000"
+
+  worker:
+    image: ${IMAGE_PREFIX:?set IMAGE_PREFIX}/documax-worker:${DOCUMAX_TAG:-latest}
+    restart: unless-stopped
+    env_file: app.env
+    environment:
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      - redis
+    # Chromium (PDF reports) needs more shared memory than Docker's 64 MB default.
+    shm_size: "512mb"
+    init: true
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    # BullMQ requires noeviction; AOF keeps queued jobs across restarts. No published port.
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    volumes:
+      - redis-data:/data
+
+volumes:
+  caddy-data:
+  caddy-config:
+  redis-data:

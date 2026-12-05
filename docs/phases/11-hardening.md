@@ -43,7 +43,7 @@
 - [x] Performance: Lighthouse budgets in CI, hot-query indexes, worker concurrency knobs documented.
 - [x] Data lifecycle: owners delete an organization (storage under `{org_id}/` in every bucket, then cascade);
       integration + component tests. Backup verification procedure in the runbook.
-- [x] Legal: Terms and Privacy pages (drafts) in the footer and sitemap; no analytics, so no cookie banner.
-- [ ] **Needs the owner (not code):** production accounts and secrets (Vercel, Railway/Fly, Supabase project,
-      Upstash, Sentry DSN, Paddle — see ADR-025), GitHub Actions secrets for `deploy.yml`, legal review of the
-      Terms and Privacy drafts, and the decision to upgrade to Next 16.
+- [x] Legal: Terms, Privacy and Refund pages (drafts) in the footer and sitemap; no analytics, so no cookie banner.
+- [ ] **Needs the owner (not code):** the server and its `app.env`, GitHub `production` environment secrets and
+      variables (ADR-026; RUNBOOKS.md → First-time server setup), Paddle production approval (ADR-025), legal review of
+      the Terms, Privacy and Refund drafts, and the decision to upgrade to Next 16.

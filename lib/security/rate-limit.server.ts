@@ -20,7 +20,7 @@ const store: CounterStore = {
   },
 };
 
-/** The client IP as the platform reports it (Vercel sets x-forwarded-for). */
+/** The client IP from x-forwarded-for, which Caddy (deploy/Caddyfile) overwrites with the real client address. */
 export async function clientIp(): Promise<string> {
   const h = await headers();
   return h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "unknown";

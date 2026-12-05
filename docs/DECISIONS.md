@@ -14,6 +14,7 @@ Property managers and contractors are served equally. The core record is a gener
 **Status:** Accepted (2026-11-10)
 No standalone Node API server. Server Actions + Route Handlers handle requests; a BullMQ worker (`worker/`) on
 Railway/Fly handles OCR, AI, PDF rendering and ZIPs. Redis on Upstash.
+_(Hosting superseded by ADR-026: web, worker and Redis share one server.)_
 **Why:** serverless time/memory limits make OCR + Chromium impractical on Vercel; BullMQ is the Node-native
 equivalent of Celery. Shared domain code lives in `lib/`.
 
@@ -292,8 +293,7 @@ Choices:
 - **Dependency audit in CI with `audit-ci`** (production deps, high+critical). Allowlisted, with reasons: the four
   postcss advisories inside `next@15.5.x` (build-time processing of our own CSS; fixed in Next 16). Upgrading to
   Next 16 removes the allowlist.
-- **Deployment:** web via Vercel's Git integration; database migrations and the worker image (GHCR) via
-  `.github/workflows/deploy.yml`, each step skipped until its secrets exist.
+- **Deployment:** superseded by ADR-026 (one server, Docker Compose, deployed by `.github/workflows/deploy.yml`).
 - **Organization deletion** purges storage with the owner's own client (RLS-checked), then deletes the
   organization row; database cascades remove everything else. User-account deletion stays an operator task.
 - **Legal pages are drafts** written from how the product works; they show a "pending legal review" notice until
@@ -333,3 +333,40 @@ a limited pilot and it leaves foreign sales tax/VAT to us.
 - **CSP** allows `https://cdn.paddle.com` (script/style) and `https://*.paddle.com` (frames, API, images).
 - **Built without the Paddle docs reachable from the development sandbox:** endpoint shapes follow Paddle Billing's
   API as known at the time. Verify in Paddle's sandbox before going live (checklist in RUNBOOKS.md).
+
+## ADR-026 — One server for web, worker and Redis
+
+**Status:** Accepted (2026-12-05) — supersedes the hosting parts of ADR-002 and ADR-024
+
+**Context:** launch on (almost) no fixed cost and pay more only as usage grows. Vercel + Railway/Fly + Upstash
+meant three bills and three dashboards before the first customer, and the worker alone (Chromium + OCR) needs
+≥ 1 GB RAM, which no free tier gives reliably.
+
+- **One VPS runs everything but the database**, with Docker Compose (`deploy/compose.yml`): Caddy (automatic HTTPS),
+  the Next.js standalone server (`Dockerfile`), the worker (`worker/Dockerfile`) and Redis (AOF, `noeviction`, not
+  published). Supabase stays managed (Free plan to start). A 4 GB server costs a few dollars a month.
+- **Images are built in GitHub Actions, not on the server**, pushed to GHCR tagged with the commit SHA, and pulled by
+  the server over SSH (`deploy` user, key + pinned host key). Rollback = deploy an earlier SHA
+  (`workflow_dispatch` input `rollback_tag`). CI builds both images on every push, so a broken Dockerfile shows up
+  before a deploy.
+- **`NEXT_PUBLIC_*` are build-time values** (inlined into the browser bundle and the CSP), so they're GitHub
+  environment _variables_ passed as build args, and repeated in the server's `app.env` for server code. Secrets live
+  only in GitHub environment secrets and `/opt/documax/app.env` (mode 600).
+- **Migrations need only the database connection string** (`SUPABASE_DB_URL`, session pooler — IPv4, which GitHub
+  runners need), not an account-wide Supabase access token.
+- **Client IP for rate limiting** comes from `x-forwarded-for`, which Caddy overwrites with the real peer address
+  (no trusted proxies configured). If a CDN is ever put in front, configure Caddy's `trusted_proxies` first.
+- **Trade-offs:** one machine is a single point of failure, and deploys restart containers (a few seconds of 502s).
+  Queued jobs survive restarts (Redis AOF; jobs are idempotent). Scale up by resizing the server; scale out by moving
+  the worker to its own server (it only needs `REDIS_URL` reachable) or Redis to a managed service.
+
+## ADR-027 — Refund policy: full refund within a short window
+
+**Status:** Accepted (2026-12-05) — owner decision
+
+- Customers get a full refund if they ask within 3 days of buying or subscribing (`REFUND_WINDOW_DAYS` in
+  `content/legal.ts`, rendered at `/refunds`, linked from the footer, the pricing FAQ and the terms). Paddle, as
+  merchant of record, issues refunds; we request them from the Paddle dashboard.
+- **Risk:** Paddle's domain review expects a refund window of at least 14 days with no conditions, and its buyer
+  terms give consumers their own cancellation rights. A 3-day window may be rejected at review; changing
+  `REFUND_WINDOW_DAYS` updates every page.

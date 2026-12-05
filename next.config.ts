@@ -3,6 +3,8 @@ import type { NextConfig } from "next";
 import { securityHeaders } from "./lib/security/headers";
 
 const nextConfig: NextConfig = {
+  // Self-contained server bundle for the production Docker image (Dockerfile → node server.js).
+  output: "standalone",
   // Node-only queue libraries used by Server Actions (enqueue): load from node_modules instead of bundling
   // (BullMQ has optional drivers webpack can't resolve).
   serverExternalPackages: ["bullmq", "ioredis"],

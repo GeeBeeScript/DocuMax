@@ -14,6 +14,10 @@ bottom when you finish a piece of work, so the next session can pick up from the
   default and converts to EUR/GBP/NGN/… as estimates (`lib/fx`, ExchangeRate-API open endpoint, 6 h cache, USD
   fallback). **The Paddle code was written without live access to Paddle's docs or sandbox — it must be verified
   against a real Paddle sandbox** (see "Open work").
+- **Hosting is one server** (ADR-026): web, worker and Redis in Docker Compose behind Caddy, images from GHCR,
+  deployed by `.github/workflows/deploy.yml` (push to `main` or run by hand). Supabase cloud (Free) for DB/Auth/
+  Storage; **its schema is applied** (all 12 migrations, 2026-12-05). Email via Resend SMTP in Supabase Auth.
+  Setup steps: RUNBOOKS.md → "First-time server setup".
 - **Branches:** `secondary` has all current work. `main` is behind it (fast-forward possible; merging is the
   owner's call). The old `claude/elegant-allen-jgnz83` branch is obsolete and should be deleted on GitHub.
 - **Last verified on the owner's Windows machine (2026-12-02):** `npm run check` (529 unit tests), integration
@@ -92,7 +96,13 @@ and `AI_PROVIDER=openrouter` in `.env.local` (costs money per document; `npm run
    owner's machine and the pricing page shows NGN/EUR/GBP estimates (smoke step 9).
 6. Owner decisions pending (do not act without them): merge `secondary` → `main`; Cloudflare adoption (analysis was
    given: keep Supabase for DB/Auth; Cloudflare for DNS/WAF/Turnstile, R2, Queues, AI Gateway is the candidate
-   scope); refund policy page.
+   scope). Refund policy: built at `/refunds` with the owner's 3-day window — Paddle's review expects ≥ 14 days
+   (ADR-027); the owner decides whether to change `REFUND_WINDOW_DAYS`.
+7. **Launch (owner steps):** RUNBOOKS.md → "First-time server setup" (server, DNS, deploy key, `app.env`, GitHub
+   `production` environment, Supabase URL/SMTP settings, Paddle production). The first deploy then verifies the
+   images and the server; CI already builds both images on every push.
+8. **"Try the demo" button** (owner decision 2026-12-04): per-visitor demo organization with dummy data, mock AI,
+   no billing, deleted after ~24 h. Not started.
 
 ## Key files
 
@@ -105,6 +115,22 @@ and `AI_PROVIDER=openrouter` in `.env.local` (costs money per document; `npm run
 ## Log
 
 Newest first. One entry per session: date, what changed (commits), test results, anything left half-done.
+
+- 2026-12-05 — local session: production setup.
+  - Sentry consolidated (one scrubbed init per runtime; wizard's example page/API removed) and verified: worker and
+    browser events accepted. OpenRouter key verified (account since funded by the owner).
+  - Supabase cloud: all 12 migrations applied with `supabase db push --remote=<session pooler URI>`; verified
+    read-only: 22 public tables all with RLS, 4 private buckets, Realtime publication, 12 migrations recorded.
+  - `.env.local` had the cloud database URI under `SUPABASE_DB_URL`, which the integration tests write to. Moved it
+    to `PRODUCTION_DB_URL` (used by nothing in the app) and restored the local URI; the integration setup now
+    refuses any non-local Supabase/DB URL (`tests/setup/local-target.ts`, unit-tested). `.env.local` also has two
+    different `PADDLE_API_KEY` lines (the later one wins) — the owner should keep one.
+  - Refund policy page `/refunds` (footer, pricing FAQ, terms, sitemap); footer bottom-row links were `#`
+    placeholders, now real.
+  - One-server hosting (ADR-026): `Dockerfile` (Next standalone), `deploy/{compose.yml,Caddyfile,app.env.example,
+server-setup.sh,remote-deploy.sh}`, `deploy.yml` rewritten (migrations via `SUPABASE_DB_URL` only, GHCR images,
+    SSH roll-out, health check, `rollback_tag`), CI builds both images, Lighthouse runs the standalone server.
+    Not verified locally (Docker Desktop wasn't running); CI is the first check, the first deploy the second.
 
 - 2026-12-03 — local session: Open work #4 (Paddle sandbox) done, verified live with Playwright through a
   cloudflared tunnel. Billing code checked against Paddle's current docs (endpoints, fields, event names,

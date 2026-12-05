@@ -1,0 +1,17 @@
+# Keep secrets, local state and dev-only folders out of the Docker build context.
+.env*
+!.env.example
+.env.sentry-build-plugin
+.git
+.github
+.next
+.preview
+node_modules
+coverage
+playwright-report
+test-results
+tests
+docs
+supabase/.temp
+supabase/.branches
+*.log

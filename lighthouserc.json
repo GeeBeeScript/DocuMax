@@ -1,7 +1,7 @@
 {
   "ci": {
     "collect": {
-      "startServerCommand": "npm start -- -p 3100",
+      "startServerCommand": "node .next/standalone/server.js",
       "startServerReadyPattern": "Ready",
       "url": ["http://localhost:3100/", "http://localhost:3100/pricing", "http://localhost:3100/contractors"],
       "numberOfRuns": 2,

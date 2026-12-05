@@ -1,11 +1,25 @@
-# Deploy on main (docs/RUNBOOKS.md → Deploy). The web app deploys through Vercel's Git integration; this workflow
-# applies database migrations and publishes the worker image. Steps whose secrets aren't configured are skipped.
+# Production deploy to the single server (ADR-026; docs/RUNBOOKS.md → Deploy).
+#   1. apply database migrations to Supabase   2. build + publish the web and worker images (GHCR)
+#   3. copy deploy/compose.yml + Caddyfile to the server, pull the new images, restart, check /api/health.
+# Runs on pushes to main, or by hand (Actions → Deploy → Run workflow) on any branch. To roll back, run it by hand
+# with `rollback_tag` set to an earlier commit SHA: steps 1–2 are skipped and that image tag is deployed.
+#
+# GitHub environment "production":
+#   secrets   SUPABASE_DB_URL (session pooler URI), DEPLOY_HOST, DEPLOY_SSH_KEY, DEPLOY_KNOWN_HOSTS,
+#             SENTRY_AUTH_TOKEN (optional: source maps)
+#   variables NEXT_PUBLIC_APP_URL, NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY,
+#             NEXT_PUBLIC_PADDLE_CLIENT_TOKEN, NEXT_PUBLIC_SENTRY_DSN
 name: Deploy
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      rollback_tag:
+        description: "Deploy this earlier image tag (a commit SHA) instead of building. Leave empty for a normal deploy."
+        required: false
+        default: ""
 
 concurrency:
   group: deploy-production
@@ -15,30 +29,45 @@ permissions:
   contents: read
   packages: write
 
+env:
+  ROLLBACK_TAG: ${{ github.event.inputs.rollback_tag }}
+
 jobs:
   migrations:
     name: Apply database migrations
+    if: github.event.inputs.rollback_tag == ''
     runs-on: ubuntu-latest
     environment: production
     env:
-      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
-      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
     steps:
       - uses: actions/checkout@v4
-      - if: env.SUPABASE_ACCESS_TOKEN == '' || env.SUPABASE_PROJECT_REF == ''
-        run: echo "::warning::Supabase secrets not set — skipping migrations."
-      - if: env.SUPABASE_ACCESS_TOKEN != '' && env.SUPABASE_PROJECT_REF != ''
+      - name: Check the secret
         run: |
-          npx supabase link --project-ref "$SUPABASE_PROJECT_REF" --password "$SUPABASE_DB_PASSWORD"
-          npx supabase db push --password "$SUPABASE_DB_PASSWORD"
+          if [ -z "$SUPABASE_DB_URL" ]; then
+            echo "::error::SUPABASE_DB_URL is not set in the production environment."
+            exit 1
+          fi
+      - name: supabase db push
+        run: npx --yes supabase@3.1.0 db push --remote="$SUPABASE_DB_URL" --yes
 
-  worker-image:
-    name: Build + publish the worker image (GHCR)
-    runs-on: ubuntu-latest
+  images:
+    name: Build + publish ${{ matrix.image }}
+    if: github.event.inputs.rollback_tag == ''
     needs: migrations
+    runs-on: ubuntu-latest
+    environment: production
+    strategy:
+      matrix:
+        include:
+          - image: documax-web
+            dockerfile: Dockerfile
+          - image: documax-worker
+            dockerfile: worker/Dockerfile
     steps:
       - uses: actions/checkout@v4
+      - name: Image prefix (GHCR names must be lowercase)
+        run: echo "IMAGE_PREFIX=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_ENV"
       - uses: docker/setup-buildx-action@v3
       - uses: docker/login-action@v3
         with:
@@ -48,13 +77,77 @@ jobs:
       - uses: docker/build-push-action@v6
         with:
           context: .
-          file: worker/Dockerfile
+          file: ${{ matrix.dockerfile }}
           push: true
           tags: |
-            ghcr.io/${{ github.repository_owner }}/documax-worker:latest
-            ghcr.io/${{ github.repository_owner }}/documax-worker:${{ github.sha }}
-      - name: Roll the worker (Railway/Fly deploy hook, if configured)
+            ${{ env.IMAGE_PREFIX }}/${{ matrix.image }}:latest
+            ${{ env.IMAGE_PREFIX }}/${{ matrix.image }}:${{ github.sha }}
+          # Links the package to this repo so the deploy job's token can pull it.
+          labels: org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+          build-args: |
+            NEXT_PUBLIC_APP_URL=${{ vars.NEXT_PUBLIC_APP_URL }}
+            NEXT_PUBLIC_SUPABASE_URL=${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+            NEXT_PUBLIC_SUPABASE_ANON_KEY=${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+            NEXT_PUBLIC_PADDLE_CLIENT_TOKEN=${{ vars.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN }}
+            NEXT_PUBLIC_SENTRY_DSN=${{ vars.NEXT_PUBLIC_SENTRY_DSN }}
+          secrets: |
+            sentry_auth_token=${{ secrets.SENTRY_AUTH_TOKEN }}
+          cache-from: type=gha,scope=${{ matrix.image }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.image }}
+
+  deploy:
+    name: Roll out on the server
+    needs: images
+    # Runs after a successful build, or on its own for a rollback.
+    if: always() && (needs.images.result == 'success' || github.event.inputs.rollback_tag != '')
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+      packages: read
+    env:
+      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+      APP_URL: ${{ vars.NEXT_PUBLIC_APP_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check settings
+        run: |
+          missing=""
+          [ -n "$DEPLOY_HOST" ] || missing="$missing DEPLOY_HOST"
+          [ -n "$APP_URL" ] || missing="$missing NEXT_PUBLIC_APP_URL"
+          if [ -n "$missing" ]; then echo "::error::Not set in the production environment:$missing"; exit 1; fi
+          echo "IMAGE_PREFIX=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_ENV"
+          echo "APP_DOMAIN=$(echo "$APP_URL" | sed -E 's#^https?://##; s#/.*$##')" >> "$GITHUB_ENV"
+          echo "DOCUMAX_TAG=${ROLLBACK_TAG:-$GITHUB_SHA}" >> "$GITHUB_ENV"
+      - name: SSH key
         env:
-          WORKER_DEPLOY_HOOK: ${{ secrets.WORKER_DEPLOY_HOOK }}
-        if: env.WORKER_DEPLOY_HOOK != ''
-        run: curl -fsS -X POST "$WORKER_DEPLOY_HOOK"
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          if [ -z "$DEPLOY_KNOWN_HOSTS" ]; then
+            echo "::error::DEPLOY_KNOWN_HOSTS is not set (see docs/RUNBOOKS.md → First-time server setup)."
+            exit 1
+          fi
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+      - name: Copy the stack definition
+        run: |
+          scp -i ~/.ssh/id_deploy deploy/compose.yml deploy/Caddyfile deploy/remote-deploy.sh \
+            "deploy@$DEPLOY_HOST:/opt/documax/"
+      - name: Pull and restart
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        # The token goes over stdin (never on a command line); the script logs out of GHCR when done.
+        run: |
+          printf '%s\n' "$GHCR_TOKEN" | ssh -i ~/.ssh/id_deploy "deploy@$DEPLOY_HOST" \
+            "IMAGE_PREFIX=$IMAGE_PREFIX DOCUMAX_TAG=$DOCUMAX_TAG APP_DOMAIN=$APP_DOMAIN GH_ACTOR=$GITHUB_ACTOR bash /opt/documax/remote-deploy.sh"
+      - name: Health check
+        run: |
+          for i in $(seq 1 24); do
+            if curl -fsS "https://$APP_DOMAIN/api/health"; then echo; echo "Healthy: $DOCUMAX_TAG"; exit 0; fi
+            sleep 5
+          done
+          echo "::error::https://$APP_DOMAIN/api/health did not report healthy within 2 minutes"
+          exit 1

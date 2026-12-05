@@ -5,49 +5,97 @@ environment (never committed). See [ARCHITECTURE.md](ARCHITECTURE.md) for the mo
 
 ## Services and where they run
 
-| Piece                 | Where                                           | Deployed by                                                    |
-| --------------------- | ----------------------------------------------- | -------------------------------------------------------------- |
-| Web (Next.js)         | Vercel                                          | Vercel Git integration — every push to `main`; previews on PRs |
-| Worker (BullMQ)       | Railway or Fly.io, image from GHCR              | `.github/workflows/deploy.yml` → `WORKER_DEPLOY_HOOK`          |
-| Database/Auth/Storage | Supabase project                                | Migrations: `deploy.yml` (`supabase db push`)                  |
-| Redis                 | Upstash (TLS `rediss://` URL)                   | —                                                              |
-| Payments              | Paddle (webhook → `/api/paddle/webhook`)        | Paddle dashboard                                               |
-| Errors                | Sentry (`SENTRY_DSN`, `NEXT_PUBLIC_SENTRY_DSN`) | —                                                              |
+One server runs the web app, the worker and Redis with Docker Compose behind Caddy (ADR-026). Everything else is
+a managed service.
 
-Health: `GET /api/health` → `200 {"status":"ok"}` when Supabase and Redis answer, `503` otherwise. Point the uptime
-monitor at it.
+| Piece                 | Where                                                        | Deployed by                                   |
+| --------------------- | ------------------------------------------------------------ | --------------------------------------------- |
+| Web (Next.js)         | Server: `web` container (`Dockerfile`), behind Caddy (HTTPS) | `.github/workflows/deploy.yml`                |
+| Worker (BullMQ)       | Server: `worker` container (`worker/Dockerfile`)             | `.github/workflows/deploy.yml`                |
+| Redis                 | Server: `redis` container (AOF on a volume, not published)   | `deploy/compose.yml`                          |
+| Database/Auth/Storage | Supabase project (Free plan to start)                        | Migrations: `deploy.yml` (`supabase db push`) |
+| Email                 | Supabase Auth over Resend SMTP                               | Supabase dashboard (below)                    |
+| Payments              | Paddle (webhook → `/api/paddle/webhook`)                     | Paddle dashboard                              |
+| Errors                | Sentry (`SENTRY_DSN`, `NEXT_PUBLIC_SENTRY_DSN`)              | —                                             |
+
+On the server, `/opt/documax` holds `compose.yml`, `Caddyfile`, `remote-deploy.sh` (copied by every deploy),
+`.env` (image tag and domain, written by every deploy) and `app.env` (runtime secrets, created once by the owner).
+
+Health: `GET /api/health` → `200 {"status":"ok"}` when Supabase and Redis answer, `503` otherwise. The deploy job
+checks it; point an uptime monitor at it too.
+
+## First-time server setup
+
+Once, in this order. Nothing here is committed; secrets go into GitHub or the server, never into chat or git.
+
+1. **Server.** An Ubuntu 24.04 VPS with ≥ 4 GB RAM (2 GB works with the swap file and `REPORT_WORKERS=1`, but OCR
+   and PDF rendering are tight). Note its public IPv4 address.
+2. **DNS.** At the domain registrar: an `A` record for the domain (apex, `@`) → the server's IP. Optional: a `www`
+   record, then enable the `www` block in `deploy/Caddyfile`.
+3. **Deploy key.** On your computer: `ssh-keygen -t ed25519 -f documax-deploy -N "" -C github-deploy`.
+4. **Bootstrap.** Copy `deploy/server-setup.sh` to the server and run it as root with the public key:
+   `bash server-setup.sh "$(cat documax-deploy.pub)"`. It installs Docker, a firewall (SSH/HTTP/HTTPS), 2 GB swap,
+   automatic security updates and a `deploy` user.
+5. **Runtime settings.** As `deploy` on the server: copy `deploy/app.env.example` to `/opt/documax/app.env`, fill it
+   in, `chmod 600 /opt/documax/app.env`.
+6. **GitHub.** Repo → Settings → Environments → `production`:
+   - **Secrets:** `SUPABASE_DB_URL` (Supabase → **Connect** → _Session pooler_ URI with the database password;
+     percent-encode special characters), `DEPLOY_HOST` (server IP or domain), `DEPLOY_SSH_KEY` (contents of the
+     private key file `documax-deploy`), `DEPLOY_KNOWN_HOSTS` (output of `ssh-keyscan -t ed25519 <server IP>`, checked
+     against the server's own `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`), optional `SENTRY_AUTH_TOKEN`.
+   - **Variables** (public values baked into the browser bundle; must match `app.env`): `NEXT_PUBLIC_APP_URL`
+     (`https://<domain>`), `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
+     `NEXT_PUBLIC_PADDLE_CLIENT_TOKEN`, `NEXT_PUBLIC_SENTRY_DSN`.
+7. **Supabase dashboard.**
+   - Authentication → URL Configuration: Site URL `https://<domain>`; redirect URLs `https://<domain>/**`.
+   - Authentication → Emails → SMTP settings (Resend): host `smtp.resend.com`, port `465`, user `resend`, password = a
+     Resend API key, sender `noreply@<domain>` on a domain verified in Resend (its DNS records added at the registrar).
+   - Authentication → Rate limits: raise the email limit to suit (Resend Free sends 100/day).
+8. **Paddle.** Production account approved, domain approved, then `npm run paddle:setup -- --production` (see
+   "Paddle setup" below); the notification destination is `https://<domain>/api/paddle/webhook`.
+9. **First deploy.** Actions → Deploy → _Run workflow_. Caddy gets the HTTPS certificate on the first request.
+
+Where the dashboard values are: Project URL → Project Settings → **Data API**; anon and service-role keys → Project
+Settings → **API Keys** → _Legacy API Keys_ (the newer `sb_publishable_`/`sb_secret_` keys should work as drop-in
+replacements but are untested here).
 
 ## Deploy
 
-1. Merge to `main` with CI green (`.github/workflows/ci.yml`: checks + audit, integration, E2E, slow, Lighthouse).
-2. `deploy.yml` applies migrations first, then builds and publishes `ghcr.io/<owner>/documax-worker:<sha>` and calls
-   the worker's deploy hook. Vercel deploys the web app from the same commit.
+1. Merge to `main` with CI green (`.github/workflows/ci.yml`: checks + audit, integration, E2E, slow, Lighthouse,
+   production image builds). Or run the Deploy workflow by hand on any branch.
+2. `deploy.yml` applies migrations, builds and publishes `ghcr.io/<owner>/documax-{web,worker}:<sha>`, copies
+   `deploy/compose.yml` + `Caddyfile` to the server, pulls the images, restarts and waits for `/api/health`.
 3. Migrations are written to be backward compatible with the previous web/worker version (add columns before code
-   uses them; drop only after code stopped using them), so the order web/worker/DB doesn't matter for a minute.
-4. Check `/api/health`, Sentry for new errors, and one real upload → processed document.
+   uses them; drop only after code stopped using them), so the brief overlap during a restart is safe.
+4. Check Sentry for new errors and one real upload → processed document.
+
+Apply migrations from a computer instead (rare): `npx supabase db push --remote="<session pooler URI>"` — the URI
+from the dashboard, typed into the terminal, never committed.
 
 ## Rollback
 
-- **Web:** Vercel → Deployments → the previous production deployment → _Promote to production_ (instant).
-- **Worker:** redeploy the previous image tag `ghcr.io/<owner>/documax-worker:<previous sha>` in Railway/Fly.
+- **Web + worker:** Actions → Deploy → _Run workflow_ with `rollback_tag` = the previous good commit SHA. It skips
+  migrations and builds and deploys those images. (On the server directly: `cd /opt/documax`, set `DOCUMAX_TAG` in
+  `.env`, `docker compose up -d`.)
 - **Database:** migrations are forward-only. Write a new migration that reverses the change and deploy it; for data
   loss use point-in-time recovery (below). Never edit an applied migration.
 - Jobs are idempotent (status-checked in the database), so re-running or re-queuing after a rollback is safe.
 
 ## Rotate keys
 
-Rotate on a schedule (90 days) and immediately after any suspected leak. Update the value in the platform's secret
-store (Vercel env, Railway/Fly secrets, GitHub Actions secrets), redeploy, then revoke the old one.
+Rotate on a schedule (90 days) and immediately after any suspected leak. Update the value where it's used (server
+`app.env`, GitHub environment secrets/variables), redeploy (or `docker compose up -d` on the server for `app.env`
+changes), then revoke the old one.
 
-| Secret                                     | Where it's used | How                                                                                                                        |
-| ------------------------------------------ | --------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `SUPABASE_SERVICE_ROLE_KEY`                | worker, webhook | Supabase → Settings → API → roll keys (also rolls the anon key: update `NEXT_PUBLIC_SUPABASE_ANON_KEY` in the same deploy) |
-| `SUPABASE_DB_PASSWORD`                     | deploy workflow | Supabase → Database → reset password                                                                                       |
-| `PADDLE_API_KEY`                           | web             | Paddle → Developer tools → Authentication → new API key → deploy → revoke old                                              |
-| `PADDLE_WEBHOOK_SECRET`                    | web             | Paddle → Developer tools → Notifications → destination → rotate secret (both are accepted during the overlap)              |
-| `OPENROUTER_API_KEY` / `ANTHROPIC_API_KEY` | worker          | provider console → create new key → deploy → delete old                                                                    |
-| `REDIS_URL`                                | web, worker     | Upstash → reset password                                                                                                   |
-| `SENTRY_DSN`                               | web, worker     | Sentry → Client Keys → new key → deploy → disable old                                                                      |
+| Secret                                     | Where it's used             | How                                                                                                                                                                     |
+| ------------------------------------------ | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SUPABASE_SERVICE_ROLE_KEY`                | `app.env` (worker, webhook) | Supabase → Project Settings → API Keys → roll (also rolls the anon key: update `NEXT_PUBLIC_SUPABASE_ANON_KEY` in `app.env` and the GitHub variable in the same deploy) |
+| `SUPABASE_DB_URL`                          | GitHub secret (migrations)  | Supabase → Database → reset password, then update the URI                                                                                                               |
+| `PADDLE_API_KEY`                           | `app.env` (web)             | Paddle → Developer tools → Authentication → new API key → deploy → revoke old                                                                                           |
+| `PADDLE_WEBHOOK_SECRET`                    | `app.env` (web)             | Paddle → Developer tools → Notifications → destination → rotate secret (both are accepted during the overlap)                                                           |
+| `OPENROUTER_API_KEY` / `ANTHROPIC_API_KEY` | `app.env` (worker)          | provider console → create new key → deploy → delete old                                                                                                                 |
+| `DEPLOY_SSH_KEY`                           | GitHub secret               | new key pair → add the public key to `/home/deploy/.ssh/authorized_keys` → update the secret → remove the old line                                                      |
+| `SENTRY_DSN`                               | `app.env`, GitHub variable  | Sentry → Client Keys → new key → deploy → disable old                                                                                                                   |
 
 ## Reprocess failed documents
 
