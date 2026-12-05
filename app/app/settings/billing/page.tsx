@@ -10,6 +10,7 @@ import { getBillingState } from "@/features/billing/queries";
 import { hasRole } from "@/lib/auth/roles";
 import { requireActiveOrg } from "@/lib/auth/session";
 import { PLANS } from "@/lib/billing/plans";
+import { tryDemoCopy } from "@/content/try-demo";
 import { monthPeriod, shiftMonth } from "@/lib/calc/period";
 import { getUsdRates } from "@/lib/fx/rates";
 
@@ -59,6 +60,7 @@ export default async function BillingPage({
       {params.changed === "1" && <FormAlert tone="success">{billingCopy.changed}</FormAlert>}
       {state.paymentFailed && <FormAlert tone="danger">{billingCopy.paymentFailed}</FormAlert>}
       {!owner && <FormAlert tone="info">{billingCopy.ownersOnly}</FormAlert>}
+      {ctx.org.demo_expires_at && <FormAlert tone="info">{tryDemoCopy.billingDisabled}</FormAlert>}
 
       <section
         aria-labelledby="current-plan"

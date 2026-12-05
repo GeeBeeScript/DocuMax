@@ -9,6 +9,8 @@ import { UsageMeter } from "@/components/app/usage-meter";
 import { billingCopy, roleMeta, shellCopy } from "@/content/app";
 import { getUsage } from "@/features/billing/queries";
 import { logOut } from "@/features/auth/actions";
+import { leaveDemo } from "@/features/demo/actions";
+import { DemoBanner } from "@/features/demo/components/demo-banner";
 import { setActiveOrg } from "@/features/org/actions";
 import { requireActiveOrg } from "@/lib/auth/session";
 
@@ -56,6 +58,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         <aside className="sticky top-0 h-dvh">{sidebar}</aside>
       </div>
       <div className="flex min-w-0 flex-col">
+        {ctx.org.demo_expires_at && <DemoBanner expiresAt={ctx.org.demo_expires_at} onLeave={leaveDemo} />}
         <TopBar
           menuLabel={shellCopy.openNav}
           drawer={sidebar}

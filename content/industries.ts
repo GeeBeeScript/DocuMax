@@ -23,7 +23,7 @@ export const propertyManagers = {
       emailPlaceholder: "Enter your work email",
       microcopy: "25 documents a month free. No credit card.",
     },
-    secondary: { label: "See pricing", href: "/pricing" },
+    secondary: { label: "Try the demo", href: "/demo?kind=property" },
   },
   problems: {
     eyebrow: "Sound familiar?",
@@ -189,7 +189,7 @@ export const contractors = {
       emailPlaceholder: "Enter your work email",
       microcopy: "25 documents a month free. No credit card.",
     },
-    secondary: { label: "See pricing", href: "/pricing" },
+    secondary: { label: "Try the demo", href: "/demo?kind=job" },
   },
   problems: {
     eyebrow: "Sound familiar?",

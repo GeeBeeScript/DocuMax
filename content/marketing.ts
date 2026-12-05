@@ -34,6 +34,7 @@ export const homeHero = {
     emailPlaceholder: "Enter your work email",
     microcopy: "Free for 25 documents a month. No credit card required.",
   },
+  secondary: { label: "Try the demo — no sign-up", href: "/demo" },
 } satisfies HeroContent;
 
 // PLACEHOLDER: fictional company names — replace with real customers (with permission) before launch.

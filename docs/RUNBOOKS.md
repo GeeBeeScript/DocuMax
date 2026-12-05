@@ -121,6 +121,16 @@ changes), then revoke the old one.
 - Logs carry ids and counts only; Sentry events are scrubbed (`lib/observability/scrub.ts`).
 - Signed URLs: uploads and previews 5 minutes, downloads 60 seconds (`createSignedUrl` calls).
 
+## Demo workspaces
+
+- "Try the demo" (`/demo`) creates a throwaway user + organization per visitor (ADR-028). Limits: 5 per IP per hour,
+  100 active at once (`lib/demo/config.ts`), 12 documents of ≤ 10 MB each, 24 h lifetime.
+- The worker's `demo-cleanup` job deletes expired ones every 15 minutes. To list them:
+  `select id, name, demo_expires_at from organizations where demo_expires_at is not null order by 3;`
+- To end one early, set its `demo_expires_at` to `now()` (service role / SQL editor); the next cleanup removes it.
+  Never delete demo users by hand while their organization still exists.
+- "The demo is very popular right now" means 100 demos are active: wait for cleanup, or raise `DEMO_MAX_ACTIVE`.
+
 ## Performance
 
 - Lighthouse budgets run in CI (`lighthouserc.json`: performance ≥ 0.9, TTI < 2.5 s on marketing pages).

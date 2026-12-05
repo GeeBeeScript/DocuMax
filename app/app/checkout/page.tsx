@@ -5,13 +5,22 @@ import { billingCopy } from "@/content/app";
 import { PaddleCheckout } from "@/features/billing/components/paddle-checkout";
 import { requireActiveOrg } from "@/lib/auth/session";
 import { serverEnv } from "@/lib/env";
+import { tryDemoCopy } from "@/content/try-demo";
 
 export const metadata: Metadata = { title: billingCopy.checkoutTitle };
 
 /** Paddle checkout (the account's default payment link: {APP_URL}/app/checkout). */
 export default async function CheckoutPage() {
-  await requireActiveOrg();
+  const ctx = await requireActiveOrg();
   const env = serverEnv();
+  if (ctx.org.demo_expires_at) {
+    return (
+      <div className="flex flex-col gap-6">
+        <PageHeader title={billingCopy.checkoutTitle} />
+        <FormAlert tone="info">{tryDemoCopy.billingDisabled}</FormAlert>
+      </div>
+    );
+  }
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title={billingCopy.checkoutTitle} />

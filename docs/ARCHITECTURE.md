@@ -79,17 +79,20 @@ the same transaction (`quota_exceeded` → nothing is created); a browser upload
 
 ## Queues
 
-| Queue              | Payload                 | Purpose                                |
-| ------------------ | ----------------------- | -------------------------------------- |
-| `health`           | `{ sentAt }`            | Liveness / `npm run queue:ping`        |
-| `process-document` | `{ orgId, documentId }` | Extract → OCR → AI → validate → route  |
-| `render-report`    | `{ orgId, reportId }`   | Render one PDF, upload, mark ready     |
-| `batch-zip`        | `{ orgId, batchId }`    | Wait for child reports, zip, upload    |
-| `import-csv`       | `{ orgId, importId }`   | Parse, validate, insert, report errors |
+| Queue              | Payload                 | Purpose                                                               |
+| ------------------ | ----------------------- | --------------------------------------------------------------------- |
+| `health`           | `{ sentAt }`            | Liveness / `npm run queue:ping`                                       |
+| `process-document` | `{ orgId, documentId }` | Extract → OCR → AI → validate → route                                 |
+| `render-report`    | `{ orgId, reportId }`   | Render one PDF, upload, mark ready                                    |
+| `batch-zip`        | `{ orgId, batchId }`    | Wait for child reports, zip, upload                                   |
+| `import-csv`       | `{ orgId, importId }`   | Parse, validate, insert, report errors                                |
+| `demo-seed`        | `{ orgId, kind }`       | Render sample PDFs into a new demo workspace and queue them (ADR-028) |
+| `demo-cleanup`     | `{}`                    | Every 15 min: delete expired demo workspaces, files and users         |
 
 Payload schemas live in `lib/queue/jobs.ts`; always enqueue via `enqueue()` (validates first). Jobs must be
 **idempotent** (safe to retry): use upserts keyed by document/report id, and check current status before acting.
-Default: 3 attempts, exponential backoff from 5s.
+Default: 3 attempts, exponential backoff from 5s. Documents of a demo organization are read by the scripted demo
+model (`lib/demo/model.ts`) instead of the AI provider.
 
 ## PDF rendering
 

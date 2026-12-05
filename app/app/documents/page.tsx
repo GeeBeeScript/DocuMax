@@ -5,6 +5,7 @@ import { FormAlert } from "@/components/app/form-alert";
 import { PageHeader } from "@/components/app/page-header";
 import { documentsCopy } from "@/content/app";
 import { DocumentList } from "@/features/documents/components/document-list";
+import { DemoSeedingRefresh } from "@/features/demo/components/demo-seeding-refresh";
 import { UploadPanel } from "@/features/documents/components/upload-panel";
 import { listDocuments } from "@/features/documents/queries";
 import { getUsage } from "@/features/billing/queries";
@@ -35,6 +36,7 @@ export default async function DocumentsPage() {
   return (
     <div className="flex flex-col gap-8">
       <PageHeader title={documentsCopy.title} description={documentsCopy.description} />
+      <DemoSeedingRefresh org={ctx.org} documentCount={documents.length} />
       {writer ? (
         <UploadPanel entityOptions={entityOptions} entitySingular={labels.singular} quota={quota} />
       ) : (

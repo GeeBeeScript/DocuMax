@@ -14,7 +14,7 @@ const field = (value: string | null, confidence = 0.6) => ({
 });
 
 /** The document text from the user message (after "Document text:"). */
-function documentText(prompt: { role: string; content: unknown }[]): string {
+export function documentText(prompt: { role: string; content: unknown }[]): string {
   const user = prompt
     .filter((m) => m.role === "user" && Array.isArray(m.content))
     .flatMap((m) => m.content as { type: string; text?: string }[])

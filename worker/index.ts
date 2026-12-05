@@ -1,13 +1,16 @@
 import "./load-env";
 import { Worker, type Job } from "bullmq";
-import { QUEUES, enqueue, parseJob, redisConnection } from "@/lib/queue";
+import { QUEUES, enqueue, getQueue, parseJob, redisConnection } from "@/lib/queue";
 import { extractionModel, extractionModelInfo, extractionProviderOptions } from "@/lib/ai/provider";
 import { createTesseractEngine } from "@/lib/pipeline/ocr";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { logger } from "./logger";
 import { flushObservability, initObservability, reportJobFailure } from "./observability";
 import { closeBrowser, renderPdf } from "./pdf/render";
+import { createDemoExtractionModel, DEMO_MODEL_INFO } from "@/lib/demo/model";
 import { batchZipJob } from "./processors/batch-zip";
+import { cleanupDemos } from "@/lib/demo/cleanup";
+import { isDemoOrganization, seedDemoDocuments } from "./processors/demo";
 import { importCsvJob } from "./processors/import-csv";
 import { markDocumentFailed, processDocument } from "./processors/process-document";
 import { markReportFailed, renderReportJob } from "./processors/render-report";
@@ -33,6 +36,9 @@ const ai = {
   info: extractionModelInfo(),
 };
 
+// Demo organizations never reach an AI provider: the demo model reads the sample documents (ADR-028).
+const demoAi = { model: createDemoExtractionModel(), providerOptions: undefined, info: DEMO_MODEL_INFO };
+
 const health = new Worker(
   QUEUES.health,
   async (job: Job) => {
@@ -51,7 +57,7 @@ const documents = new Worker(
     return processDocument(payload, {
       db,
       ocr: await ocrReady,
-      ai,
+      ai: (await isDemoOrganization(db, payload.orgId)) ? demoAi : ai,
       stepMs: STUB_STEP_MS,
       log: (message, meta) => logger.info(message, { jobId: job.id, ...meta }),
     });
@@ -176,7 +182,32 @@ imports.on("failed", (job) => {
   }
 });
 
-const workers = [health, documents, reports, zips, imports];
+const demoSeed = new Worker(
+  QUEUES.demoSeed,
+  async (job: Job) =>
+    seedDemoDocuments(parseJob(QUEUES.demoSeed, job.data), {
+      db,
+      renderHtml: (html) =>
+        renderPdf({ html, headerTemplate: "<span></span>", footerTemplate: "<span></span>", pageCount: 1 }),
+      enqueueDocument: (p) => enqueue(QUEUES.processDocument, p, `${p.documentId}-0`),
+      log: (message, meta) => logger.info(message, { jobId: job.id, ...meta }),
+    }),
+  { connection: redisConnection(), concurrency: 1 },
+);
+
+const demoCleanup = new Worker(
+  QUEUES.demoCleanup,
+  async (job: Job) =>
+    cleanupDemos({ db, log: (message, meta) => logger.info(message, { jobId: job.id, ...meta }) }),
+  { connection: redisConnection(), concurrency: 1 },
+);
+
+// Expired demos are removed every 15 minutes (idempotent: one scheduler, however many workers start).
+getQueue(QUEUES.demoCleanup)
+  .upsertJobScheduler("demo-cleanup", { every: 15 * 60_000 }, { name: QUEUES.demoCleanup, data: {} })
+  .catch((e: Error) => logger.error("could not schedule demo cleanup", { error: e.message }));
+
+const workers = [health, documents, reports, zips, imports, demoSeed, demoCleanup];
 
 for (const w of workers) {
   w.on("failed", (job, err) => {

@@ -5,6 +5,7 @@ import { QuickStartCard } from "@/components/app/quick-start-card";
 import { PillButton } from "@/components/brand/pill-button";
 import { dashboardCopy } from "@/content/app";
 import { DocumentList } from "@/features/documents/components/document-list";
+import { DemoSeedingRefresh } from "@/features/demo/components/demo-seeding-refresh";
 import { listDocuments } from "@/features/documents/queries";
 import { canManageMembers, canWrite } from "@/lib/auth/roles";
 import { requireActiveOrg } from "@/lib/auth/session";
@@ -22,6 +23,7 @@ export default async function DashboardPage() {
         title={dashboardCopy.greeting(ctx.profile.full_name)}
         description={dashboardCopy.description}
       />
+      <DemoSeedingRefresh org={ctx.org} documentCount={documents.length} />
 
       <section aria-labelledby="getting-started" className="flex flex-col gap-4">
         <h2 id="getting-started" className="text-lg font-bold">

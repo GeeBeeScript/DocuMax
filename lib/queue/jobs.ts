@@ -12,6 +12,10 @@ export const QUEUES = {
   renderReport: "render-report",
   batchZip: "batch-zip",
   importCsv: "import-csv",
+  /** Adds the sample documents to a new demo organization (ADR-028). */
+  demoSeed: "demo-seed",
+  /** Scheduled: deletes expired demo organizations and their users. */
+  demoCleanup: "demo-cleanup",
 } as const;
 
 export type QueueName = (typeof QUEUES)[keyof typeof QUEUES];
@@ -24,6 +28,8 @@ export const jobSchemas = {
   [QUEUES.renderReport]: tenantJob.extend({ reportId: z.uuid() }),
   [QUEUES.batchZip]: tenantJob.extend({ batchId: z.uuid() }),
   [QUEUES.importCsv]: tenantJob.extend({ importId: z.uuid() }),
+  [QUEUES.demoSeed]: tenantJob.extend({ kind: z.enum(["property", "job"]) }),
+  [QUEUES.demoCleanup]: z.object({}),
 } satisfies Record<QueueName, z.ZodType>;
 
 export type JobPayload<Q extends QueueName> = z.infer<(typeof jobSchemas)[Q]>;

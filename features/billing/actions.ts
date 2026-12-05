@@ -7,6 +7,7 @@ import { billingCopy } from "@/content/app";
 import { fail, failCode, invalid, ok, type ActionResult } from "@/lib/actions/result";
 import { ForbiddenError, hasRole } from "@/lib/auth/roles";
 import { requireActiveOrg } from "@/lib/auth/session";
+import { tryDemoCopy } from "@/content/try-demo";
 import { BillingNotConfigured, billingConfigured, paddleApi, priceIdFor } from "@/lib/billing/paddle";
 import { PLAN_IDS } from "@/lib/billing/plans";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -52,6 +53,7 @@ export async function startCheckout(input: unknown): Promise<ActionResult<{ url:
   if (!parsed.success) return invalid(parsed.error);
   const ctx = await ownerContext();
   if (!ctx) return fail(new ForbiddenError().message);
+  if (ctx.org.demo_expires_at) return fail(tryDemoCopy.billingDisabled);
   if (!(await allow("billing", ctx.userId))) return fail(RATE_LIMITED);
   if (!billingConfigured()) return billingError(new BillingNotConfigured());
   const price = priceIdFor(parsed.data.plan, parsed.data.interval);
@@ -105,6 +107,7 @@ export async function startCheckout(input: unknown): Promise<ActionResult<{ url:
 export async function openBillingPortal(): Promise<ActionResult<{ url: string }>> {
   const ctx = await ownerContext();
   if (!ctx) return fail(new ForbiddenError().message);
+  if (ctx.org.demo_expires_at) return fail(tryDemoCopy.billingDisabled);
   if (!(await allow("billing", ctx.userId))) return fail(RATE_LIMITED);
   const supabase = await createSupabaseServerClient();
   const { data: sub } = await supabase

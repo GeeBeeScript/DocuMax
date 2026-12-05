@@ -370,3 +370,29 @@ meant three bills and three dashboards before the first customer, and the worker
 - **Risk:** Paddle's domain review expects a refund window of at least 14 days with no conditions, and its buyer
   terms give consumers their own cancellation rights. A 3-day window may be rejected at review; changing
   `REFUND_WINDOW_DAYS` updates every page.
+
+## ADR-028 — "Try the demo": a private, throwaway workspace per visitor
+
+**Status:** Accepted (2026-12-05) — owner decision
+
+- **Each visitor gets their own workspace**, not a shared read-only account: `POST /demo/start` (same-origin only)
+  creates a user on the reserved domain `demo.documax.test` (random password, no email sent), signs them in, creates
+  an organization through the normal `create_organization()` RPC, marks it with `organizations.demo_expires_at`
+  (24 h) and seeds entities plus approved history (`lib/demo/seed.ts`). The worker's `demo-seed` job renders five
+  sample PDFs and runs them through the real pipeline, so every screen — review, splits, statements — works as it
+  does for a customer. Two sample sets: property manager and contractor (`lib/demo/samples.ts`).
+- **No AI cost:** documents of a demo organization are read by a scripted model (`lib/demo/model.ts`, the dev-model
+  pattern) that recognises the samples and falls back to a text heuristic for the visitor's own uploads. Totals,
+  checks and routing are still the real `lib/calc` and validation code, so the samples show clean reads and three
+  kinds of issue (total mismatch, low confidence, no matching entity).
+- **Guard rails in the database** (migration `20261205090000_demo.sql`): signed-in users can't set, change or clear
+  `demo_expires_at` (only the service role can); invites are rejected; uploads are capped at 12 documents and 10 MB
+  each. In the app: billing actions return "turned off in the demo"; at most 5 demos per IP per hour and 100 active
+  demos in total.
+- **Cleanup:** the `demo-cleanup` job runs every 15 minutes and deletes expired demo organizations (files in all four
+  buckets, then the row — cascades remove the data — then the demo user if it has no other membership). "Create your
+  free account" in the demo banner deletes the workspace immediately and goes to sign-up. Deletion only ever touches
+  organizations with `demo_expires_at` set.
+- **Trade-offs:** demo users and organizations are real rows, so they appear in counts and the audit log until
+  cleaned up; dashboards that count customers should exclude `demo_expires_at is not null`. A visitor can't convert a
+  demo into a real account — they sign up fresh.

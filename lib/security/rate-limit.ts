@@ -24,6 +24,7 @@ export const RULES = {
   report: { limit: 30, windowSeconds: 60 },
   invite: { limit: 30, windowSeconds: 3600 },
   billing: { limit: 10, windowSeconds: 60 },
+  demo: { limit: 5, windowSeconds: 3600 }, // demo workspaces started, per IP
 } satisfies Record<string, LimitRule>;
 export type RuleName = keyof typeof RULES;
 

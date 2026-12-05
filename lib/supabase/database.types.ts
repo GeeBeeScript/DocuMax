@@ -639,6 +639,7 @@ export type Database = {
           created_at: string;
           created_by: string | null;
           default_currency: string;
+          demo_expires_at: string | null;
           entity_kind: Database["public"]["Enums"]["entity_kind"];
           footer_text: string | null;
           id: string;
@@ -657,6 +658,7 @@ export type Database = {
           created_at?: string;
           created_by?: string | null;
           default_currency?: string;
+          demo_expires_at?: string | null;
           entity_kind: Database["public"]["Enums"]["entity_kind"];
           footer_text?: string | null;
           id?: string;
@@ -674,6 +676,7 @@ export type Database = {
           created_at?: string;
           created_by?: string | null;
           default_currency?: string;
+          demo_expires_at?: string | null;
           entity_kind?: Database["public"]["Enums"]["entity_kind"];
           footer_text?: string | null;
           id?: string;
@@ -1338,6 +1341,7 @@ export type Database = {
           created_at: string;
           created_by: string | null;
           default_currency: string;
+          demo_expires_at: string | null;
           entity_kind: Database["public"]["Enums"]["entity_kind"];
           footer_text: string | null;
           id: string;
@@ -1437,6 +1441,7 @@ export type Database = {
           role: Database["public"]["Enums"]["org_role"];
         }[];
       };
+      is_demo_org: { Args: { p_org: string }; Returns: boolean };
       is_org_member: { Args: { p_org: string }; Returns: boolean };
       next_quote_number: { Args: { p_org: string }; Returns: string };
       org_plan: { Args: { p_org: string }; Returns: string };
