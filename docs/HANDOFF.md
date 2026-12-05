@@ -116,6 +116,17 @@ and `AI_PROVIDER=openrouter` in `.env.local` (costs money per document; `npm run
 
 Newest first. One entry per session: date, what changed (commits), test results, anything left half-done.
 
+- 2026-12-05 — local session: first production launch at https://documax.online (AWS EC2 `us-west-2`, see
+  RUNBOOKS → First-time server setup / AWS notes).
+  - Server prepared with `deploy/server-setup.sh`; `app.env` on the server (Paddle still **sandbox**); GitHub
+    `production` secrets + variables set; deploys run by hand from `secondary`.
+  - Fixed on the way: every page redirected to `/login` because the Docker build ran in `/app` (now
+    `/srv/documax`); `/auth/confirm` redirected to `0.0.0.0:3000` (now relative); deploy now checks public pages.
+  - Verified live: all public pages 200, `/app` → login, 404s, HTTPS; demo end to end in a real browser (5 samples
+    processed by the worker in ~7 s, leave → sign-up), no browser errors.
+  - Open: `www` DNS record (then enable the `www` block in `deploy/Caddyfile`); Resend SMTP in Supabase; Paddle
+    production approval → switch `PADDLE_ENVIRONMENT` and keys in `/opt/documax/app.env` + GitHub variable.
+
 - 2026-12-05 — local session: "Try the demo" (ADR-028).
   - `/demo` page (home and persona heroes link to it) → `POST /demo/start` creates a private demo user and
     workspace (property or contractor sample set), seeds entities and approved history; the worker renders five
