@@ -10,6 +10,7 @@ import { EmailCtaForm } from "@/components/marketing/email-cta-form";
 import { Faq } from "@/components/marketing/faq";
 import { FeatureGrid } from "@/components/marketing/feature-grid";
 import { Hero } from "@/components/marketing/hero";
+import { LegalPage } from "@/components/marketing/legal-page";
 import { LogoStrip } from "@/components/marketing/logo-strip";
 import { MarketingSection } from "@/components/marketing/marketing-section";
 import { PersonaCards } from "@/components/marketing/persona-cards";
@@ -35,6 +36,7 @@ import {
   useCases,
 } from "@/content/marketing";
 import { comparison, planCards, pricingFaq, security } from "@/content/pricing";
+import { REFUND_WINDOW_DAYS, refundPolicy } from "@/content/legal";
 import { propertyManagers } from "@/content/industries";
 import { SHOWCASE_KINDS } from "@/content/types";
 
@@ -140,6 +142,27 @@ describe("static marketing blocks", () => {
   it("SiteFooter renders column navs", () => {
     render(<SiteFooter />);
     expect(screen.getByRole("navigation", { name: "Product" })).toBeInTheDocument();
+  });
+
+  it("SiteFooter links every legal page, with no placeholder links", () => {
+    render(<SiteFooter />);
+    for (const [name, href] of [
+      ["Terms", "/terms"],
+      ["Privacy", "/privacy"],
+      ["Refunds", "/refunds"],
+    ]) {
+      const links = screen.getAllByRole("link", { name });
+      expect(links.length).toBeGreaterThan(0);
+      for (const link of links) expect(link).toHaveAttribute("href", href);
+    }
+  });
+
+  it("LegalPage renders the refund policy with its window", () => {
+    render(<LegalPage doc={refundPolicy} />);
+    expect(screen.getByRole("heading", { level: 1, name: "Refund Policy" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 2, name: `1. Full refund within ${REFUND_WINDOW_DAYS} days` }),
+    ).toBeInTheDocument();
   });
 });
 

@@ -42,7 +42,7 @@ export const terms: LegalDocument = {
     {
       heading: "Plans, billing and limits",
       paragraphs: [
-        "Paid plans renew automatically each month or year until canceled. Payments are processed by Paddle.com, our reseller and merchant of record, which also handles sales tax and VAT. Cancellations and downgrades take effect at the end of the current period.",
+        "Paid plans renew automatically each month or year until canceled. Payments are processed by Paddle.com, our reseller and merchant of record, which also handles sales tax and VAT. Cancellations and downgrades take effect at the end of the current period. Refunds are covered by our Refund Policy.",
         "Each plan includes a monthly number of documents and seats. When a limit is reached, new uploads or invites are paused until the next month or an upgrade.",
       ],
     },
@@ -91,7 +91,7 @@ export const privacy: LegalDocument = {
     {
       heading: "Service providers",
       paragraphs: [
-        "Supabase (database, authentication, file storage), Vercel and our worker host (application hosting), Upstash (queues), Paddle (payments, as merchant of record), Sentry (error reports, scrubbed of personal details), and an AI model provider for extraction, configured so prompts are not retained or used for training.",
+        "Supabase (database, authentication, file storage), our cloud server provider (application hosting and queues), Paddle (payments, as merchant of record), Sentry (error reports, scrubbed of personal details), and an AI model provider for extraction, configured so prompts are not retained or used for training.",
       ],
     },
     {
@@ -110,6 +110,44 @@ export const privacy: LegalDocument = {
       heading: "Cookies",
       paragraphs: [
         "We use only the cookies needed to keep you signed in. There are no analytics or advertising cookies, so there's no cookie banner.",
+      ],
+    },
+  ],
+};
+
+/** Full-refund window after buying or subscribing to a paid plan (owner decision; see docs/DECISIONS.md). */
+export const REFUND_WINDOW_DAYS = 3;
+
+export const refundPolicy: LegalDocument = {
+  title: "Refund Policy",
+  updated: "2026-12-05",
+  draftNotice: DRAFT,
+  intro: `If DocuMax isn't right for you, you can get a full refund within ${REFUND_WINDOW_DAYS} days of buying or subscribing to a paid plan.`,
+  sections: [
+    {
+      heading: `Full refund within ${REFUND_WINDOW_DAYS} days`,
+      paragraphs: [
+        `Ask within ${REFUND_WINDOW_DAYS} days of your purchase or subscription and we'll refund the full amount you paid, including any tax charged.`,
+        "The free trial and the Free plan cost nothing, so there's nothing to refund.",
+      ],
+    },
+    {
+      heading: "How to ask for a refund",
+      paragraphs: [
+        "Email hello@documax.app from the address on your account and include your organization's name, or reply to the receipt you received from Paddle.",
+        "The refund goes back to the payment method you used. How long it takes to appear depends on your bank or card provider.",
+      ],
+    },
+    {
+      heading: "Canceling",
+      paragraphs: [
+        "You can cancel at any time from your billing settings, and you won't be charged again. Your plan stays active until the end of the period you've paid for.",
+      ],
+    },
+    {
+      heading: "Our payment partner",
+      paragraphs: [
+        "Payments are processed by Paddle.com, our reseller and merchant of record, which issues refunds on our behalf. Nothing in this policy limits your rights under Paddle's buyer terms or the law where you live.",
       ],
     },
   ],

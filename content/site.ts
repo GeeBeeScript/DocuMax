@@ -21,4 +21,5 @@ export const publicRoutes = [
   "/login",
   "/terms",
   "/privacy",
+  "/refunds",
 ] as const;

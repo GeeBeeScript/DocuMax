@@ -53,7 +53,14 @@ test.describe("marketing site", () => {
   });
 
   test("SEO routes respond", async ({ request }) => {
-    for (const path of ["/sitemap.xml", "/robots.txt", "/opengraph-image"]) {
+    for (const path of [
+      "/sitemap.xml",
+      "/robots.txt",
+      "/opengraph-image",
+      "/terms",
+      "/privacy",
+      "/refunds",
+    ]) {
       const res = await request.get(path);
       expect(res.ok(), path).toBeTruthy();
     }

@@ -1,5 +1,6 @@
 import { History, KeyRound, Lock, ServerCog, ShieldCheck, Users } from "lucide-react";
 import { PLANS, type Plan, type PlanId } from "@/lib/billing/plans";
+import { REFUND_WINDOW_DAYS } from "./legal";
 import type { ComparisonGroup, FaqItem, PlanCardContent, SectionIntro, TrustBadge } from "./types";
 
 /** Pricing page copy. Caps/prices come from lib/billing/plans.ts — never duplicate numbers here. */
@@ -220,6 +221,10 @@ export const pricingFaq = {
       question: "Can I cancel anytime?",
       answer:
         "Yes. Cancel from your billing settings — your plan stays active until the end of the paid period.",
+    },
+    {
+      question: "Can I get a refund?",
+      answer: `Yes. You get a full refund if you ask within ${REFUND_WINDOW_DAYS} days of buying or subscribing. See our refund policy for how.`,
     },
   ],
 } satisfies SectionIntro & { items: FaqItem[] };

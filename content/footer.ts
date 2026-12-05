@@ -37,6 +37,7 @@ export const footerColumns = [
     links: [
       { label: "Terms", href: "/terms" },
       { label: "Privacy", href: "/privacy" },
+      { label: "Refunds", href: "/refunds" },
     ],
   },
 ] satisfies FooterColumn[];
@@ -48,7 +49,7 @@ export const footerTrust = [
 ] satisfies TrustBadge[];
 
 export const legalLinks = [
-  { label: "Terms", href: "#" },
-  { label: "Privacy", href: "#" },
-  { label: "Security", href: "#" },
+  { label: "Terms", href: "/terms" },
+  { label: "Privacy", href: "/privacy" },
+  { label: "Refunds", href: "/refunds" },
 ] satisfies Link[];
