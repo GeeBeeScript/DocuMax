@@ -4,8 +4,16 @@
 # deploy/app.env.example; never committed).
 name: documax
 
+# Docker keeps container logs forever by default; cap them at 3 × 10 MB per container.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   caddy:
+    logging: *logging
     image: caddy:2-alpine
     restart: unless-stopped
     ports:
@@ -22,6 +30,7 @@ services:
       - web
 
   web:
+    logging: *logging
     image: ${IMAGE_PREFIX:?set IMAGE_PREFIX}/documax-web:${DOCUMAX_TAG:-latest}
     restart: unless-stopped
     env_file: app.env
@@ -34,6 +43,7 @@ services:
       - "3000"
 
   worker:
+    logging: *logging
     image: ${IMAGE_PREFIX:?set IMAGE_PREFIX}/documax-worker:${DOCUMAX_TAG:-latest}
     restart: unless-stopped
     env_file: app.env
@@ -46,6 +56,7 @@ services:
     init: true
 
   redis:
+    logging: *logging
     image: redis:7-alpine
     restart: unless-stopped
     # BullMQ requires noeviction; AOF keeps queued jobs across restarts. No published port.
