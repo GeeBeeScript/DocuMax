@@ -360,16 +360,19 @@ meant three bills and three dashboards before the first customer, and the worker
   Queued jobs survive restarts (Redis AOF; jobs are idempotent). Scale up by resizing the server; scale out by moving
   the worker to its own server (it only needs `REDIS_URL` reachable) or Redis to a managed service.
 
-## ADR-027 — Refund policy: full refund within a short window
+## ADR-027 — Refund policy: 14 days from the first payment
 
-**Status:** Accepted (2026-12-05) — owner decision
+**Status:** Accepted (2026-12-05) — owner decision; replaces the first version (3 days from any purchase)
 
-- Customers get a full refund if they ask within 3 days of buying or subscribing (`REFUND_WINDOW_DAYS` in
-  `content/legal.ts`, rendered at `/refunds`, linked from the footer, the pricing FAQ and the terms). Paddle, as
-  merchant of record, issues refunds; we request them from the Paddle dashboard.
-- **Risk:** Paddle's domain review expects a refund window of at least 14 days with no conditions, and its buyer
-  terms give consumers their own cancellation rights. A 3-day window may be rejected at review; changing
-  `REFUND_WINDOW_DAYS` updates every page.
+- A full refund if the customer asks within 14 days of their **first payment** for a paid plan
+  (`REFUND_WINDOW_DAYS` in `content/legal.ts`, rendered at `/refunds`, linked from the footer, the pricing FAQ and the
+  terms). The window counts from the first payment, not sign-up: the one-month free trial comes first.
+- Renewals are refunded in full only if asked within 14 days and nobody in the organization has uploaded or
+  processed a document since the renewal; otherwise customers cancel before the next renewal.
+- Paddle, as merchant of record, issues refunds; we request them from the Paddle dashboard. Its buyer terms still
+  apply on top of this policy.
+- **Why 14:** Paddle's domain review expects a refund window of at least 14 days; the first 3-day version risked
+  rejection. **Risk:** the renewal condition may still be questioned at review; if so, drop it (one paragraph).
 
 ## ADR-028 — "Try the demo": a private, throwaway workspace per visitor
 

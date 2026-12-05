@@ -115,20 +115,29 @@ export const privacy: LegalDocument = {
   ],
 };
 
-/** Full-refund window after buying or subscribing to a paid plan (owner decision; see docs/DECISIONS.md). */
-export const REFUND_WINDOW_DAYS = 3;
+/**
+ * Days after the first payment for a paid plan in which a full refund is given (owner decision 2026-12-05: 14 days from
+ * the first payment; renewals only if unused — ADR-027).
+ */
+export const REFUND_WINDOW_DAYS = 14;
 
 export const refundPolicy: LegalDocument = {
   title: "Refund Policy",
   updated: "2026-12-05",
   draftNotice: DRAFT,
-  intro: `If DocuMax isn't right for you, you can get a full refund within ${REFUND_WINDOW_DAYS} days of buying or subscribing to a paid plan.`,
+  intro: `If DocuMax isn't right for you, you can get a full refund within ${REFUND_WINDOW_DAYS} days of your first payment for a paid plan.`,
   sections: [
     {
-      heading: `Full refund within ${REFUND_WINDOW_DAYS} days`,
+      heading: `Full refund within ${REFUND_WINDOW_DAYS} days of your first payment`,
       paragraphs: [
-        `Ask within ${REFUND_WINDOW_DAYS} days of your purchase or subscription and we'll refund the full amount you paid, including any tax charged.`,
-        "The free trial and the Free plan cost nothing, so there's nothing to refund.",
+        `Ask within ${REFUND_WINDOW_DAYS} days of your first payment for a paid plan and we'll refund the full amount you paid, including any tax charged.`,
+        "The free trial and the Free plan cost nothing, so there's nothing to refund. Because you can try every feature during the trial first, the refund window is counted from your first payment, not from when you signed up.",
+      ],
+    },
+    {
+      heading: "Renewals",
+      paragraphs: [
+        `Monthly and yearly renewals are refunded in full if you ask within ${REFUND_WINDOW_DAYS} days of the renewal and nobody in your organization has uploaded or processed a document since it. Otherwise renewals aren't refunded — cancel before the next renewal date to avoid being charged.`,
       ],
     },
     {

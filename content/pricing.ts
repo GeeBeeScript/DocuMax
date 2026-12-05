@@ -224,7 +224,7 @@ export const pricingFaq = {
     },
     {
       question: "Can I get a refund?",
-      answer: `Yes. You get a full refund if you ask within ${REFUND_WINDOW_DAYS} days of buying or subscribing. See our refund policy for how.`,
+      answer: `Yes. You get a full refund if you ask within ${REFUND_WINDOW_DAYS} days of your first payment. Renewals are refunded if your organization hasn't used DocuMax since. See our refund policy for how.`,
     },
   ],
 } satisfies SectionIntro & { items: FaqItem[] };

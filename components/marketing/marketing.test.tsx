@@ -161,7 +161,10 @@ describe("static marketing blocks", () => {
     render(<LegalPage doc={refundPolicy} />);
     expect(screen.getByRole("heading", { level: 1, name: "Refund Policy" })).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { level: 2, name: `1. Full refund within ${REFUND_WINDOW_DAYS} days` }),
+      screen.getByRole("heading", {
+        level: 2,
+        name: `1. Full refund within ${REFUND_WINDOW_DAYS} days of your first payment`,
+      }),
     ).toBeInTheDocument();
   });
 });
