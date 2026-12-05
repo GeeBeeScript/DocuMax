@@ -55,6 +55,14 @@ Once, in this order. Nothing here is committed; secrets go into GitHub or the se
    "Paddle setup" below); the notification destination is `https://<domain>/api/paddle/webhook`.
 9. **First deploy.** Actions → Deploy → _Run workflow_. Caddy gets the HTTPS certificate on the first request.
 
+**On AWS (current host, 2026-12):** EC2 in `us-west-2` (same region as the Supabase project), Ubuntu 24.04
+x86_64, `t3.medium`, 30 GB gp3, credit specification _Standard_ (no burst charges). Security group: SSH from the
+admin's IP, HTTP/HTTPS from anywhere. An Elastic IP (allocate → associate with the instance, private IP left blank)
+is the DNS `A` record target. The admin logs in as `ubuntu` with the EC2 key pair; GitHub deploys as `deploy` with
+its own key. A monthly cost budget ($40, alerts at 50/80/100 % actual and 100 % forecast) watches spend; the account
+runs on AWS credits — upgrade the plan or move servers before they run out (moving: set up the new server, copy
+`app.env`, update `DEPLOY_HOST` + `DEPLOY_KNOWN_HOSTS`, deploy, repoint DNS).
+
 Where the dashboard values are: Project URL → Project Settings → **Data API**; anon and service-role keys → Project
 Settings → **API Keys** → _Legacy API Keys_ (the newer `sb_publishable_`/`sb_secret_` keys should work as drop-in
 replacements but are untested here).
