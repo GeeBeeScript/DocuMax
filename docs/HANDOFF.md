@@ -101,8 +101,8 @@ and `AI_PROVIDER=openrouter` in `.env.local` (costs money per document; `npm run
 7. **Launch (owner steps):** RUNBOOKS.md → "First-time server setup" (server, DNS, deploy key, `app.env`, GitHub
    `production` environment, Supabase URL/SMTP settings, Paddle production). The first deploy then verifies the
    images and the server; CI already builds both images on every push.
-8. ✅ **"Try the demo" button** — done 2026-12-05 (ADR-028, see Log). The cloud database gets its migration with the
-   next deploy (or `supabase db push --remote=…`).
+8. ✅ **"Try the demo" button** — done 2026-12-05 (ADR-028, see Log). Its migration is applied to the cloud
+   database (13 migrations recorded).
 
 ## Key files
 
@@ -122,7 +122,7 @@ Newest first. One entry per session: date, what changed (commits), test results,
     sample PDFs and runs them through the pipeline with the scripted demo model (2 ready, 3 needing review).
   - Demo banner in the app; "Create your free account" deletes the workspace and opens sign-up. Billing, invites and
     expiry changes are blocked; uploads capped; `demo-cleanup` every 15 min.
-  - Migration `20261205090000_demo.sql` (applied locally; not yet on cloud). Tests: unit + component, integration
+  - Migration `20261205090000_demo.sql` (applied locally and to the cloud database; verified: column, `is_demo_org`, 3 triggers). Tests: unit + component, integration
     `tests/integration/demo`, E2E `tests/e2e/demo.spec.ts`. Verified live in the browser with the dev server.
 
 - 2026-12-05 — local session: production setup.
