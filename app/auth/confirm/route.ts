@@ -22,7 +22,8 @@ export async function GET(request: NextRequest) {
       ? await supabase.auth.verifyOtp({ token_hash: tokenHash, type })
       : { error: new Error("missing token") };
 
-  const url = new URL(error ? "/login" : next, request.url);
-  if (error) url.searchParams.set("error", "link");
-  return NextResponse.redirect(url);
+  // Relative Location: behind the proxy `request.url` carries the server's bind address (0.0.0.0:3000), not the
+  // public domain; the browser resolves a relative path against the address it actually used.
+  const location = error ? "/login?error=link" : next;
+  return new NextResponse(null, { status: 307, headers: { Location: location, "Cache-Control": "no-store" } });
 }
