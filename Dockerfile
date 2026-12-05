@@ -1,6 +1,7 @@
 # syntax=docker/dockerfile:1
 # DocuMax web app (Next.js standalone server). Built by .github/workflows/deploy.yml; runs behind Caddy
-# (deploy/compose.yml). NEXT_PUBLIC_* values are inlined into the browser bundle at build time, so they're build args.
+# (deploy/compose.yml). There is no public/ folder: static assets live in app/. NEXT_PUBLIC_* values are inlined
+# into the browser bundle at build time, so they are build args.
 FROM node:22-slim AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
@@ -27,7 +28,6 @@ RUN --mount=type=secret,id=sentry_auth_token,env=SENTRY_AUTH_TOKEN npm run build
 FROM node:22-slim AS runner
 WORKDIR /app
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
-COPY --from=build --chown=node:node /app/public ./public
 COPY --from=build --chown=node:node /app/.next/standalone ./
 COPY --from=build --chown=node:node /app/.next/static ./.next/static
 USER node

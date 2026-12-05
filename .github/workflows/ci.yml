@@ -98,7 +98,7 @@ jobs:
           NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder
       - name: Assemble the standalone server (as the Dockerfile does)
-        run: cp -r public .next/standalone/ && cp -r .next/static .next/standalone/.next/
+        run: cp -r .next/static .next/standalone/.next/
       - run: npx @lhci/cli@0.15.1 autorun
         env:
           PORT: "3100"
