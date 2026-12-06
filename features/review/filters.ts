@@ -29,7 +29,7 @@ export function parseQueueFilters(params: SearchParams): QueueFilters {
   return Object.fromEntries(Object.entries(parsed).filter(([, v]) => v)) as QueueFilters;
 }
 
-/** `?issue=…&entity=…` (empty string when there are no filters) — kept on review links so J/K follow the same list. */
+/** `?issue=…&entity=…` (empty string when there are no filters) - kept on review links so J/K follow the same list. */
 export function queueQueryString(filters: QueueFilters, extra: Record<string, string> = {}): string {
   const params = new URLSearchParams();
   for (const [k, v] of Object.entries({ ...filters, ...extra })) if (v) params.set(k, v);

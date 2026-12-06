@@ -154,7 +154,7 @@ export async function changeMemberRole(input: unknown): Promise<ActionResult> {
   return ok();
 }
 
-/** Removes a member — or, when it's the caller's own membership, leaves the organization. */
+/** Removes a member - or, when it's the caller's own membership, leaves the organization. */
 export async function removeMember(input: unknown): Promise<ActionResult> {
   const parsed = MembershipIdSchema.safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
@@ -260,7 +260,7 @@ export async function updateOrganizationSettings(input: unknown): Promise<Action
 const BUCKETS = ["documents", "reports", "imports", "branding"] as const;
 
 /**
- * Owners: permanently delete the active organization — every stored file under `{org_id}/` in each bucket, then
+ * Owners: permanently delete the active organization - every stored file under `{org_id}/` in each bucket, then
  * the organization row (all tenant data cascades). The typed name must match. Irreversible.
  */
 export async function deleteOrganization(input: unknown): Promise<ActionResult> {
@@ -280,7 +280,7 @@ export async function deleteOrganization(input: unknown): Promise<ActionResult> 
       await purgePrefix(supabase.storage.from(bucket) as unknown as StorageBucketLike, ctx.org.id);
     }
   } catch {
-    return fail("Some files couldn't be deleted. Nothing else was removed — please try again.");
+    return fail("Some files couldn't be deleted. Nothing else was removed. Please try again.");
   }
   const { data, error } = await supabase.from("organizations").delete().eq("id", ctx.org.id).select("id");
   if (error) return dbError(error);

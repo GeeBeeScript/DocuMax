@@ -12,7 +12,7 @@ export type StatementMockProps = {
   className?: string;
 };
 
-/** Stacked multi-page PDF statement — the polished output. */
+/** Stacked multi-page PDF statement - the polished output. */
 export function StatementMock({ title, entity, period, rows, total, pages, className }: StatementMockProps) {
   return (
     <div aria-hidden className={cn("relative w-60", className)}>

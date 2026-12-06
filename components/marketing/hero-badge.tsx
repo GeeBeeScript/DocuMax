@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 const KIND_ICONS = { property: Building2, job: HardHat } satisfies Record<EntityKind, unknown>;
 
 const chip = cva(
-  "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-ink transition-[transform,background-color] duration-150 hover:-translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow motion-reduce:transition-none motion-reduce:hover:translate-y-0",
+  "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs whitespace-nowrap text-ink min-[380px]:px-3 min-[380px]:text-sm transition-[transform,background-color] duration-150 hover:-translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow motion-reduce:transition-none motion-reduce:hover:translate-y-0",
   {
     variants: {
       tone: { yellow: "bg-yellow hover:bg-yellow-hover", paper: "bg-paper hover:bg-yellow-soft" },
@@ -21,7 +21,7 @@ const shell = "inline-flex items-center rounded-full bg-ink text-sm font-semibol
 
 /**
  * The small label above a hero headline: an ink pill. With `audiences` (home page) it holds one linked chip per
- * audience — "Built for [Property managers] [Contractors]"; otherwise the badge text with its entity icon.
+ * audience - "Built for [Property managers] [Contractors]"; otherwise the badge text with its entity icon.
  */
 export function HeroBadge({
   badge,
@@ -40,7 +40,7 @@ export function HeroBadge({
               href={item.href}
               className={chip({ tone: index === 0 ? "yellow" : "paper" })}
             >
-              <Icon aria-hidden className="size-4" />
+              <Icon aria-hidden className="size-3.5 shrink-0 min-[380px]:size-4" />
               {item.label}
             </Link>
           );

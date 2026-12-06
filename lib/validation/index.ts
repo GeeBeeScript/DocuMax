@@ -26,7 +26,7 @@ const RULES = [
   noEntity,
 ];
 
-/** Stage 3: every issue for a record. Pure — the same code runs in the worker, server actions and the browser. */
+/** Stage 3: every issue for a record. Pure - the same code runs in the worker, server actions and the browser. */
 export function validateRecord(record: RecordForValidation, ctx: ValidationContext): ValidationIssue[] {
   return RULES.flatMap((rule) => rule(record, ctx));
 }

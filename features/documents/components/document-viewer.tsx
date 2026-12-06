@@ -7,7 +7,7 @@ import { documentsCopy } from "@/content/app";
 /**
  * Client wrapper that supplies the preview copy (labels contain functions, which can't be passed from a Server
  * Component). It also pins the first signed URL: page refreshes mint a new URL each time, and swapping it
- * would reload the PDF for nothing — the file never changes.
+ * would reload the PDF for nothing - the file never changes.
  */
 export function DocumentViewer(props: {
   url: string | null;

@@ -14,7 +14,7 @@ export const DEMO_MAX_DOCUMENTS = 12;
 export const DEMO_MAX_FILE_MB = 10;
 
 /**
- * Demo users get addresses on a reserved test domain (RFC 2606) — no mail is ever sent to them, and the cleanup
+ * Demo users get addresses on a reserved test domain (RFC 2606) - no mail is ever sent to them, and the cleanup
  * only deletes users whose address ends with it.
  */
 export const DEMO_EMAIL_DOMAIN = "demo.documax.test";

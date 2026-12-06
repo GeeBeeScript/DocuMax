@@ -15,7 +15,7 @@ import {
  * The extraction model for demo organizations (ADR-028): no AI provider is called, so visitors cost nothing and
  * their files never leave our infrastructure. Sample documents (recognised by their "DocuMax demo sample …" marker)
  * come back exactly as printed with realistic confidences; anything a visitor uploads goes through the heuristic
- * dev extractor (confidence 0.6 → always reviewed). Like the real model it only reports printed values — totals
+ * dev extractor (confidence 0.6 → always reviewed). Like the real model it only reports printed values - totals
  * are checked by lib/validation.
  */
 

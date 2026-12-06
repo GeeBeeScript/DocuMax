@@ -2,7 +2,7 @@ import { cents, type Cents } from "./money";
 
 /**
  * Currency conversion for price estimates. Rates are integers in millionths ("micros": 0.92 → 920000) so the
- * conversion is exact integer math (BigInt), rounded half away from zero — no floating-point money.
+ * conversion is exact integer math (BigInt), rounded half away from zero - no floating-point money.
  */
 
 const MICROS = BigInt(1_000_000);

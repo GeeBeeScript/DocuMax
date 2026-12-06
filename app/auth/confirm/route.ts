@@ -1,15 +1,17 @@
 import { NextResponse, type NextRequest } from "next/server";
 import type { EmailOtpType } from "@supabase/supabase-js";
-import { safeNext } from "@/lib/supabase/middleware";
+import { clientEnv } from "@/lib/env";
+import { nextFromEmailLink } from "@/lib/supabase/middleware";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 /**
- * Landing route for auth emails (magic link, sign-up confirmation). Supports the PKCE `code` flow and the
- * `token_hash` + `type` flow, then continues to `next` (same-origin paths only).
+ * Landing route for auth emails (magic link, sign-up confirmation). Our templates (supabase/templates) link here
+ * with `token_hash` + `type`, which works on any device; the PKCE `code` flow is still accepted. Then continues to
+ * `next` or the `next` inside `redirect_to` (same-origin paths only; see nextFromEmailLink).
  */
 export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
-  const next = safeNext(params.get("next"));
+  const next = nextFromEmailLink(params, clientEnv().NEXT_PUBLIC_APP_URL);
   const supabase = await createSupabaseServerClient();
 
   const code = params.get("code");

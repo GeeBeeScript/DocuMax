@@ -11,14 +11,14 @@ import { nodeBin } from "./node-bin";
 const scripts: Record<string, string> = JSON.parse(readFileSync("package.json", "utf8")).scripts;
 
 const POSIX_ONLY: [RegExp, string][] = [
-  [/(^|&&|\|\|)\s*[A-Z_][A-Z0-9_]*=\S*\s/, "env-var prefix (VAR=value cmd) — use a CLI flag or a tsx script"],
+  [/(^|&&|\|\|)\s*[A-Z_][A-Z0-9_]*=\S*\s/, "env-var prefix (VAR=value cmd) - use a CLI flag or a tsx script"],
   [
     /(^|[\s;&|(])(mv|rm|cp|cat|mkdir|export|chmod|touch|grep|sed)\s/,
-    "POSIX shell utility — use a tsx script",
+    "POSIX shell utility - use a tsx script",
   ],
-  [/'/, "single quotes (cmd.exe passes them literally) — use double quotes"],
-  [/\$\{?[A-Za-z_]/, "shell variable expansion — read process.env in a script"],
-  [/(^|\s)>{1,2}\s*\S/, "output redirection — write the file from a script"],
+  [/'/, "single quotes (cmd.exe passes them literally) - use double quotes"],
+  [/\$\{?[A-Za-z_]/, "shell variable expansion - read process.env in a script"],
+  [/(^|\s)>{1,2}\s*\S/, "output redirection - write the file from a script"],
 ];
 
 describe("package.json scripts are cross-platform", () => {

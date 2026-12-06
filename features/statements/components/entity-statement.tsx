@@ -7,6 +7,7 @@ import { documentsCopy, statementsCopy } from "@/content/app";
 import { formatBp } from "@/lib/calc/allocate";
 import { formatCents, type Cents } from "@/lib/calc/money";
 import type { StatementData } from "@/lib/calc/statement";
+import { EMPTY_VALUE } from "@/content/site";
 
 const copy = statementsCopy;
 const dateFormat = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" });
@@ -40,7 +41,7 @@ export function EntityStatement({ data }: { data: StatementData }) {
         </p>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_20rem]">
         <section aria-labelledby="by-category" className="flex flex-col gap-3">
           <h2 id="by-category" className="font-heading text-lg font-bold">
             {copy.categories.title}
@@ -121,7 +122,7 @@ export function EntityStatement({ data }: { data: StatementData }) {
               key: "description",
               header: copy.lines.description,
               hideOnMobile: true,
-              cell: (l) => l.description ?? <span className="text-muted-foreground">—</span>,
+              cell: (l) => l.description ?? <span className="text-muted-foreground">{EMPTY_VALUE}</span>,
             },
             {
               key: "category",

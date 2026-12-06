@@ -4,7 +4,7 @@ import { REFUND_WINDOW_DAYS } from "./legal";
 import type { ComparisonGroup, FaqItem, PlanCardContent, SectionIntro, TrustBadge } from "./types";
 import { contactEmails } from "./site";
 
-/** Pricing page copy. Caps/prices come from lib/billing/plans.ts — never duplicate numbers here. */
+/** Pricing page copy. Caps/prices come from lib/billing/plans.ts - never duplicate numbers here. */
 
 export const pricingHero = {
   title: "Simple plans that grow with your portfolio",
@@ -160,7 +160,7 @@ export const comparison = [
   },
 ] satisfies ComparisonGroup[];
 
-/** Security facts about the architecture — only list what is actually built. */
+/** Security facts about the architecture - only list what is actually built. */
 export const security = {
   title: "Your clients' numbers stay yours",
   description: "Security is part of the architecture, not an add-on.",
@@ -187,7 +187,7 @@ export const pricingFaq = {
     {
       question: "What counts as a document?",
       answer:
-        "Any single uploaded file — one invoice, receipt or report — regardless of page count (up to 30 pages). CSV-imported records don't count toward your limit.",
+        "Any single uploaded file (one invoice, receipt or report), regardless of page count (up to 30 pages). CSV-imported records don't count toward your limit.",
     },
     {
       question: "What happens when I reach my monthly limit?",
@@ -206,7 +206,7 @@ export const pricingFaq = {
     {
       question: "How does the free trial work?",
       answer:
-        "Your first organization gets Pro free for one month — no card needed. When it ends, choose a plan or carry on with Free; nothing you've processed is lost.",
+        "Your first organization gets Pro free for one month, no card needed. When it ends, choose a plan or carry on with Free; nothing you've processed is lost.",
     },
     {
       question: "Which currency am I charged in?",
@@ -221,7 +221,7 @@ export const pricingFaq = {
     {
       question: "Can I cancel anytime?",
       answer:
-        "Yes. Cancel from your billing settings — your plan stays active until the end of the paid period.",
+        "Yes. Cancel from your billing settings. Your plan stays active until the end of the paid period.",
     },
     {
       question: "Can I get a refund?",

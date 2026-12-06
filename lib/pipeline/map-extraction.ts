@@ -80,7 +80,7 @@ const round3 = (n: number) => Math.round(n * 1000) / 1000;
 /** Combined confidence: min(model confidence, OCR factor). */
 export const combine = (model: number, factor: number) => round3(Math.max(0, Math.min(model, factor, 1)));
 
-/** A decimal string for numeric columns (quantity, tax rate) — validated, never converted to float. */
+/** A decimal string for numeric columns (quantity, tax rate) - validated, never converted to float. */
 export function parseDecimal(value: string | null): string | null {
   if (value == null) return null;
   const cleaned = value.trim().replace(/%$/, "").replace(",", ".").trim();
@@ -126,7 +126,7 @@ export function normalizeText(text: string): string {
 
 const compact = (text: string) => normalizeText(text).replace(/ /g, "");
 
-/** Dice coefficient over word bigrams-of-characters — robust to word order and small OCR slips. */
+/** Dice coefficient over word bigrams-of-characters - robust to word order and small OCR slips. */
 export function similarity(a: string, b: string): number {
   const grams = (s: string) => {
     const t = compact(s);

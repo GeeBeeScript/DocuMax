@@ -7,7 +7,7 @@ export type ExtractedFieldsMockProps = {
   className?: string;
 };
 
-/** Structured fields with per-field confidence — the "checked data" output. */
+/** Structured fields with per-field confidence - the "checked data" output. */
 export function ExtractedFieldsMock({ fields, className }: ExtractedFieldsMockProps) {
   return (
     <MockWindow title="Extracted data" className={cn("w-72", className)}>

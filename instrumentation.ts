@@ -3,7 +3,7 @@ import { scrubEvent } from "@/lib/observability/scrub";
 
 /**
  * Next.js instrumentation: error reporting to Sentry when SENTRY_DSN is set (otherwise nothing is initialised).
- * One init for both runtimes (Node and edge/middleware) — no PII (scrubEvent), no performance tracing; org id is
+ * One init for both runtimes (Node and edge/middleware) - no PII (scrubEvent), no performance tracing; org id is
  * attached per request by requireActiveOrg(). The Sentry wizard's separate sentry.{server,edge}.config.ts are not
  * used: they initialised a second client with 100% tracing and without scrubbing.
  */

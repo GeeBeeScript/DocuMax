@@ -124,7 +124,7 @@ describe("ReviewWorkspace", () => {
   it("a clean record is approved with one keystroke and moves to the next item", async () => {
     reviewRecord.mockResolvedValue({ ok: true, data: { status: "approved", issues: [] } });
     renderWorkspace();
-    expect(screen.getByText("No issues — ready to approve.")).toBeInTheDocument();
+    expect(screen.getByText("No issues. Ready to approve.")).toBeInTheDocument();
     key("a");
     await waitFor(() => expect(push).toHaveBeenCalledWith("/app/review/next-id"));
     expect(reviewRecord).toHaveBeenCalledWith({

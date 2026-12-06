@@ -1,8 +1,8 @@
--- Phase 6 — Validation issues, review actions, review/approval functions, auto-approve setting.
+-- Phase 6 - Validation issues, review actions, review/approval functions, auto-approve setting.
 --
 -- | table             | select | writes                                                                           |
 -- | ----------------- | ------ | -------------------------------------------------------------------------------- |
--- | validation_issues | member | worker (save_validation) and reviewers (review_record) — current issues per record |
+-- | validation_issues | member | worker (save_validation) and reviewers (review_record) - current issues per record |
 -- | review_actions    | member | review_record / bulk_approve_clean / save_validation only; append-only           |
 --
 -- Records and line items are never updated directly by users: review_record() is the only path. It checks the
@@ -87,7 +87,7 @@ $$;
 revoke execute on function public.replace_record_issues from public, anon, authenticated;
 
 /**
- * Lowest confidence over the record's required fields — mirrors lib/validation/required-fields.ts (supplier, issue
+ * Lowest confidence over the record's required fields - mirrors lib/validation/required-fields.ts (supplier, issue
  * date, total, currency; plus invoice number for invoices). Keep the two in sync.
  */
 create function public.record_min_confidence(p_field_confidence jsonb, p_document_type public.document_type)

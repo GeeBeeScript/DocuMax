@@ -3,7 +3,7 @@ import { z } from "zod";
 import { startDemo } from "@/lib/demo/start";
 
 /**
- * POST /demo/start — form target of the /demo page (ADR-028). Same-origin posts only: a cross-site form must not
+ * POST /demo/start - form target of the /demo page (ADR-028). Same-origin posts only: a cross-site form must not
  * be able to swap a visitor's session for a demo one. Redirects (303) to the app or back to /demo with an error.
  */
 const Form = z.object({ kind: z.enum(["property", "job"]).default("property") });

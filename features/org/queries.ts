@@ -37,7 +37,7 @@ export async function listMembers(orgId: string): Promise<MemberRow[]> {
   }));
 }
 
-/** Open, unexpired invites (RLS: owners/admins only — others get an empty list). */
+/** Open, unexpired invites (RLS: owners/admins only - others get an empty list). */
 export async function listPendingInvites(orgId: string): Promise<PendingInvite[]> {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase

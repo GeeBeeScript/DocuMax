@@ -6,7 +6,7 @@ export type BoardCanvasProps = ComponentProps<"div"> & {
   framed?: boolean;
 };
 
-/** Dotted infinite-canvas surface — the signature Miro-style backdrop. */
+/** Dotted infinite-canvas surface - the signature Miro-style backdrop. */
 export function BoardCanvas({ framed = false, className, ...props }: BoardCanvasProps) {
   return (
     <div

@@ -16,9 +16,9 @@ import type { Database } from "@/lib/supabase/database.types";
 
 /**
  * `process-document` (docs/DOCUMENT_PIPELINE.md).
- *   Stage 1 — text extraction (Phase 4): queued → extracting → [text layer / OCR → document_pages] → analyzing
- *   Stage 2 — AI extraction (Phase 5): analyzing → [model → validated schema → records/line_items] → validating
- *   Stages 3–4 — validation + routing (Phase 6): validating → needs_review | ready (clean records may be
+ *   Stage 1 - text extraction (Phase 4): queued → extracting → [text layer / OCR → document_pages] → analyzing
+ *   Stage 2 - AI extraction (Phase 5): analyzing → [model → validated schema → records/line_items] → validating
+ *   Stages 3–4 - validation + routing (Phase 6): validating → needs_review | ready (clean records may be
  *   auto-approved when the org enabled it).
  * Guard rails: the row must belong to the job's org (forOrg.requireRow); every transition is status-checked in
  * the database, so duplicate/late jobs stop instead of moving a document backwards; permanent document problems

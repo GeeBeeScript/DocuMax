@@ -27,7 +27,7 @@ export function fieldLabel(key: string, entitySingular: string): string {
 }
 
 const dateTime = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeStyle: "short" });
-/** Columns holding the id of an entity or a person — shown by name when `names` knows it. */
+/** Columns holding the id of an entity or a person - shown by name when `names` knows it. */
 const ID_KEYS = new Set([
   "entity_id",
   "approved_by",

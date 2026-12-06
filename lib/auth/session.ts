@@ -51,7 +51,7 @@ export const getMemberships = cache(async (userId: string): Promise<OrgMembershi
 
 /**
  * The org the user is working in: `profiles.last_org_id` if they're still a member, else their first org.
- * `last_org_id` is only a preference — membership (and RLS) decides access. Returns null when the user
+ * `last_org_id` is only a preference - membership (and RLS) decides access. Returns null when the user
  * belongs to no organization yet (→ onboarding).
  */
 export const getActiveOrg = cache(async (): Promise<ActiveOrgContext | null> => {

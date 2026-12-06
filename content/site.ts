@@ -11,6 +11,9 @@ export const siteConfig = {
   url: process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000",
 } as const;
 
+/** Shown in tables and PDFs where a value is missing (an en dash: the typographic "no value" mark). */
+export const EMPTY_VALUE = "–";
+
 /** Mailboxes on our own domain (forwarded to the team's inbox). Every page takes its address from here. */
 const EMAIL_DOMAIN = "documax.online";
 export const contactEmails = {
@@ -19,7 +22,7 @@ export const contactEmails = {
   privacy: `privacy@${EMAIL_DOMAIN}`,
 } as const;
 
-/** Public marketing routes — used by the sitemap. */
+/** Public marketing routes - used by the sitemap. */
 export const publicRoutes = [
   "/",
   "/pricing",

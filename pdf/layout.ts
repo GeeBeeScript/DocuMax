@@ -1,6 +1,6 @@
 /**
  * Print layout in millimetres. Every block of a report has a FIXED height (print.css uses the same numbers via
- * `mm()`), so pagination is decided here — deterministically and testably — instead of by the browser: tables are
+ * `mm()`), so pagination is decided here - deterministically and testably - instead of by the browser: tables are
  * split into per-page chunks with repeated headers, no row is ever cut, and each break shows carried-forward /
  * brought-forward subtotals (figures from lib/calc). See ADR-021.
  */

@@ -1,4 +1,4 @@
-/** Validation types (docs/DOCUMENT_PIPELINE.md → Stage 3). Pure data — shared by worker, server and browser. */
+/** Validation types (docs/DOCUMENT_PIPELINE.md → Stage 3). Pure data - shared by worker, server and browser. */
 
 export const ISSUE_CODES = [
   "duplicate_file",

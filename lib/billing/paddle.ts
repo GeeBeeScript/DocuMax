@@ -69,7 +69,7 @@ export const priceIdFor = (plan: PaidPlan, interval: BillingInterval) => priceTa
 
 /**
  * Which plan a Paddle price stands for: our env mapping first, then the price's `custom_data.plan` (set it on the
- * prices in the dashboard so both agree — docs/DATA_MODEL.md).
+ * prices in the dashboard so both agree - docs/DATA_MODEL.md).
  */
 export function planForPrice(price: {
   id: string;
@@ -87,7 +87,7 @@ export function planForPrice(price: {
 
 /**
  * Verifies a `Paddle-Signature` header (`ts=<unix seconds>;h1=<hex HMAC-SHA256 of "<ts>:<raw body>">`).
- * Rejects signatures older than `toleranceSeconds` (replays). Pure — unit-tested.
+ * Rejects signatures older than `toleranceSeconds` (replays). Pure - unit-tested.
  */
 export function verifyPaddleSignature(
   rawBody: string,
@@ -115,7 +115,7 @@ export function verifyPaddleSignature(
   });
 }
 
-/** Signs a body the way Paddle does — tests and local tooling only. */
+/** Signs a body the way Paddle does - tests and local tooling only. */
 export function signPaddleBody(rawBody: string, secret: string, ts = Math.floor(Date.now() / 1000)): string {
   return `ts=${ts};h1=${createHmac("sha256", secret).update(`${ts}:${rawBody}`).digest("hex")}`;
 }

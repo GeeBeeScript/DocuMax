@@ -3,7 +3,7 @@ import { writeGeneratedTypes } from "./db-types-file";
 import { nodeBin } from "./node-bin";
 
 /**
- * `npm run db:types` — regenerate `lib/supabase/database.types.ts` from the local database (run after
+ * `npm run db:types` - regenerate `lib/supabase/database.types.ts` from the local database (run after
  * `npm run db:reset`). Cross-platform: runs the Supabase CLI and Prettier through `node`, no shell utilities.
  */
 const TARGET = "lib/supabase/database.types.ts";

@@ -2,7 +2,7 @@ import { centsToDecimal, type Cents } from "@/lib/calc/money";
 
 /**
  * Which page to open the preview on. Fields aren't traced to pages, so we look for the flagged field's printed
- * value in each page's text (amounts with or without thousands separators). Pure — no I/O.
+ * value in each page's text (amounts with or without thousands separators). Pure - no I/O.
  */
 export interface PageText {
   pageNo: number;

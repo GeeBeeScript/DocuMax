@@ -5,7 +5,7 @@ import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 /**
  * Paddle webhook (notification destination). Verifies `Paddle-Signature` on the raw body (PADDLE_WEBHOOK_SECRET),
- * then applies the event with the service-role client (lib/billing/sync.ts — idempotent). 400 for a bad signature
+ * then applies the event with the service-role client (lib/billing/sync.ts - idempotent). 400 for a bad signature
  * or body; 500 makes Paddle retry.
  */
 export async function POST(request: Request) {

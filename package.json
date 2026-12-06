@@ -33,6 +33,8 @@
     "@ai-sdk/anthropic": "^4.0.101",
     "@ai-sdk/openai": "^4.0.113",
     "@base-ui/react": "^1.9.0",
+    "@fontsource/noto-sans": "^5.3.1",
+    "@fontsource/plus-jakarta-sans": "^5.3.1",
     "@hookform/resolvers": "^7.0.5",
     "@napi-rs/canvas": "^1.1.0",
     "@openrouter/ai-sdk-provider": "^3.1.0",

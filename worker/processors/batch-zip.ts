@@ -46,7 +46,7 @@ export async function batchZipJob(
     if (dlError || !blob) throw dlError ?? new Error(`missing PDF for report ${r.id}`);
     files[names[i]!] = new Uint8Array(await blob.arrayBuffer());
   }
-  // PDFs are already compressed: store them (level 0) — fast and no bigger.
+  // PDFs are already compressed: store them (level 0) - fast and no bigger.
   const zip = zipSync(files, { level: 0 });
   const path = `${orgId}/batches/${batchId}.zip`;
   const upload = await db.storage

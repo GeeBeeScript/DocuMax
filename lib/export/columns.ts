@@ -4,7 +4,7 @@ import type { StatementLine } from "@/lib/calc/statement";
 
 /**
  * Export column definitions, shared by CSV and XLSX (and read back by the CSV import: headers here are the
- * import's default names). Values stay raw — money in cents, dates ISO — the writers format them.
+ * import's default names). Values stay raw - money in cents, dates ISO - the writers format them.
  */
 
 export type ColumnType = "text" | "money" | "date" | "datetime" | "number";

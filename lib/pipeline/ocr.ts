@@ -10,14 +10,14 @@ export interface OcrResult {
   confidence: number;
 }
 
-/** What the pipeline needs from OCR — a seam for tests. */
+/** What the pipeline needs from OCR - a seam for tests. */
 export interface OcrEngine {
   recognize(png: Buffer): Promise<OcrResult>;
   terminate(): Promise<void>;
 }
 
 /**
- * Directory with `eng.traineddata.gz`, shipped as the npm package `@tesseract.js-data/eng` — so the language
+ * Directory with `eng.traineddata.gz`, shipped as the npm package `@tesseract.js-data/eng` - so the language
  * data is installed with node_modules (and baked into the worker image), never downloaded at runtime.
  */
 export function bundledLangPath(): string {

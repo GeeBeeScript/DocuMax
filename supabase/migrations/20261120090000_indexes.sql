@@ -1,4 +1,4 @@
--- Phase 11 — index review for hot queries (EXPLAIN on the local database; docs/RUNBOOKS.md → Performance).
+-- Phase 11 - index review for hot queries (EXPLAIN on the local database; docs/RUNBOOKS.md → Performance).
 --   statements / exports: approved records of an org in an issue-date range (lib/statements/load.ts, lib/export)
 create index records_org_status_issue_idx on public.records (org_id, status, issue_date);
 --   duplicate candidates: same total in the org (lib/validation/load.ts)

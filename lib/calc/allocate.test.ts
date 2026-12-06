@@ -17,7 +17,7 @@ describe("allocateByPercent", () => {
         ]),
       ),
     ).toEqual([3334, 3333, 3333]);
-    // 100.00 / 3 — 3333.33… each: one extra cent to the first (ties → earlier)
+    // 100.00 / 3 - 3333.33… each: one extra cent to the first (ties → earlier)
     expect(
       amounts(
         allocateByPercent(cents(10000), [

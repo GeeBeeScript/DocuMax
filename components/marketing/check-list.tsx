@@ -1,7 +1,7 @@
 import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-/** Bulleted list with yellow check discs — used by showcase and feature copy blocks. */
+/** Bulleted list with yellow check discs - used by showcase and feature copy blocks. */
 export function CheckList({ items, className }: { items: readonly string[]; className?: string }) {
   return (
     <ul className={cn("flex flex-col gap-3", className)}>

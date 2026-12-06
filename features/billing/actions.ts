@@ -14,7 +14,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { CheckoutSchema } from "./schema";
 
 /*
- * Billing Server Actions (owners only — PRD). They return a URL the browser goes to: Paddle checkout, the Paddle
+ * Billing Server Actions (owners only - PRD). They return a URL the browser goes to: Paddle checkout, the Paddle
  * customer portal, or back to the billing page after a plan change. The plan itself changes only when the signed
  * webhook arrives (lib/billing/sync.ts), never from these actions.
  */
@@ -24,7 +24,7 @@ const BILLING_PATH = "/app/settings/billing";
 const CHANGEABLE = new Set(["active", "trialing"]);
 /**
  * Paddle refuses item changes on a past_due subscription (only clearing a scheduled change is allowed), and buying a
- * new plan would leave a second subscription next to the failed one — the card has to be fixed first.
+ * new plan would leave a second subscription next to the failed one - the card has to be fixed first.
  */
 const NEEDS_PAYMENT_FIX = new Set(["past_due"]);
 
@@ -44,7 +44,7 @@ async function ownerContext() {
 }
 
 /**
- * Buy a paid plan (Paddle checkout for a new transaction), or — when the org already has a Paddle subscription —
+ * Buy a paid plan (Paddle checkout for a new transaction), or - when the org already has a Paddle subscription  -
  * switch it to the new plan/interval in place: upgrades are charged pro rata now, downgrades are credited on the
  * next bill.
  */
@@ -72,7 +72,7 @@ export async function startCheckout(input: unknown): Promise<ActionResult<{ url:
     if (sub?.billing_subscription_id && CHANGEABLE.has(sub.status)) {
       const upgrade = PLAN_IDS.indexOf(parsed.data.plan) > PLAN_IDS.indexOf(sub.plan as never);
       // Paddle rejects a billing-interval change with a *_next_billing_period mode (subscription_new_items_not_valid,
-      // verified in the sandbox), so interval changes are prorated now — as are upgrades; same-interval downgrades
+      // verified in the sandbox), so interval changes are prorated now - as are upgrades; same-interval downgrades
       // are credited on the next bill.
       const intervalChange = !!sub.billing_interval && sub.billing_interval !== parsed.data.interval;
       await paddleApi(`/subscriptions/${encodeURIComponent(sub.billing_subscription_id)}`, z.unknown(), {
@@ -92,7 +92,7 @@ export async function startCheckout(input: unknown): Promise<ActionResult<{ url:
         custom_data: { org_id: ctx.org.id },
         ...(sub?.billing_customer_id ? { customer_id: sub.billing_customer_id } : {}),
         // No `checkout.url`: Paddle then uses the account's default payment link ({APP_URL}/app/checkout, set by
-        // `npm run paddle:setup`). A per-transaction URL must be on an approved domain — even in the sandbox —
+        // `npm run paddle:setup`). A per-transaction URL must be on an approved domain - even in the sandbox  -
         // and fails with transaction_checkout_url_domain_is_not_approved otherwise (seen on a tunnel URL).
       },
     });
@@ -115,7 +115,7 @@ export async function openBillingPortal(): Promise<ActionResult<{ url: string }>
     .select("billing_customer_id, billing_subscription_id")
     .eq("org_id", ctx.org.id)
     .maybeSingle();
-  if (!sub?.billing_customer_id) return fail("There's no billing account yet — choose a plan first.");
+  if (!sub?.billing_customer_id) return fail("There's no billing account yet. Choose a plan first.");
   try {
     const session = await paddleApi(
       `/customers/${encodeURIComponent(sub.billing_customer_id)}/portal-sessions`,

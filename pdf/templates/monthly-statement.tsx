@@ -9,6 +9,7 @@ import { TotalsBlock } from "../components/totals-block";
 import type { ReportDocument } from "../document";
 import { category, date, money, percent } from "../format";
 import { H, paginateTable } from "../layout";
+import { EMPTY_VALUE } from "@/content/site";
 
 const copy = reportCopy.statement;
 const SUPPLIERS = 5;
@@ -47,7 +48,7 @@ export function monthlyStatement(
           ? `${l.supplier ?? reportCopy.unknownSupplier} · ${l.invoiceNumber}`
           : (l.supplier ?? reportCopy.unknownSupplier),
     },
-    { key: "description", header: copy.columns.description, cell: (l) => l.description ?? "—" },
+    { key: "description", header: copy.columns.description, cell: (l) => l.description ?? EMPTY_VALUE },
     { key: "category", header: copy.columns.category, width: 34, cell: (l) => category(l.category) },
     {
       key: "amount",

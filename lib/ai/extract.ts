@@ -127,7 +127,7 @@ export async function extractInvoice(
     } catch (error) {
       if (NoObjectGeneratedError.isInstance(error) || NoOutputGeneratedError.isInstance(error)) {
         if (NoObjectGeneratedError.isInstance(error)) {
-          // The failed call was still billed — count it.
+          // The failed call was still billed - count it.
           usage.inputTokens += error.usage?.inputTokens ?? 0;
           usage.outputTokens += error.usage?.outputTokens ?? 0;
           raw = error.text ?? raw;

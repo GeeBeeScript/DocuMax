@@ -23,13 +23,33 @@ export function safeNext(next: string | null | undefined, fallback = "/app"): st
   }
 }
 
+/**
+ * Where an auth email link continues to. Our email templates link straight to /auth/confirm with a token hash and
+ * pass Supabase's `{{ .RedirectTo }}` along as `redirect_to` (the app's own /auth/confirm?next=… URL, or the Site
+ * URL when there is none). A direct `next` wins; `redirect_to` counts only on our own origin. Falls back to /app.
+ */
+export function nextFromEmailLink(params: URLSearchParams, appOrigin: string): string {
+  const direct = params.get("next");
+  if (direct) return safeNext(direct);
+  const redirectTo = params.get("redirect_to");
+  if (redirectTo) {
+    try {
+      const url = new URL(redirectTo);
+      if (url.origin === new URL(appOrigin).origin) return safeNext(url.searchParams.get("next"));
+    } catch {
+      // not a URL: fall through
+    }
+  }
+  return "/app";
+}
+
 const matches = (path: string, prefixes: string[]) =>
   prefixes.some((p) => path === p || path.startsWith(`${p}/`));
 
 /**
  * Refreshes the Supabase session cookie on every request and gates routes:
  * signed-out users are sent from /app and /onboarding to /login; signed-in users skip /login and /signup.
- * Authorization still happens in the database (RLS) — this is only navigation.
+ * Authorization still happens in the database (RLS) - this is only navigation.
  */
 export async function updateSession(request: NextRequest) {
   const env = clientEnv();

@@ -10,7 +10,7 @@ export type InvoiceMockProps = {
   className?: string;
 };
 
-/** A slightly crumpled-looking paper invoice — the "messy input" in mockups. */
+/** A slightly crumpled-looking paper invoice - the "messy input" in mockups. */
 export function InvoiceMock({ supplier, number, date, lines, total, className }: InvoiceMockProps) {
   return (
     <div

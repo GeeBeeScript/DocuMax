@@ -2,7 +2,7 @@ import { z } from "zod";
 
 /**
  * Queue names + typed, zod-validated job payloads. Shared by the web app
- * (producers) and the worker (consumers). Every tenant job carries `orgId` —
+ * (producers) and the worker (consumers). Every tenant job carries `orgId`  -
  * the worker must scope every DB/storage call by it (docs/MULTI_TENANCY.md).
  */
 

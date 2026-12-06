@@ -1,6 +1,6 @@
 /**
  * Deletes every object under a prefix in a bucket (Storage has no recursive delete). Walks folders breadth-first
- * with paging, removes files in batches. Works with any client the caller passes — the user's (RLS decides) or the
+ * with paging, removes files in batches. Works with any client the caller passes - the user's (RLS decides) or the
  * service role's.
  */
 

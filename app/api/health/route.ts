@@ -3,7 +3,7 @@ import { clientEnv, serverEnv } from "@/lib/env";
 import { runChecks } from "@/lib/observability/health";
 
 /**
- * GET /api/health — for uptime monitors and deploy checks. 200 when Supabase (Auth API) and Redis answer, 503
+ * GET /api/health - for uptime monitors and deploy checks. 200 when Supabase (Auth API) and Redis answer, 503
  * otherwise. Reveals only check names and ok/fail.
  */
 export const dynamic = "force-dynamic";

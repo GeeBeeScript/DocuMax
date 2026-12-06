@@ -25,7 +25,7 @@ describe("demo extraction model", () => {
       expect(result.issueDate.value).toBe(doc.issueDate);
       expect(result.dueDate.value).toBe(doc.dueDate);
       expect(result.lineItems).toHaveLength(sample.lines.length);
-      // The printed total, even when it's wrong — validation is what catches it.
+      // The printed total, even when it's wrong - validation is what catches it.
       expect(result.total.value).toMatch(/^\d+\.\d{2}$/);
       expect(result.entityHint.value === null).toBe(sample.entity === null);
       const lowest = Math.min(result.supplier.name.confidence, result.total.confidence);

@@ -1,4 +1,4 @@
--- Phase 9 — CSV imports of records.
+-- Phase 9 - CSV imports of records.
 --
 -- | table   | select | writes                                                                               |
 -- | ------- | ------ | ------------------------------------------------------------------------------------ |

@@ -1,3 +1,4 @@
+import { EMPTY_VALUE } from "@/content/site";
 import { describe, expect, it } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import { Money } from "@/components/app/money";
@@ -50,7 +51,7 @@ describe("Money", () => {
     rerender(<Money value={-1250} currency="EUR" />);
     expect(screen.getByText("-€12.50")).toBeInTheDocument();
     rerender(<Money value={null} currency="USD" />);
-    expect(screen.getByText("—")).toBeInTheDocument();
+    expect(screen.getByText(EMPTY_VALUE)).toBeInTheDocument();
   });
 });
 
@@ -76,7 +77,7 @@ describe("RecordView", () => {
     expect(within(field("Total")).getByText("62%")).toHaveAttribute("title", "medium confidence");
     expect(within(field("Tax (8.25%)")).getByText("$96.07")).toBeInTheDocument();
     expect(within(field("Issue date")).getByText("Oct 14, 2026")).toBeInTheDocument();
-    expect(within(field("Due date")).getByText("—")).toBeInTheDocument();
+    expect(within(field("Due date")).getByText(EMPTY_VALUE)).toBeInTheDocument();
     expect(within(field("Property")).getByText("12 Elm Street")).toBeInTheDocument();
     expect(within(field("Category")).getByText("Repairs & maintenance")).toBeInTheDocument();
     expect(screen.getByRole("table", { name: "Line items" })).toBeInTheDocument();

@@ -23,7 +23,7 @@ export async function createSupabaseServerClient() {
             cookieStore.set(name, value, options);
           }
         } catch {
-          // Called from a Server Component — cookies are read-only there.
+          // Called from a Server Component - cookies are read-only there.
           // Session refresh is handled by middleware (Phase 2).
         }
       },

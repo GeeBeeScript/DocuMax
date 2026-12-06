@@ -1,4 +1,4 @@
-/** Copy printed on PDF reports (Phase 8). Formatting only — every figure comes from lib/calc view-models. */
+/** Copy printed on PDF reports (Phase 8). Formatting only - every figure comes from lib/calc view-models. */
 export const reportCopy = {
   statement: {
     title: "Cost statement",
@@ -17,7 +17,7 @@ export const reportCopy = {
     supplierColumns: { supplier: "Supplier", records: "Records", gross: "Total" },
     empty: "No approved costs in this period.",
     splitNote: (singular: string) =>
-      `* Shared cost — the amount shown is this ${singular.toLowerCase()}'s share.`,
+      `* Shared cost: the amount shown is this ${singular.toLowerCase()}'s share.`,
   },
   summary: {
     title: "Portfolio summary",

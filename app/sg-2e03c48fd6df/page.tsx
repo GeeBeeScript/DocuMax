@@ -94,8 +94,8 @@ export default function DesignPage() {
           <p className="font-heading text-display-xl font-extrabold">Display XL</p>
           <p className="font-heading text-display-lg font-bold">Display LG</p>
           <p className="font-heading text-display-md font-bold">Display MD</p>
-          <p className="text-lg">Body large — Noto Sans for readable paragraphs and UI copy.</p>
-          <p className="text-sm text-muted-foreground">Small muted — captions and helper text.</p>
+          <p className="text-lg">Body large: Noto Sans for readable paragraphs and UI copy.</p>
+          <p className="text-sm text-muted-foreground">Small muted: captions and helper text.</p>
         </div>
       </Block>
 

@@ -15,7 +15,7 @@ import { seedDemoOrganization } from "./seed";
  * email sent), signed in on this browser; an organization created through the normal RPC (so it gets the usual
  * owner membership and trial); then marked as a demo and filled with sample data. Returns where to send the visitor.
  *
- * The service-role client is used for the user, the demo expiry and the seed — always with the new organization's
+ * The service-role client is used for the user, the demo expiry and the seed - always with the new organization's
  * id. Anything half-created is removed again if a step fails.
  */
 export async function startDemo(kind: DemoKind): Promise<{ path: string; error?: DemoErrorCode }> {

@@ -8,11 +8,12 @@ import { TotalsBlock } from "../components/totals-block";
 import type { ReportDocument } from "../document";
 import { category, date, money, percent } from "../format";
 import { H, paginateTable } from "../layout";
+import { EMPTY_VALUE } from "@/content/site";
 
 const copy = reportCopy.quote;
 
 /**
- * Quote for a job: priced lines (cost + markup — the client sees only the price), subtotal, tax, total, notes.
+ * Quote for a job: priced lines (cost + markup - the client sees only the price), subtotal, tax, total, notes.
  * Costs and markup never appear on the document.
  */
 export function quote(data: QuoteData): ReportDocument {
@@ -22,7 +23,7 @@ export function quote(data: QuoteData): ReportDocument {
   const { chunks, pageCount } = paginateTable({ rows: data.lines.length, before, after });
   const running = runningTotals(data.lines.map((l) => l.price));
   const columns: ReportColumn<QuoteLine>[] = [
-    { key: "description", header: copy.columns.description, cell: (l) => l.description || "—" },
+    { key: "description", header: copy.columns.description, cell: (l) => l.description || EMPTY_VALUE },
     { key: "category", header: copy.columns.category, width: 40, cell: (l) => category(l.category) },
     {
       key: "amount",

@@ -3,7 +3,7 @@ import { applyRateBp, cents, centsToDecimal, multiplyCents, sumCents, type Cents
 
 /**
  * Sample data for demo organizations (ADR-028). Everything is fictional. Amounts are integer cents and all totals
- * are computed here with lib/calc — the demo extraction model only reports what the sample PDF prints.
+ * are computed here with lib/calc - the demo extraction model only reports what the sample PDF prints.
  *
  * - `entities`: properties or jobs.
  * - `documents`: rendered to PDF by the worker and run through the real pipeline. Each has a profile that decides
@@ -513,7 +513,7 @@ export interface ResolvedDocument {
   lines: ResolvedLine[];
   subtotal: Cents;
   tax: Cents;
-  /** What the PDF prints as the total — deliberately off by $10.00 for the `total_mismatch` profile. */
+  /** What the PDF prints as the total - deliberately off by $10.00 for the `total_mismatch` profile. */
   printedTotal: Cents;
 }
 

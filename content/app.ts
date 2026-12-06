@@ -15,6 +15,7 @@ import {
 import type { EntityKind, EntityLabels } from "@/lib/entities/labels";
 import type { OrgRole } from "@/lib/auth/roles";
 import type { LucideIcon } from "lucide-react";
+import { EMPTY_VALUE } from "@/content/site";
 
 /** In-app copy (Phase 2: shell, onboarding, members, invites). Entity wording comes from entityLabels(). */
 
@@ -87,7 +88,7 @@ export const dashboardCopy = {
     },
     upload: {
       title: "Upload documents",
-      description: "Drop in invoices and receipts — many at once. DocuMax takes it from there.",
+      description: "Drop in invoices and receipts, many at once. DocuMax takes it from there.",
       cta: "Upload documents",
     },
   },
@@ -117,7 +118,7 @@ export const onboardingCopy = {
   invite: {
     eyebrow: "Step 2 of 2",
     title: "Invite your team",
-    description: "Optional — you can always do this later from Team settings.",
+    description: "Optional. You can always do this later from Team settings.",
     skip: "Skip for now",
     done: "Go to dashboard",
   },
@@ -134,7 +135,7 @@ export const membersCopy = {
     emailLabel: "Email",
     roleLabel: "Role",
     submit: "Create invite link",
-    created: "Invite created. Share this link with your teammate — it works once and expires in 7 days.",
+    created: "Invite created. Share this link with your teammate. It works once and expires in 7 days.",
     copy: "Copy link",
     copied: "Link copied",
   },
@@ -260,12 +261,14 @@ export const documentsCopy = {
   },
   live: (name: string, status: string) => `${name}: ${status}`,
   tabs: { data: "Extracted data", preview: "Preview", text: "Extracted text" },
+  /** Tab labels on phones, where the full ones don't fit side by side. */
+  tabsShort: { data: "Data", preview: "Preview", text: "Text" },
   record: {
     pending: {
       title: "No extracted data yet",
       description: "Fields appear here once the AI has read the document.",
     },
-    readOnlyNote: "Read-only here — open it in Review to correct, approve or reject.",
+    readOnlyNote: "Read-only here. Open it in Review to correct, approve or reject.",
     openInReview: "Open in Review",
     fields: {
       documentType: "Document type",
@@ -322,9 +325,9 @@ export const documentsCopy = {
     emptyPage: "No text found on this page.",
     pending: {
       title: "Text not extracted yet",
-      description: "It appears here as soon as the document has been read — usually within seconds.",
+      description: "It appears here as soon as the document has been read, usually within seconds.",
     },
-    lowConfidence: "Low OCR confidence — check this page against the preview.",
+    lowConfidence: "Low OCR confidence. Check this page against the preview.",
   },
 };
 
@@ -389,7 +392,7 @@ export const reviewCopy = {
     noDocument: "This record has no source document.",
     sections: { fields: "Extracted fields", lines: "Line items", history: "History" },
     edited: "Edited",
-    clean: "No issues — ready to approve.",
+    clean: "No issues. Ready to approve.",
     issueCount: (errors: number, warnings: number) =>
       [
         errors && `${errors} ${errors === 1 ? "error" : "errors"}`,
@@ -400,7 +403,7 @@ export const reviewCopy = {
     fix: "Go to field",
     viewDuplicate: "Open the other document",
     noEntity: (singular: string) => `No ${singular.toLowerCase()}`,
-    none: "—",
+    none: EMPTY_VALUE,
     amountHint: "e.g. 1,260.57",
     invalidAmount: "Enter an amount like 1,260.57",
     invalidDate: "Use the date picker or YYYY-MM-DD",
@@ -419,7 +422,7 @@ export const reviewCopy = {
       rejected: "Rejected",
       saved: "Corrections saved",
       reopened: "Reopened for review",
-      queueDone: "That was the last one — the queue is clear.",
+      queueDone: "That was the last one. The queue is clear.",
     },
     decided: {
       approved: (who: string | null, when: string) =>
@@ -430,7 +433,7 @@ export const reviewCopy = {
     readOnly: "You can view this record, but only reviewers can approve, reject or correct it.",
     reason: {
       rejectTitle: "Reject this record?",
-      rejectBody: "Say why — it's kept in the audit log.",
+      rejectBody: "Say why. It's kept in the audit log.",
       approveTitle: "Approve with errors?",
       approveBody: "This record still has errors. Say why it's fine to approve anyway.",
       label: "Reason",
@@ -454,7 +457,7 @@ export const reviewCopy = {
       items: [
         { keys: ["A"], label: "Approve and go to the next item" },
         { keys: ["R"], label: "Reject (asks for a reason)" },
-        { keys: ["E"], label: "Edit — jump to the first flagged field" },
+        { keys: ["E"], label: "Edit: jump to the first flagged field" },
         { keys: ["J"], label: "Next item" },
         { keys: ["K"], label: "Previous item" },
         { keys: ["Ctrl", "S"], label: "Save corrections" },
@@ -566,7 +569,7 @@ export const allocationCopy = {
   none: (name: string | null, singular: string) =>
     name
       ? `Counts 100% to ${name}.`
-      : `Not assigned to a ${singular.toLowerCase()} yet — it won't appear on any statement.`,
+      : `Not assigned to a ${singular.toLowerCase()} yet, so it won't appear on any statement.`,
   start: "Split this cost",
   edit: "Edit split",
   methods: { percent: "By percentage", amount: "By amount" },
@@ -642,7 +645,7 @@ export const statementsCopy = {
 export const reportsCopy = {
   title: "Reports",
   description:
-    "Branded PDF statements, summaries and quotes. Generated in the background — download when ready.",
+    "Branded PDF statements, summaries and quotes. Generated in the background, ready to download in moments.",
   kinds: { statement: "Statement", summary: "Summary", quote: "Quote" },
   status: { queued: "Queued", rendering: "Generating", ready: "Ready", failed: "Failed" },
   batchStatus: { running: "Generating", zipping: "Zipping", ready: "Ready", failed: "Failed" },
@@ -696,7 +699,7 @@ export const reportsCopy = {
     invalidPercent: "Enter a percentage like 15 or 8.25",
     cancel: "Cancel",
     generate: "Generate",
-    queued: "Generating — it'll be ready in a moment.",
+    queued: "Generating. It'll be ready in a moment.",
     viewReports: "View reports",
   },
 };
@@ -769,19 +772,19 @@ export const dataCopy = {
       `Match the columns of ${file} (${rows} ${rows === 1 ? "row" : "rows"})`,
     field: "DocuMax field",
     column: "Column in your file",
-    notInFile: "— Not in the file —",
+    notInFile: "(Not in the file)",
     required: "Required",
     preview: (shown: number) => `Preview of the first ${shown} rows`,
     previewOk: (ok: number, shown: number) => `${ok} of ${shown} preview rows are ready to import.`,
     previewErrors: (n: number) =>
-      `${n} ${n === 1 ? "row has" : "rows have"} problems — they won't be imported; you'll get a report.`,
+      `${n} ${n === 1 ? "row has" : "rows have"} problems. They won't be imported; you'll get a report.`,
     row: "Row",
     problems: "Problems",
     approve: "Approve rows that have no issues",
     approveHint: "Otherwise every imported record waits in Review.",
     start: "Import",
     cancel: "Start over",
-    started: "Import started — results appear below.",
+    started: "Import started. Results appear below.",
     readOnly: "You have read-only access, so importing is turned off.",
   },
   history: {
@@ -809,7 +812,7 @@ export const billingCopy = {
   seatLimit: (seats: number) =>
     `Your plan includes ${seats} ${seats === 1 ? "seat" : "seats"}, and they're all taken or invited. Upgrade to add teammates.`,
   notConfigured: "Billing isn't set up yet.",
-  notAvailable: "This plan can't be bought online yet — contact us.",
+  notAvailable: "This plan can't be bought online yet. Contact us.",
   fixPaymentFirst:
     "Your last payment failed, so the plan can't be changed yet. Update your card under Manage billing, then try again.",
   ownersOnly: "Only owners can change the plan or payment details.",
@@ -818,7 +821,7 @@ export const billingCopy = {
     none: "",
     active: "Active",
     trialing: "Free trial",
-    past_due: "Payment failed — update your card",
+    past_due: "Payment failed: update your card",
     canceled: "Canceled",
     unpaid: "Unpaid",
     incomplete: "Incomplete",
@@ -826,7 +829,7 @@ export const billingCopy = {
     paused: "Paused",
   } as Record<string, string>,
   renews: (date: string) => `Renews ${date}`,
-  ends: (date: string) => `Ends ${date} — you'll move to Free`,
+  ends: (date: string) => `Ends ${date}, then you'll move to Free`,
   paymentFailed: "Your last payment failed. Update your card to keep your plan.",
   usage: {
     title: "This month",
@@ -851,15 +854,15 @@ export const billingCopy = {
   contact: "Contact sales",
   yourPlan: "Your plan",
   checkoutSuccess: "Thanks! Your plan updates as soon as Paddle confirms the payment.",
-  checkoutConfirmed: (plan: string) => `Payment confirmed — you're on ${plan}.`,
-  changed: "Plan change requested — it shows here as soon as Paddle confirms it.",
+  checkoutConfirmed: (plan: string) => `Payment confirmed. You're on ${plan}.`,
+  changed: "Plan change requested. It shows here as soon as Paddle confirms it.",
   checkoutTitle: "Checkout",
   currencyEstimate:
     "Estimates at today's exchange rate. You're charged in US dollars, or in your local currency at checkout where available.",
   checkoutLoading: "Opening the secure checkout…",
   checkoutFailed:
     "The checkout couldn't load. Check your connection or ad blocker, then try again from Billing.",
-  trialEnds: (date: string) => `Free trial ends ${date} — choose a plan to keep Pro`,
+  trialEnds: (date: string) => `Free trial ends ${date}. Choose a plan to keep Pro`,
   overLimit: {
     title: "Monthly limit reached",
     body: (plan: string, cap: number) =>

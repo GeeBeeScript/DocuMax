@@ -26,7 +26,7 @@ export type CollabCursorProps = ComponentProps<"div"> &
     label: string;
   };
 
-/** Multiplayer-style cursor with a name tag — decorative, for board mockups. */
+/** Multiplayer-style cursor with a name tag - decorative, for board mockups. */
 export function CollabCursor({ label, color, className, ...props }: CollabCursorProps) {
   return (
     <div aria-hidden className={cn("pointer-events-none flex flex-col items-start", className)} {...props}>

@@ -23,7 +23,7 @@ const textPage = [{ source: "text_layer" as const, ocrConfidence: null }];
 const entities = [
   { id: "e-elm", name: "12 Elm Street", code: "ELM-12", address: "12 Elm St, Springfield" },
   { id: "e-oak", name: "Oak Plaza", code: "OAK-3", address: "300 Oak Avenue" },
-  { id: "e-kitchen", name: "Kitchen remodel — Chen", code: "J-1042", address: "88 Harbor Road, Bayview" },
+  { id: "e-kitchen", name: "Kitchen remodel - Chen", code: "J-1042", address: "88 Harbor Road, Bayview" },
 ];
 
 describe("confidence", () => {
@@ -42,7 +42,7 @@ describe("confidence", () => {
   });
 });
 
-describe("mapExtraction — digital invoice", () => {
+describe("mapExtraction - digital invoice", () => {
   const { record, lineItems, entityMatch } = mapExtraction(fixture("valid-digital-invoice.json"), {
     pages: textPage,
     entities,
@@ -77,7 +77,7 @@ describe("mapExtraction — digital invoice", () => {
   });
 });
 
-describe("mapExtraction — edge cases", () => {
+describe("mapExtraction - edge cases", () => {
   it("OCR'd receipts: confidence capped, null currency drives min_confidence", () => {
     const { record } = mapExtraction(fixture("partial-null-receipt.json"), {
       pages: [{ source: "ocr", ocrConfidence: 0.88 }],

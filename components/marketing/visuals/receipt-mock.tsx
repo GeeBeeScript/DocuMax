@@ -11,7 +11,7 @@ export type ReceiptMockProps = {
   className?: string;
 };
 
-/** Narrow thermal till receipt with a torn (zigzag) bottom edge — a typical "messy input". */
+/** Narrow thermal till receipt with a torn (zigzag) bottom edge - a typical "messy input". */
 export function ReceiptMock({ store, location, date, items, tax, total, className }: ReceiptMockProps) {
   return (
     <div aria-hidden className={cn("w-40 font-mono text-[9px] leading-snug text-ink-soft", className)}>

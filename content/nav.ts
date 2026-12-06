@@ -141,6 +141,6 @@ export const authNav = {
 } satisfies Record<string, Link>;
 
 export const announcement = {
-  text: "Batch statements are here — a month of owner statements in one click.",
+  text: "Batch statements are here: a month of owner statements in one click.",
   link: { label: "See how", href: "/#how-it-works" },
 };

@@ -20,7 +20,7 @@ export type StaggerProps = {
 
 /**
  * Reveals its <StaggerItem> children one after another when scrolled into view.
- * Reduced motion is handled in CSS via `data-reveal` — see Reveal for why not useReducedMotion.
+ * Reduced motion is handled in CSS via `data-reveal` - see Reveal for why not useReducedMotion.
  */
 export function Stagger({ children, className, step = 0.08, as = "div" }: StaggerProps) {
   const MotionTag = m[as];

@@ -36,7 +36,7 @@ export function ShowcaseVisual({ kind, className }: { kind: ShowcaseKind; classN
           <ReviewMock fields={demoFields.slice(0, 4)} issues={demoIssues} />
           <StickyNote color="yellow" tilt="right" className="hidden w-40 text-xs md:block">
             <p className="font-heading font-bold">Reviewer note</p>
-            <p className="mt-1 text-ink-soft">Tax confirmed with supplier — approve.</p>
+            <p className="mt-1 text-ink-soft">Tax confirmed with supplier. Approve.</p>
           </StickyNote>
         </>
       )}

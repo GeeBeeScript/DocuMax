@@ -1,4 +1,4 @@
--- Phase 8 — PDF reports: reports, report batches, branding footer, tighter storage rules.
+-- Phase 8 - PDF reports: reports, report batches, branding footer, tighter storage rules.
 --
 -- | table          | select | writes                                                                        |
 -- | -------------- | ------ | ----------------------------------------------------------------------------- |
@@ -6,7 +6,7 @@
 -- |                |        | status (service role); owners/admins may delete                              |
 -- | report_batches | member | create_statement_batch; worker updates progress (report_batch_progress)       |
 --
--- Templates are code (pdf/templates); per-org look comes from branding (logo, brand colour, footer) — ADR-021.
+-- Templates are code (pdf/templates); per-org look comes from branding (logo, brand colour, footer) - ADR-021.
 
 alter table public.organizations
   add column footer_text text check (footer_text is null or char_length(footer_text) <= 200);
@@ -139,7 +139,7 @@ $$;
 /**
  * Queue a statement for every active entity of the org for a period, as one batch. Returns the batch; the caller
  * enqueues `render-report` for each of its reports (select id from reports where batch_id = …).
- * p_file_names: { "<entity_id>": "<file name>" } — names are built in the app (lib, tested).
+ * p_file_names: { "<entity_id>": "<file name>" } - names are built in the app (lib, tested).
  */
 create function public.create_statement_batch(p_org uuid, p_start date, p_end date, p_file_names jsonb)
 returns public.report_batches
@@ -174,7 +174,7 @@ end;
 $$;
 
 /**
- * Worker: recount a batch's finished reports. Returns true exactly once — when the last report finishes and the
+ * Worker: recount a batch's finished reports. Returns true exactly once - when the last report finishes and the
  * batch moves to `zipping` (the caller then enqueues `batch-zip`).
  */
 create function public.report_batch_progress(p_org uuid, p_batch uuid) returns boolean

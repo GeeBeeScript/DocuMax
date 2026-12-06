@@ -17,8 +17,8 @@ const ORDER: PlanId[] = ["free", "pro", "business", "enterprise"];
 
 /**
  * Plan cards with a monthly/yearly toggle. Owners go to Paddle checkout (or switch plans in place when already
- * paying). `subscribedInterval` is the interval of the paid Paddle subscription behind `current` — null on the free
- * trial or the Free plan — so a trialing org can subscribe to its trial plan and a paying org can change interval.
+ * paying). `subscribedInterval` is the interval of the paid Paddle subscription behind `current` - null on the free
+ * trial or the Free plan - so a trialing org can subscribe to its trial plan and a paying org can change interval.
  */
 export function PlanPicker({
   current,

@@ -11,6 +11,7 @@ import { formatBytes } from "@/lib/documents/upload-rules";
 import { useDocumentStatuses } from "../hooks/use-document-status";
 import { useThrottledRefresh } from "../hooks/use-throttled-refresh";
 import type { DocumentRow } from "../queries";
+import { EMPTY_VALUE } from "@/content/site";
 
 const dateFormat = new Intl.DateTimeFormat("en-US", {
   month: "short",
@@ -64,7 +65,12 @@ export function DocumentList({
               </Link>
             ),
           },
-          { key: "entity", header: entityHeader, hideOnMobile: true, cell: (d) => d.entityName ?? "—" },
+          {
+            key: "entity",
+            header: entityHeader,
+            hideOnMobile: true,
+            cell: (d) => d.entityName ?? EMPTY_VALUE,
+          },
           {
             key: "uploaded",
             header: columns.uploaded,

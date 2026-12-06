@@ -3,7 +3,7 @@ import { scrubEvent } from "@/lib/observability/scrub";
 
 /**
  * Worker error reporting (Sentry when SENTRY_DSN is set). Each failed job is reported with queue, job id, org id
- * and attempt — never document text or personal data (scrubEvent).
+ * and attempt - never document text or personal data (scrubEvent).
  */
 export function initObservability(options: Partial<Sentry.NodeOptions> = {}) {
   const dsn = options.dsn ?? process.env.SENTRY_DSN;

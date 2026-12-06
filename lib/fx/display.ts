@@ -3,7 +3,7 @@ import type { Cents } from "@/lib/calc/money";
 import { BASE_CURRENCY } from "@/lib/billing/plans";
 import type { DisplayCurrency, FxRates } from "./currencies";
 
-/** "€14", "₦68,959", "$12.50" — local symbols, no trailing ".00". */
+/** "€14", "₦68,959", "$12.50" - local symbols, no trailing ".00". */
 function format(amount: Cents, currency: string): string {
   return new Intl.NumberFormat("en-US", { style: "currency", currency, currencyDisplay: "narrowSymbol" })
     .format(amount / 100)
@@ -12,7 +12,7 @@ function format(amount: Cents, currency: string): string {
 
 /**
  * A USD price for display in `currency`: exact in USD, otherwise an estimate at today's rate rounded to whole
- * units ("≈ €14"). Falls back to USD when there's no rate. Pure — client-safe.
+ * units ("≈ €14"). Falls back to USD when there's no rate. Pure - client-safe.
  */
 export function displayPrice(
   amount: Cents,

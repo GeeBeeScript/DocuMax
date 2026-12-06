@@ -8,9 +8,9 @@ export const pillButtonVariants = cva(
   {
     variants: {
       variant: {
-        /** Primary CTA — black pill, white text. */
+        /** Primary CTA - black pill, white text. */
         primary: "bg-ink text-paper hover:bg-ink-soft",
-        /** Brand highlight CTA — use on dark or neutral backgrounds, max one per view. */
+        /** Brand highlight CTA - use on dark or neutral backgrounds, max one per view. */
         yellow: "bg-yellow text-ink hover:bg-yellow-hover",
         outline: "border border-ink bg-transparent text-ink hover:bg-ink/5",
         ghost: "bg-transparent text-ink hover:bg-ink/5",

@@ -1,4 +1,4 @@
--- Phase 3 — Entities (properties / jobs) and documents.
+-- Phase 3 - Entities (properties / jobs) and documents.
 --
 -- Role matrix
 --

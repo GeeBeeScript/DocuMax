@@ -1,7 +1,7 @@
 /**
  * The single source of truth for entity-kind wording. Organizations choose a mode
  * at onboarding: property managers track "properties", contractors track "jobs".
- * Never hard-code "Property" or "Job" in UI — call entityLabels(kind).
+ * Never hard-code "Property" or "Job" in UI - call entityLabels(kind).
  */
 export const ENTITY_KINDS = ["property", "job"] as const;
 export type EntityKind = (typeof ENTITY_KINDS)[number];

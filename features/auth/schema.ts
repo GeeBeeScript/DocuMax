@@ -18,6 +18,8 @@ export const SignUpSchema = z.object({
 
 export const MagicLinkSchema = z.object({ email, next });
 
+export const ResendConfirmationSchema = z.object({ email, next });
+
 export type LogInInput = z.infer<typeof LogInSchema>;
 export type SignUpInput = z.infer<typeof SignUpSchema>;
 export type MagicLinkInput = z.infer<typeof MagicLinkSchema>;

@@ -1,4 +1,4 @@
--- Phase 2 — Tenancy foundation: organizations, profiles, memberships, invites, audit_log.
+-- Phase 2 - Tenancy foundation: organizations, profiles, memberships, invites, audit_log.
 -- See docs/MULTI_TENANCY.md and docs/DATA_MODEL.md.
 --
 -- Role matrix (✓ = allowed via RLS; "rpc" = only through a security-definer function below)
@@ -6,10 +6,10 @@
 -- | table         | select              | insert | update                       | delete                          |
 -- | ------------- | ------------------- | ------ | ---------------------------- | ------------------------------- |
 -- | organizations | member              | rpc    | owner, admin                 | owner                           |
--- | profiles      | self + co-members   | rpc*   | self                         | — (cascades from auth.users)    |
+-- | profiles      | self + co-members   | rpc*   | self                         | - (cascades from auth.users)    |
 -- | memberships   | member              | rpc    | owner, admin (owner-guarded) | owner, admin, or self (leave)   |
 -- | invites       | owner, admin        | o, a   | owner, admin                 | owner, admin                    |
--- | audit_log     | owner, admin        | trig.  | — (append-only)              | — (append-only)                 |
+-- | audit_log     | owner, admin        | trig.  | - (append-only)              | - (append-only)                 |
 --
 -- * profiles are created by a trigger on auth.users.
 -- Guards (triggers): org_id is immutable on every tenant table; only owners grant/revoke/remove the owner
@@ -366,7 +366,7 @@ begin
 end;
 $$;
 
-/** Public preview of an invite (org name, role, email) for the accept page — no other data. */
+/** Public preview of an invite (org name, role, email) for the accept page - no other data. */
 create function public.invite_preview(p_token text)
 returns table (org_name text, role public.org_role, email text, expired boolean, accepted boolean)
 language sql stable security definer set search_path = '' as $$

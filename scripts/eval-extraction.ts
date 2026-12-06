@@ -1,5 +1,5 @@
 /**
- * Extraction eval (Phase 5 acceptance): runs the real pipeline — text layer / OCR → AI extraction → mapping — on
+ * Extraction eval (Phase 5 acceptance): runs the real pipeline - text layer / OCR → AI extraction → mapping - on
  * every labeled fixture and scores the required fields. Pass bar: ≥ 90% of fixtures fully correct.
  *
  *   npm run eval:extraction                 # uses AI_PROVIDER / AI_MODEL / AI_EFFORT from .env.local
@@ -7,7 +7,7 @@
  *   npm run eval:extraction -- --only euro  # fixtures whose file name contains "euro"
  *   npm run eval:extraction -- --json       # machine-readable report on stdout
  *
- * This calls the configured AI provider for real (one call per fixture, plus retries) — it costs money. Run it
+ * This calls the configured AI provider for real (one call per fixture, plus retries) - it costs money. Run it
  * manually or nightly, never in CI.
  */
 import "../worker/load-env";

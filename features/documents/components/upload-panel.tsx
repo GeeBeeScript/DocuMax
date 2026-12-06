@@ -21,7 +21,7 @@ export interface UploadQuota {
 /**
  * Dropzone + optional entity assignment + upload tray. New documents appear in the list via refresh. With a
  * monthly cap, dropping more files than still fit opens the over-limit dialog first (the server enforces the cap
- * anyway — a refusal mid-way opens it too).
+ * anyway - a refusal mid-way opens it too).
  */
 export function UploadPanel({
   entityOptions,

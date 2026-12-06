@@ -1,5 +1,5 @@
 /**
- * Plan catalogue — single source of truth for document caps, seats and list prices (pricing page, billing page,
+ * Plan catalogue - single source of truth for document caps, seats and list prices (pricing page, billing page,
  * quota enforcement mirror in `plan_limits`). Prices are per organization, in US cents, as a monthly equivalent:
  * yearly = 10 × monthly billed once a year (two months free). The Paddle prices (dashboard) must match them.
  */
@@ -13,7 +13,7 @@ export type BillingInterval = "monthly" | "yearly";
 /** Prices are set and charged in this currency; the pricing page can show estimates in others (lib/fx). */
 export const BASE_CURRENCY = "USD";
 
-/** New organizations (a user's first) get this plan free for one month — `start_trial()` in the database. */
+/** New organizations (a user's first) get this plan free for one month - `start_trial()` in the database. */
 export const TRIAL = { plan: "pro", months: 1 } as const;
 
 export interface Plan {

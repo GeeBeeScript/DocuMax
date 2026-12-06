@@ -1,8 +1,9 @@
 import { reportCopy } from "@/content/reports";
 import { PAGE } from "../layout";
+import { PDF_FONT_BODY } from "../styles/fonts";
 
 /**
- * Page footer (Chromium `footerTemplate`): footer text + generation date on the left, "Page X of Y" on the right —
+ * Page footer (Chromium `footerTemplate`): footer text + generation date on the left, "Page X of Y" on the right -
  * Chromium fills the `pageNumber` / `totalPages` spans.
  */
 export function PageFooter({ footerText, generated }: { footerText: string | null; generated: string }) {
@@ -14,7 +15,7 @@ export function PageFooter({ footerText, generated }: { footerText: string | nul
         justifyContent: "space-between",
         gap: "6mm",
         padding: `0 ${PAGE.marginX}mm 4mm`,
-        fontFamily: '"Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif',
+        fontFamily: PDF_FONT_BODY,
         fontSize: "7.5pt",
         color: "#6b6b80",
       }}

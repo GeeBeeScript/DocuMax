@@ -1,4 +1,4 @@
-/** Structured logger (JSON lines on stdout/stderr — the platform collects them). Errors also go to Sentry via
+/** Structured logger (JSON lines on stdout/stderr - the platform collects them). Errors also go to Sentry via
  * worker/observability.ts. Never log document text or personal data: ids and counts only. */
 type Fields = Record<string, unknown>;
 

@@ -10,7 +10,7 @@ import { validateRecord } from "@/lib/validation";
 import { loadValidationContext, toValidationRecord } from "@/lib/validation/load";
 
 /**
- * `import-csv`: parse the uploaded CSV, validate every row (lib/import/rows.ts — invalid rows never insert), insert
+ * `import-csv`: parse the uploaded CSV, validate every row (lib/import/rows.ts - invalid rows never insert), insert
  * the valid ones as records (`import_records`, audited as the importer), run the same lib/validation as extracted
  * records (issues → review queue; "approve on import" approves only issue-free records), and write an error report
  * (row, column, message). Idempotent: only a `queued` import is processed.

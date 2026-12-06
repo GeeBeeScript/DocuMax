@@ -3,7 +3,7 @@
 @import "shadcn/tailwind.css";
 
 /*
- * DocuMax design tokens — see docs/DESIGN_SYSTEM.md.
+ * DocuMax design tokens - see docs/DESIGN_SYSTEM.md.
  * Rule: components use semantic utilities (bg-primary, text-ink, bg-yellow …),
  * never raw hex values. Change a color here, nowhere else.
  */
@@ -27,12 +27,12 @@
   --color-gray-100: #f2f2f6;
   --color-gray-200: #e6e6ee;
   --color-gray-300: #cfcfdb;
-  --color-gray-400: #a6a5b8; /* decorative only — never for text */
+  --color-gray-400: #a6a5b8; /* decorative only - never for text */
   --color-gray-500: #636180; /* min text gray: ≥4.5:1 on white, gray-50 and gray-100 */
   --color-gray-600: #57556f;
   --color-gray-700: #3a3760;
 
-  /* Semantic status — use sparingly, only for data states */
+  /* Semantic status - use sparingly, only for data states */
   --color-success: #077150;
   --color-success-soft: #e3f8f1;
   --color-warning: #b6400c;
@@ -46,7 +46,7 @@
   --color-note-pink: #ffd6e7;
   --color-note-green: #d8f5d0;
 
-  /* Typography — font vars are injected by next/font in app/layout.tsx */
+  /* Typography - font vars are injected by next/font in app/layout.tsx */
   --font-display: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-body: var(--font-noto-sans), ui-sans-serif, system-ui, sans-serif;
 

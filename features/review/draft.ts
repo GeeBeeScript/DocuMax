@@ -7,7 +7,7 @@ import type { ReviewFields, ReviewLine } from "./schema";
 /**
  * The review form's model. Inputs hold strings (what the person typed); `parseDraft` turns them into the values the
  * server action accepts, `changedFields` keeps only what differs from the record, and `liveRecord` builds what
- * lib/validation checks in the browser. Pure — unit-tested without React.
+ * lib/validation checks in the browser. Pure - unit-tested without React.
  */
 
 type RecordRow = Database["public"]["Tables"]["records"]["Row"];

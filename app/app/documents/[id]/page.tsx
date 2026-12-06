@@ -14,6 +14,7 @@ import { canWrite } from "@/lib/auth/roles";
 import { requireActiveOrg } from "@/lib/auth/session";
 import { formatBytes } from "@/lib/documents/upload-rules";
 import { entityLabels } from "@/lib/entities/labels";
+import { EMPTY_VALUE } from "@/content/site";
 
 export const metadata: Metadata = { title: "Document" };
 
@@ -32,7 +33,7 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
   const { facts } = documentsCopy.detail;
 
   const rows: [string, string][] = [
-    [labels.singular, doc.entityName ?? "—"],
+    [labels.singular, doc.entityName ?? EMPTY_VALUE],
     [
       facts.uploaded,
       `${dateFormat.format(new Date(doc.createdAt))}${doc.uploaderName ? ` · ${doc.uploaderName}` : ""}`,
@@ -63,21 +64,22 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
           )
         }
       />
-      <div className="grid gap-6 lg:grid-cols-[1fr_18rem]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_18rem]">
         <section
           aria-label={doc.fileName}
           className="order-2 min-w-0 rounded-2xl border border-gray-200 bg-paper p-4 lg:order-1"
         >
           {/* Extracted data first once there is a record; until then the preview. */}
           <Tabs defaultValue={record ? "data" : "preview"} className="gap-4">
-            <TabsList className="self-start rounded-full bg-gray-100 p-1">
+            <TabsList className="max-w-full self-start overflow-x-auto rounded-full bg-gray-100 p-1">
               {(["data", "preview", "text"] as const).map((tab) => (
                 <TabsTrigger
                   key={tab}
                   value={tab}
-                  className="rounded-full px-4 font-heading font-semibold data-active:bg-paper"
+                  className="rounded-full px-3 font-heading font-semibold sm:px-4 data-active:bg-paper"
                 >
-                  {documentsCopy.tabs[tab]}
+                  <span className="sm:hidden">{documentsCopy.tabsShort[tab]}</span>
+                  <span className="hidden sm:inline">{documentsCopy.tabs[tab]}</span>
                 </TabsTrigger>
               ))}
             </TabsList>

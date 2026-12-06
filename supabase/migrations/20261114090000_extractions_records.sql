@@ -1,4 +1,4 @@
--- Phase 5 — AI extraction results: extractions (raw model output + metrics), records (checked fields, money in
+-- Phase 5 - AI extraction results: extractions (raw model output + metrics), records (checked fields, money in
 -- cents) and line_items.
 --
 -- | table       | select | insert / update / delete                                                       |
@@ -151,7 +151,7 @@ create policy line_items_select on public.line_items for select using (public.is
 /**
  * Stores one extraction and (re)writes the document's record + line items, then moves the document
  * analyzing → validating. Returns the document, or null if it isn't `analyzing` for this org (stale/duplicate
- * job — nothing is written). An already approved/rejected record is left untouched (re-processing never
+ * job - nothing is written). An already approved/rejected record is left untouched (re-processing never
  * overrides a human decision); the extraction is still logged.
  * Also assigns the matched entity to the document when the user hadn't assigned one.
  */

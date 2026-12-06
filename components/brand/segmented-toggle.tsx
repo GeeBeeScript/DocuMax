@@ -18,7 +18,7 @@ export type SegmentedToggleProps<T extends string> = {
   className?: string;
 };
 
-/** Pill segmented control (radiogroup) — e.g. Monthly / Yearly billing. Arrow keys move selection. */
+/** Pill segmented control (radiogroup) - e.g. Monthly / Yearly billing. Arrow keys move selection. */
 export function SegmentedToggle<T extends string>({
   options,
   value,

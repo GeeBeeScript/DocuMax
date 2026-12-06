@@ -8,6 +8,7 @@ import { Money } from "@/components/app/money";
 import { PillButton } from "@/components/brand/pill-button";
 import { documentsCopy } from "@/content/app";
 import type { DocumentRecord } from "../queries";
+import { EMPTY_VALUE } from "@/content/site";
 
 const dateFormat = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" });
 const formatDate = (iso: string | null) => (iso ? dateFormat.format(new Date(`${iso}T00:00:00Z`)) : null);
@@ -28,7 +29,7 @@ export function RecordView({
 
   const { record: r, lineItems, entityName } = data;
   const conf = r.field_confidence as Record<string, number>;
-  const empty = <span className="text-muted-foreground">—</span>;
+  const empty = <span className="text-muted-foreground">{EMPTY_VALUE}</span>;
   const f = copy.fields;
 
   const rows: { key: string; label: string; value: ReactNode; confidenceKey?: string }[] = [
@@ -119,7 +120,7 @@ export function RecordView({
               key: "description",
               header: copy.lines.description,
               rowHeader: true,
-              cell: (l) => l.description ?? "—",
+              cell: (l) => l.description ?? EMPTY_VALUE,
             },
             {
               key: "qty",
@@ -127,7 +128,7 @@ export function RecordView({
               align: "right",
               hideOnMobile: true,
               className: "tabular-nums",
-              cell: (l) => (l.quantity == null ? "—" : Number(l.quantity)),
+              cell: (l) => (l.quantity == null ? EMPTY_VALUE : Number(l.quantity)),
             },
             {
               key: "unit",
@@ -146,7 +147,7 @@ export function RecordView({
               key: "category",
               header: copy.lines.category,
               hideOnMobile: true,
-              cell: (l) => (l.category ? copy.categories[l.category] : "—"),
+              cell: (l) => (l.category ? copy.categories[l.category] : EMPTY_VALUE),
             },
             {
               key: "confidence",

@@ -20,7 +20,7 @@ export const QUEUE_LIMIT = 500;
 
 export interface ReviewQueue {
   items: QueueItem[];
-  /** Records per issue code across the whole queue (unfiltered) — a record with two codes counts twice. */
+  /** Records per issue code across the whole queue (unfiltered) - a record with two codes counts twice. */
   counts: QueueCounts;
   /** Records awaiting review (unfiltered). */
   total: number;

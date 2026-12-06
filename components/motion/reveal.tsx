@@ -6,7 +6,7 @@ import { m } from "motion/react";
 export type RevealProps = {
   children: ReactNode;
   className?: string;
-  /** Seconds before the animation starts — use for manual staggering. */
+  /** Seconds before the animation starts - use for manual staggering. */
   delay?: number;
   /** Initial vertical offset in px. */
   y?: number;
@@ -19,7 +19,7 @@ export type RevealProps = {
  * Reduced motion: the server can't know the user's preference, so server and client always render
  * the same motion element (switching element on the client leaves the server's inline
  * `opacity: 0` in place after hydration). `data-reveal` lets a `prefers-reduced-motion` rule in
- * globals.css force the content visible and static — before JS even loads.
+ * globals.css force the content visible and static - before JS even loads.
  */
 export function Reveal({ children, className, delay = 0, y = 24 }: RevealProps) {
   return (

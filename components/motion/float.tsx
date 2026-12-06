@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * Gentle looping drift for decorative board elements (collab cursors, sticky notes).
- * Pure CSS (`animate-float` in globals.css) — no JS, no main-thread work, and disabled
+ * Pure CSS (`animate-float` in globals.css) - no JS, no main-thread work, and disabled
  * automatically under prefers-reduced-motion. Decorative only.
  */
 export function Float({

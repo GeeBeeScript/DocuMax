@@ -9,7 +9,7 @@ import { IMPORT_FIELDS, type ImportField, type ImportMapping } from "./fields";
 
 /**
  * One CSV row → a record to insert, or the problems with it (column + message). Amounts are parsed by lib/calc
- * (never floats); dates must be ISO (YYYY-MM-DD) — "03/04/2026" is ambiguous between US and EU order.
+ * (never floats); dates must be ISO (YYYY-MM-DD) - "03/04/2026" is ambiguous between US and EU order.
  */
 
 export interface ImportEntity {

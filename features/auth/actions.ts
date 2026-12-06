@@ -8,7 +8,7 @@ import { clientEnv } from "@/lib/env";
 import { safeNext } from "@/lib/supabase/middleware";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { authContent } from "@/content/auth";
-import { LogInSchema, MagicLinkSchema, SignUpSchema } from "./schema";
+import { LogInSchema, MagicLinkSchema, ResendConfirmationSchema, SignUpSchema } from "./schema";
 
 function confirmUrl(next: string) {
   const url = new URL("/auth/confirm", clientEnv().NEXT_PUBLIC_APP_URL);
@@ -26,7 +26,13 @@ export async function logIn(input: unknown): Promise<ActionResult> {
     email: parsed.data.email,
     password: parsed.data.password,
   });
-  if (error) return fail(authContent.errors.invalidCredentials);
+  if (error) {
+    return fail(
+      error.code === "email_not_confirmed"
+        ? authContent.errors.emailNotConfirmed
+        : authContent.errors.invalidCredentials,
+    );
+  }
   redirect(safeNext(parsed.data.next));
 }
 
@@ -48,6 +54,28 @@ export async function signUp(input: unknown): Promise<ActionResult<{ confirmEmai
   }
   if (!data.session) return ok({ confirmEmail: true as const });
   redirect(next);
+}
+
+/** Sends the sign-up confirmation email again (Supabase allows one per address per minute). */
+export async function resendConfirmation(input: unknown): Promise<ActionResult> {
+  if (!(await allow("auth"))) return fail(RATE_LIMITED);
+  const parsed = ResendConfirmationSchema.safeParse(input);
+  if (!parsed.success) return invalid(parsed.error);
+
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.auth.resend({
+    type: "signup",
+    email: parsed.data.email,
+    options: { emailRedirectTo: confirmUrl(safeNext(parsed.data.next, "/onboarding")) },
+  });
+  if (error) {
+    return fail(
+      error.status === 429 || error.code === "over_email_send_rate_limit"
+        ? authContent.errors.tooSoon
+        : authContent.errors.generic,
+    );
+  }
+  return ok();
 }
 
 export async function sendMagicLink(input: unknown): Promise<ActionResult> {

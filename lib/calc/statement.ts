@@ -161,7 +161,7 @@ export interface PortfolioData {
   currency: string;
   /** One row per entity with activity (largest first), then unassigned postings if any. */
   rows: PortfolioRow[];
-  /** Equals the sum of `rows` — the invariant every summary relies on. */
+  /** Equals the sum of `rows` - the invariant every summary relies on. */
   total: Totals;
   otherCurrencies: OtherCurrency[];
 }

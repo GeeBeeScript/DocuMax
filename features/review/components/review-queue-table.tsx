@@ -5,6 +5,7 @@ import { Money } from "@/components/app/money";
 import { reviewCopy } from "@/content/app";
 import type { QueueItem } from "../queries";
 import { IssueChips } from "./issue-chips";
+import { EMPTY_VALUE } from "@/content/site";
 
 const copy = reviewCopy.queue;
 
@@ -43,13 +44,13 @@ export function ReviewQueueTable({
         {
           key: "supplier",
           header: copy.columns.supplier,
-          cell: (r) => r.supplierName ?? <span className="text-muted-foreground">—</span>,
+          cell: (r) => r.supplierName ?? <span className="text-muted-foreground">{EMPTY_VALUE}</span>,
         },
         {
           key: "entity",
           header: copy.columns.entity(entitySingular),
           hideOnMobile: true,
-          cell: (r) => r.entityName ?? <span className="text-muted-foreground">—</span>,
+          cell: (r) => r.entityName ?? <span className="text-muted-foreground">{EMPTY_VALUE}</span>,
         },
         {
           key: "total",

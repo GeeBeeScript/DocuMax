@@ -2,7 +2,7 @@ import { CalendarClock, Copy, FileQuestion, Receipt, Scale, Split, TrendingDown,
 import type { IndustryContent } from "./types";
 
 /**
- * Persona landing pages. Both render through the same <IndustryPage> template —
+ * Persona landing pages. Both render through the same <IndustryPage> template  -
  * add a persona by adding an object here, not new components.
  */
 
@@ -11,7 +11,7 @@ export const propertyManagers = {
   metadata: {
     title: "For property managers",
     description:
-      "Turn maintenance invoices, utility bills and receipts into monthly owner statements per property — checked, reviewed and branded.",
+      "Turn maintenance invoices, utility bills and receipts into monthly owner statements per property: checked, reviewed and branded.",
   },
   hero: {
     badge: "For property managers",
@@ -33,7 +33,7 @@ export const propertyManagers = {
       {
         icon: Receipt,
         title: "Paper everywhere",
-        description: "Invoices arrive by email, mail and text — in every format imaginable.",
+        description: "Invoices arrive by email, mail and text, in every format imaginable.",
       },
       {
         icon: Split,
@@ -58,7 +58,7 @@ export const propertyManagers = {
     steps: [
       {
         title: "Upload the month",
-        description: "Drop every invoice and receipt in one go — PDFs, scans, photos.",
+        description: "Drop every invoice and receipt in one go: PDFs, scans, photos.",
       },
       {
         title: "Match to properties",
@@ -217,7 +217,7 @@ export const contractors = {
     steps: [
       {
         title: "Snap or upload",
-        description: "Photos from the job site, PDFs from email — all in one place.",
+        description: "Photos from the job site, PDFs from email, all in one place.",
       },
       { title: "Assign to jobs", description: "DocuMax suggests the job from references on the receipt." },
       {
@@ -293,7 +293,7 @@ export const contractors = {
         answer: "Yes. Phone photos and scans are supported; DocuMax uses OCR to read them.",
       },
       {
-        question: "One receipt covers materials for several jobs — can I split it?",
+        question: "One receipt covers materials for several jobs. Can I split it?",
         answer: "Yes. Split a receipt or individual line items across jobs by percentage or amount.",
       },
       {
@@ -309,7 +309,7 @@ export const contractors = {
     ],
   },
   cta: {
-    title: "Stop losing receipts — and margin",
+    title: "Stop losing receipts and margin",
     description: "Try DocuMax free on this month's receipts.",
     primary: { label: "Start free", href: "/signup" },
     secondary: { label: "See pricing", href: "/pricing" },

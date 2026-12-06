@@ -30,6 +30,7 @@ import {
 } from "../draft";
 import { useReviewShortcuts } from "../hooks/use-review-shortcuts";
 import { LineItemsEditor } from "./line-items-editor";
+import { EMPTY_VALUE } from "@/content/site";
 
 type RecordRow = Database["public"]["Tables"]["records"]["Row"];
 type LineItemRow = Database["public"]["Tables"]["line_items"]["Row"];
@@ -58,7 +59,7 @@ interface FieldSpec {
 }
 
 const optionsOf = (labels: Record<string, string>): SelectOption[] => [
-  { value: "", label: "—" },
+  { value: "", label: EMPTY_VALUE },
   ...Object.entries(labels).map(([value, label]) => ({ value, label })),
 ];
 
@@ -183,7 +184,7 @@ export function ReviewWorkspace({
         reason,
       });
       if (!result.ok) {
-        // The server found errors the browser couldn't (e.g. a duplicate) — ask for a reason instead.
+        // The server found errors the browser couldn't (e.g. a duplicate) - ask for a reason instead.
         if (action === "approve" && !reason && /needs a reason/i.test(result.error)) {
           setDialog("approve");
           return;
@@ -310,7 +311,7 @@ export function ReviewWorkspace({
         </section>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <section
           aria-label={copy.document}
           className="max-h-[60dvh] min-w-0 overflow-auto rounded-2xl border border-gray-200 bg-paper p-4 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:self-start lg:overflow-auto"

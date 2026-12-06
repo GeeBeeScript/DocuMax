@@ -4,7 +4,7 @@ import type { Database } from "@/lib/supabase/database.types";
 import { planForPrice } from "./paddle";
 
 /**
- * Applies a verified Paddle event to `subscriptions` (service-role client — webhooks only). Idempotent: each event
+ * Applies a verified Paddle event to `subscriptions` (service-role client - webhooks only). Idempotent: each event
  * id is recorded once in `billing_events`; events older than the last one applied to an org are ignored (Paddle
  * doesn't guarantee order). Returns the org it touched, if any.
  */
@@ -44,7 +44,7 @@ const Subscription = z.object({
   scheduled_change: z.object({ action: z.string(), effective_at: z.string().nullish() }).nullish(),
 });
 
-/** Subscription events we apply — also the events `npm run paddle:setup` subscribes the webhook destination to. */
+/** Subscription events we apply - also the events `npm run paddle:setup` subscribes the webhook destination to. */
 export const SUBSCRIPTION_EVENT_TYPES = [
   "subscription.created",
   "subscription.updated",

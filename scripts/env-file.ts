@@ -1,5 +1,5 @@
 /**
- * Builds `.env.local` for local development (`npm run env:local`). Pure: no files, no processes — unit-tested.
+ * Builds `.env.local` for local development (`npm run env:local`). Pure: no files, no processes - unit-tested.
  *
  * Inputs: the `.env.example` template, the output of `npx supabase status -o env`, and the current `.env.local`
  * (if any). Local Supabase values are always refreshed; every other value you already set (API keys, Paddle ids…)
@@ -55,7 +55,7 @@ export function supabaseValues(status: EnvMap): EnvMap {
     .map(([k]) => k);
   if (missing.length) throw new Error(`Local Supabase isn't running (missing ${missing.join(", ")}).`);
   // The Supabase CLI can print keys masked (e.g. when it detects it is being run by an automated agent).
-  // Writing those would leave an .env.local that can't authenticate — refuse instead (names only, no values).
+  // Writing those would leave an .env.local that can't authenticate - refuse instead (names only, no values).
   const masked = Object.entries(required)
     .filter(([, v]) => looksMasked(v))
     .map(([k]) => k);

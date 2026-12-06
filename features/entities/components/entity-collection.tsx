@@ -5,6 +5,7 @@ import { entitiesCopy } from "@/content/app";
 import type { EntityLabels } from "@/lib/entities/labels";
 import type { EntitySummary } from "../queries";
 import { EntityActions } from "./entity-actions";
+import { EMPTY_VALUE } from "@/content/site";
 
 export type EntityView = "grid" | "table";
 
@@ -50,18 +51,18 @@ export function EntityCollection({
               </Link>
             ),
           },
-          { key: "code", header: labels.fields.code, cell: (e) => e.code ?? "—" },
+          { key: "code", header: labels.fields.code, cell: (e) => e.code ?? EMPTY_VALUE },
           {
             key: "client",
             header: labels.fields.clientName,
             hideOnMobile: true,
-            cell: (e) => e.clientName ?? "—",
+            cell: (e) => e.clientName ?? EMPTY_VALUE,
           },
           {
             key: "address",
             header: labels.fields.address,
             hideOnMobile: true,
-            cell: (e) => e.address ?? "—",
+            cell: (e) => e.address ?? EMPTY_VALUE,
           },
           {
             key: "docs",

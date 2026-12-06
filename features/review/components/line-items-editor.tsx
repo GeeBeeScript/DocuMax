@@ -5,6 +5,7 @@ import { PillButton } from "@/components/brand/pill-button";
 import { documentsCopy, reviewCopy } from "@/content/app";
 import { cn } from "@/lib/utils";
 import { emptyLine, fieldInputId, type DraftLine, type DraftLineField } from "../draft";
+import { EMPTY_VALUE } from "@/content/site";
 
 const copy = reviewCopy.item.lines;
 const columns = documentsCopy.record.lines;
@@ -46,7 +47,7 @@ export function LineItemsEditor({
         <p className="text-sm text-muted-foreground">{copy.empty}</p>
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-gray-200 bg-paper">
-          <table className="w-full text-sm">
+          <table className="w-full min-w-[36rem] text-sm">
             <caption className="sr-only">{copy.caption}</caption>
             <thead className="border-b border-gray-200 bg-gray-50 text-xs tracking-wide text-gray-500 uppercase">
               <tr>
@@ -91,7 +92,7 @@ export function LineItemsEditor({
                             className={cellInput}
                             onChange={(e) => update(i, c.key, e.target.value)}
                           >
-                            <option value="">—</option>
+                            <option value="">{EMPTY_VALUE}</option>
                             {Object.entries(documentsCopy.record.categories).map(([value, label]) => (
                               <option key={value} value={value}>
                                 {label}

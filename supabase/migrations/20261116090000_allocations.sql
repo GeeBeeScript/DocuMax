@@ -1,4 +1,4 @@
--- Phase 7 — Allocations (splitting a record or a line across entities) and the org time zone.
+-- Phase 7 - Allocations (splitting a record or a line across entities) and the org time zone.
 --
 -- | table       | select | writes                                                     |
 -- | ----------- | ------ | ---------------------------------------------------------- |

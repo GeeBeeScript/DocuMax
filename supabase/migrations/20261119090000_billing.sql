@@ -1,11 +1,11 @@
--- Phase 10 — Billing (Stripe) and usage limits.
+-- Phase 10 - Billing (Stripe) and usage limits.
 --
 -- | table          | select           | writes                                                              |
 -- | -------------- | ---------------- | ------------------------------------------------------------------- |
 -- | subscriptions  | member           | Stripe webhook (service role); set_stripe_customer() for owners     |
 -- | usage_counters | member           | consume_document_quota / release_document_quota (security definer) |
--- | plan_limits    | everyone (authd) | migrations only — mirrors lib/billing/plans.ts (a test keeps them equal) |
--- | stripe_events  | nobody           | webhook (service role) — idempotency                                |
+-- | plan_limits    | everyone (authd) | migrations only - mirrors lib/billing/plans.ts (a test keeps them equal) |
+-- | stripe_events  | nobody           | webhook (service role) - idempotency                                |
 --
 -- The effective plan is the subscription's plan while Stripe says it is active/trialing/past_due, else "free".
 -- Usage is counted per calendar month in the org's time zone; consume_document_quota is atomic (row lock via

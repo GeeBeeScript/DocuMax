@@ -21,8 +21,8 @@ const select =
 
 /**
  * CSV import in three steps: choose a file (uploaded straight to `{org}/imports/`), match columns (suggested from
- * the headers and the org's last mapping), check the preview — validated live with the same parseRow the worker
- * uses — then start. Invalid rows are skipped and reported, never imported.
+ * the headers and the org's last mapping), check the preview - validated live with the same parseRow the worker
+ * uses - then start. Invalid rows are skipped and reported, never imported.
  */
 export function ImportWizard({
   orgId,

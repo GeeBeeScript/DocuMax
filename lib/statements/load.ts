@@ -5,7 +5,7 @@ import type { Database } from "@/lib/supabase/database.types";
 
 /**
  * Loading what lib/calc/statement.ts needs. Shared by the web app (the user's RLS client) and the worker (service
- * role) — every query filters by org_id explicitly. Only approved records dated in the period are loaded; for one
+ * role) - every query filters by org_id explicitly. Only approved records dated in the period are loaded; for one
  * entity that means records assigned to it plus records with an allocation to it.
  */
 

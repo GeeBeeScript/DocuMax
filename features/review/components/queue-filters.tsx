@@ -11,7 +11,7 @@ import type { QueueCounts } from "../queries";
 const copy = reviewCopy.queue;
 
 /**
- * Queue filters as plain links and a GET form — they work without JavaScript and keep state in the URL. Issue chips
+ * Queue filters as plain links and a GET form - they work without JavaScript and keep state in the URL. Issue chips
  * show how many records carry each code (zero-count codes are hidden).
  */
 export function QueueFilterBar({

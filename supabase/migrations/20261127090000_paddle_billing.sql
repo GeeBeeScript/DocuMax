@@ -3,7 +3,7 @@
 --  * Provider-neutral names: subscriptions.billing_customer_id / billing_subscription_id, billing_events
 --    (webhook idempotency). Paddle creates the customer at checkout and reports it in the webhook, so the
 --    owner-callable set_stripe_customer() is gone: subscriptions are written by the webhook (service role) only.
---  * Trial: the first organization a user creates gets Pro for one month, no card needed — a `trialing`
+--  * Trial: the first organization a user creates gets Pro for one month, no card needed - a `trialing`
 --    subscription row that ends at current_period_end. trial_grants remembers who already had one.
 --  * org_plan(): a trial counts only until its period ends; afterwards the org is on Free (no job needed).
 

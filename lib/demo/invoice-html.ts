@@ -32,7 +32,7 @@ export function sampleDocumentHtml(kind: DemoKind, doc: ResolvedDocument): strin
   <p class="muted">${escape(sample.supplier.address)}${sample.supplier.taxId ? ` · Tax ID ${escape(sample.supplier.taxId)}` : ""}</p>
   <h2>${title} ${escape(sample.number)}</h2>
   <p>Issue date ${doc.issueDate}${doc.dueDate ? ` · Due ${doc.dueDate}` : ""}</p>
-  ${entity ? `<p>Bill to: ${escape(entity.clientName ?? set.orgName)} — ${escape(entity.name)}, ${escape(entity.address)}</p>` : ""}
+  ${entity ? `<p>Bill to: ${escape(entity.clientName ?? set.orgName)} · ${escape(entity.name)}, ${escape(entity.address)}</p>` : ""}
   <table><tr><th>Description</th><th class="r">Qty</th><th class="r">Unit price</th><th class="r">Amount (USD)</th></tr>${rows}</table>
   <div class="totals">Subtotal ${money(doc.subtotal)}<br>Tax ${ratePercent(sample.taxRateBp)}% ${money(doc.tax)}<br><b>Total due USD ${money(doc.printedTotal)}</b></div>
   <p class="marker">DocuMax demo sample ${sample.id} · fictional data</p>

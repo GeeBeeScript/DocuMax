@@ -2,7 +2,7 @@
  * Strips personal data from an error event before it leaves the process (Sentry `beforeSend`). Keeps what helps
  * debugging without identifying anyone: org id, job id, queue, route. Removes: user email/IP/name, cookies,
  * headers, request bodies and query strings, breadcrumbs (may carry URLs and console output), and any email
- * address that slipped into a message. Pure — unit-tested.
+ * address that slipped into a message. Pure - unit-tested.
  */
 
 const EMAIL = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi;

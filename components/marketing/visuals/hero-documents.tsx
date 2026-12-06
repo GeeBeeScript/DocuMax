@@ -21,7 +21,7 @@ type Side = "left" | "right";
 
 /**
  * One document pinned to the board: absolute position (className), resting tilt, and a staggered
- * entrance that slides in from its own edge on first paint (`animate-doc-in`, pure CSS — runs
+ * entrance that slides in from its own edge on first paint (`animate-doc-in`, pure CSS - runs
  * before hydration, skipped under reduced motion). Optional gentle drift via <Float>.
  */
 function Pinned({
@@ -60,7 +60,7 @@ function Pinned({
 }
 
 /**
- * Home hero backdrop: real-looking paperwork pinned along both edges of the dotted board — messy inputs on
+ * Home hero backdrop: real-looking paperwork pinned along both edges of the dotted board - messy inputs on
  * the left (invoice, till receipt, scanned bill, handwritten note), DocuMax output on the right (extracted
  * fields, branded statement, batch-ready note). A horizontal mask fades every document into the board
  * toward the center so the headline and CTA sit on clean canvas. Decorative only (aria-hidden).
@@ -137,7 +137,7 @@ export function HeroDocuments() {
           </StickyNote>
         </Pinned>
 
-        {/* multiplayer cursors — arrive last, after the paperwork has landed */}
+        {/* multiplayer cursors - arrive last, after the paperwork has landed */}
         <Pinned
           side="left"
           tilt={0}

@@ -16,7 +16,7 @@
   wired in Phase 2). `(marketing)` route group with shared layout.
 - Content objects: `content/marketing.ts`, `content/industries.ts` (persona variants), `content/pricing.ts`
   (plans mirror `lib/billing/plans.ts` caps), `content/nav.ts`.
-- Optional `/design` internal style guide listing every brand/marketing component.
+- Optional internal style guide (at an unguessable path, `app/sg-*`; noindex and deliberately not listed in robots.txt) listing every brand/marketing component.
 - SEO: metadata per page, OG image route, sitemap, robots.
 
 ## Acceptance criteria

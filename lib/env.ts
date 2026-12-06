@@ -56,7 +56,7 @@ function format(error: z.ZodError) {
 }
 
 /**
- * `KEY=` (empty) in an env file means "not set". Dropping empty values lets defaults and `.optional()` apply —
+ * `KEY=` (empty) in an env file means "not set". Dropping empty values lets defaults and `.optional()` apply  -
  * otherwise `AI_MODEL=` fails `min(1)` and `AI_EFFORT=` fails the enum, as in a fresh `.env.local` from
  * `npm run env:local`, which keeps the template's empty optional keys.
  */

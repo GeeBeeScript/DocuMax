@@ -12,6 +12,7 @@ import type { ActionResult } from "@/lib/actions/result";
 import { cn } from "@/lib/utils";
 import { logIn, sendMagicLink, signUp } from "../actions";
 import { LogInSchema, MagicLinkSchema, SignUpSchema } from "../schema";
+import { CheckEmail } from "./check-email";
 
 export type AuthMode = "login" | "signup";
 type Method = "password" | "magic";
@@ -41,6 +42,8 @@ export function AuthForm({
     linkError ? { tone: "danger", text: authContent.linkError } : null,
   );
   const [pending, startTransition] = useTransition();
+  /** Address a sign-up confirmation went to; replaces the form with the "check your email" panel. */
+  const [sentTo, setSentTo] = useState<string | null>(null);
 
   // The schema depends on mode + method; one stable resolver reads the current one.
   const schema = useRef(SignUpSchema as typeof SignUpSchema | typeof LogInSchema | typeof MagicLinkSchema);
@@ -64,7 +67,7 @@ export function AuthForm({
     startTransition(async () => {
       if (mode === "signup") {
         const result = await signUp(values);
-        if (result?.ok) setNotice({ tone: "success", text: authContent.confirmEmail });
+        if (result?.ok) setSentTo(values.email.trim().toLowerCase());
         else if (result) apply(result);
       } else if (method === "magic") {
         const result = await sendMagicLink(values);
@@ -86,61 +89,72 @@ export function AuthForm({
         <p className="text-muted-foreground">{copy.description}</p>
       </div>
 
-      <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
-        {notice && <FormAlert tone={notice.tone}>{notice.text}</FormAlert>}
-        {mode === "signup" && (
+      {sentTo ? (
+        <CheckEmail email={sentTo} next={next} onUseDifferent={() => setSentTo(null)} />
+      ) : (
+        <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+          {notice && <FormAlert tone={notice.tone}>{notice.text}</FormAlert>}
+          {mode === "signup" && (
+            <TextField
+              id="fullName"
+              label="Full name"
+              size="lg"
+              autoComplete="name"
+              error={errors.fullName?.message}
+              {...form.register("fullName")}
+            />
+          )}
           <TextField
-            id="fullName"
-            label="Full name"
+            id="email"
+            label="Work email"
+            type="email"
             size="lg"
-            autoComplete="name"
-            error={errors.fullName?.message}
-            {...form.register("fullName")}
+            autoComplete="email"
+            error={errors.email?.message}
+            {...form.register("email")}
           />
-        )}
-        <TextField
-          id="email"
-          label="Work email"
-          type="email"
-          size="lg"
-          autoComplete="email"
-          error={errors.email?.message}
-          {...form.register("email")}
-        />
-        {method === "password" && (
-          <TextField
-            id="password"
-            label="Password"
-            type="password"
-            size="lg"
-            autoComplete={mode === "signup" ? "new-password" : "current-password"}
-            hint={mode === "signup" ? "At least 8 characters." : undefined}
-            error={errors.password?.message}
-            {...form.register("password")}
-          />
-        )}
-        <button
-          type="submit"
-          disabled={pending}
-          className={cn(pillButtonVariants({ size: "lg" }), "mt-2 w-full")}
-        >
-          {method === "magic" ? authContent.magicLink.submit : copy.submit}
-        </button>
-        {mode === "login" && (
+          {method === "password" && (
+            <TextField
+              id="password"
+              label="Password"
+              type="password"
+              size="lg"
+              autoComplete={mode === "signup" ? "new-password" : "current-password"}
+              hint={mode === "signup" ? "At least 8 characters." : undefined}
+              error={errors.password?.message}
+              {...form.register("password")}
+            />
+          )}
           <button
-            type="button"
-            onClick={() => {
-              setNotice(null);
-              form.clearErrors();
-              setMethod(method === "password" ? "magic" : "password");
-            }}
-            className="text-sm font-semibold text-ink underline underline-offset-4"
+            type="submit"
+            disabled={pending}
+            aria-busy={pending}
+            className={cn(pillButtonVariants({ size: "lg" }), "mt-2 w-full disabled:opacity-70")}
           >
-            {method === "password" ? authContent.magicLink.toggle : authContent.magicLink.togglePassword}
+            {method === "magic"
+              ? pending
+                ? authContent.magicLink.pending
+                : authContent.magicLink.submit
+              : pending
+                ? copy.pending
+                : copy.submit}
           </button>
-        )}
-        {mode === "signup" && <p className="text-xs text-muted-foreground">{authContent.signup.legal}</p>}
-      </form>
+          {mode === "login" && (
+            <button
+              type="button"
+              onClick={() => {
+                setNotice(null);
+                form.clearErrors();
+                setMethod(method === "password" ? "magic" : "password");
+              }}
+              className="text-sm font-semibold text-ink underline underline-offset-4"
+            >
+              {method === "password" ? authContent.magicLink.toggle : authContent.magicLink.togglePassword}
+            </button>
+          )}
+          {mode === "signup" && <p className="text-xs text-muted-foreground">{authContent.signup.legal}</p>}
+        </form>
+      )}
 
       <p className="text-sm text-muted-foreground">
         {copy.alt.prompt}{" "}

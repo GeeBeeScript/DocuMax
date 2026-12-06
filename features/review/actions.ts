@@ -12,7 +12,7 @@ import { BulkApproveSchema, ReviewRecordSchema } from "./schema";
 /*
  * Review Server Actions. The record is changed only through the database's review_record() (role check, one
  * review_actions row per changed field, audit trigger). Issues are recomputed here with the same lib/validation code
- * the browser uses for live feedback — the server's result is the one stored.
+ * the browser uses for live feedback - the server's result is the one stored.
  */
 
 const FORBIDDEN = new ForbiddenError().message;

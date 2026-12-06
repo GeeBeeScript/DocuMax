@@ -9,7 +9,7 @@ export type ScannedBillMockProps = {
   className?: string;
 };
 
-/** A photocopied utility bill (greyish, low-contrast) with a hand-applied PAID stamp — the "scan" input. */
+/** A photocopied utility bill (greyish, low-contrast) with a hand-applied PAID stamp - the "scan" input. */
 export function ScannedBillMock({ provider, account, period, amountDue, className }: ScannedBillMockProps) {
   return (
     <div

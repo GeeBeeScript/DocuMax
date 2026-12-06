@@ -11,7 +11,7 @@ import { attachment, CSV_TYPE, withBom, XLSX_TYPE } from "@/lib/http/attachment"
 import { periodSlug, safeFileName } from "@/lib/reports/file-names";
 
 /**
- * GET /app/exports/statement?entity=…&month=2026-10 (or from/to)&format=csv|xlsx — the same figures as the
+ * GET /app/exports/statement?entity=…&month=2026-10 (or from/to)&format=csv|xlsx - the same figures as the
  * statement (lib/calc buildStatement). CSV: the cost lines; XLSX: summary, categories and cost lines.
  */
 const categoryColumns: ExportColumn<CategoryRow>[] = [

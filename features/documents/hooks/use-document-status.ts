@@ -7,7 +7,7 @@ import { DOCUMENT_STATUSES, type DocumentStatus } from "@/lib/documents/status";
 export interface LiveStatus {
   status: DocumentStatus;
   error: string | null;
-  /** Row `updated_at` — decides which of two snapshots is newer. */
+  /** Row `updated_at` - decides which of two snapshots is newer. */
   updatedAt: string;
 }
 
@@ -31,8 +31,8 @@ export function mergeStatuses(...sources: Record<string, LiveStatus>[]): Record<
 
 /**
  * Live document statuses for an org via Supabase Realtime (RLS applies to postgres_changes, so only this
- * org's rows arrive). Sources — the server render (`initial`), realtime events, and a re-fetch once the
- * subscription is live (covering changes made while it was connecting) — are merged by `updated_at`, so an
+ * org's rows arrive). Sources - the server render (`initial`), realtime events, and a re-fetch once the
+ * subscription is live (covering changes made while it was connecting) - are merged by `updated_at`, so an
  * older snapshot can never overwrite a newer one. `onChange` fires per realtime update.
  */
 export function useDocumentStatuses(

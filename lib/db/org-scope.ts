@@ -58,7 +58,7 @@ export function forOrg(client: SupabaseClient<Database>, orgId: string) {
 
     /**
      * Loads a row by primary key WITHOUT the org filter and throws unless it belongs to this org. Use before
-     * acting on an id that came from a job payload — a mismatch means a bug or a tampered payload.
+     * acting on an id that came from a job payload - a mismatch means a bug or a tampered payload.
      */
     async requireRow<T extends TenantTable>(table: T, rowId: string): Promise<Tables[T]["Row"]> {
       const { data, error } = await db.from(table).select("*").eq("id", rowId).maybeSingle();

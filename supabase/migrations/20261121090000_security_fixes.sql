@@ -1,4 +1,4 @@
--- Phase 11 — fixes from the security review (docs/phases/11-hardening.md):
+-- Phase 11 - fixes from the security review (docs/phases/11-hardening.md):
 --  1. Documents can only be created through create_document_upload (which counts quota). The old direct-insert
 --     policy let writers skip the monthly cap, and cancel_document_upload then gave back quota that was never
 --     consumed (resetting the counter).

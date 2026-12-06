@@ -7,7 +7,7 @@ const INVOICE = `Brightline Plumbing Co.
 410 Canal Street, Springfield · Tax ID 47-2291034
 Invoice INV-2041
 Issue date 2026-10-14 · Due 2026-11-13 · Page 1 of 1
-Bill to: Harbor & Pine Property Management — 12 Elm Street
+Bill to: Harbor & Pine Property Management \u2014 12 Elm Street
 Subtotal 1164.50
 Tax 8.25% 96.07
 Total due $1,260.57`;

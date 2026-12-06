@@ -108,7 +108,9 @@ model (`lib/demo/model.ts`) instead of the AI provider.
 - All figures come from `lib/calc` view-models (`buildStatement`, `buildPortfolio`, `buildQuote`) — templates only
   format.
 - One browser instance per worker process (`worker/pdf/render.ts`), one context per job; `CHROMIUM_PATH` overrides
-  the binary. System fonts only (the worker renders offline). The worker runs TSX templates through
+  the binary. Brand fonts (Noto Sans, Plus Jakarta Sans from `@fontsource`) are embedded as data: URIs by
+  `pdf/styles/fonts.ts`, so reports render identically offline; the header/footer templates carry their own small
+  subsets. The worker runs TSX templates through
   `tsconfig.worker.json` (Next keeps `"jsx": "preserve"`).
 - Files: `{org}/reports/{report}.pdf`; a batch's ZIP (`fflate`, stored) at `{org}/batches/{batch}.zip`. Downloads go
   through `/app/reports/[id]/download` and `/app/reports/batches/[id]/download`, which redirect to 60-second signed

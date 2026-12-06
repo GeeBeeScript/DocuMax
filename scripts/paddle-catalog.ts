@@ -2,7 +2,7 @@ import { PLANS, type BillingInterval } from "../lib/billing/plans";
 import { PAID_PLANS, type PaidPlan } from "../lib/billing/paddle";
 
 /**
- * The Paddle catalog DocuMax expects (`npm run paddle:setup`). Pure — derived from lib/billing/plans.ts so Paddle
+ * The Paddle catalog DocuMax expects (`npm run paddle:setup`). Pure - derived from lib/billing/plans.ts so Paddle
  * prices can't drift from what the pricing page shows. Unit-tested.
  */
 
@@ -33,7 +33,7 @@ export function desiredPrices(): DesiredPrice[] {
         envKey: `PADDLE_PRICE_${plan.toUpperCase()}_${interval.toUpperCase()}`,
         amount: String(perCycle),
         billingCycle: { interval: interval === "monthly" ? "month" : "year", frequency: 1 },
-        description: `DocuMax ${p.name} — ${interval}`,
+        description: `DocuMax ${p.name} - ${interval}`,
       } satisfies DesiredPrice;
     });
   });

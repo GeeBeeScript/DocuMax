@@ -5,7 +5,7 @@ import { periodPostings, type StatementEntity, type StatementRecord } from "./st
 /**
  * Quote view-model (contractors): a job's approved costs (net of tax) in a period, each marked up by the same rate,
  * then sales tax on the marked-up subtotal. Markup is computed per line and the subtotal is the sum of lines, so the
- * printed lines always add up. Pure; figures only — templates format.
+ * printed lines always add up. Pure; figures only - templates format.
  */
 
 export interface QuoteLine {

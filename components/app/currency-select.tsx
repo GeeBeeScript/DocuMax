@@ -12,7 +12,7 @@ import {
 
 const STORAGE_KEY = "documax.currency";
 
-/** The viewer's display currency: USD by default, remembered in this browser (a convenience — never required). */
+/** The viewer's display currency: USD by default, remembered in this browser (a convenience - never required). */
 export function useDisplayCurrency(rates: FxRates | null) {
   const [currency, setCurrency] = useState<DisplayCurrency>(BASE_CURRENCY);
   useEffect(() => {
@@ -20,7 +20,7 @@ export function useDisplayCurrency(rates: FxRates | null) {
       const saved = window.localStorage.getItem(STORAGE_KEY);
       if (saved && isDisplayCurrency(saved) && rates?.rates[saved]) setCurrency(saved);
     } catch {
-      // storage blocked — stay on USD
+      // storage blocked - stay on USD
     }
   }, [rates]);
   const choose = useCallback((next: DisplayCurrency) => {
@@ -28,7 +28,7 @@ export function useDisplayCurrency(rates: FxRates | null) {
     try {
       window.localStorage.setItem(STORAGE_KEY, next);
     } catch {
-      // storage blocked — the choice lasts for this page view
+      // storage blocked - the choice lasts for this page view
     }
   }, []);
   return [currency, choose] as const;
@@ -51,7 +51,7 @@ export function CurrencySelect({
   if (!rates) return null;
   const options = DISPLAY_CURRENCIES.filter((c) => rates.rates[c.code]).map((c) => ({
     value: c.code,
-    label: `${c.code} — ${c.label}`,
+    label: `${c.code} · ${c.label}`,
   }));
   if (options.length < 2) return null;
   return (

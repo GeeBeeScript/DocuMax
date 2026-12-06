@@ -39,7 +39,7 @@ export const homeHero = {
     emailPlaceholder: "Enter your work email",
     microcopy: "Free for 25 documents a month. No credit card required.",
   },
-  secondary: { label: "Try the demo — no sign-up", href: "/demo" },
+  secondary: { label: "Try the demo, no sign-up", href: "/demo" },
 } satisfies HeroContent;
 
 export const useCases = {
@@ -52,7 +52,7 @@ export const useCases = {
       heading: "Drop in everything, all at once",
       bullets: [
         "Bulk-upload PDFs, scans and phone photos",
-        "Assign documents to a property or job — or let DocuMax suggest one",
+        "Assign documents to a property or job, or let DocuMax suggest one",
         "Watch each file's status update live",
       ],
       link: { label: "Start uploading", href: "/signup" },
@@ -73,7 +73,7 @@ export const useCases = {
     {
       id: "review",
       label: "Review",
-      heading: "Your team decides — DocuMax flags",
+      heading: "DocuMax flags, your team decides",
       bullets: [
         "Duplicates, missing fields and totals that don't add up",
         "Low-confidence items queue up for a human",
@@ -127,18 +127,18 @@ export const highlights = {
       eyebrow: "Client-ready output",
       title: "Statements that look like you made them by hand",
       description:
-        "Your logo, your colors, page numbers and tables that break cleanly across pages — for one property or job, or the whole month in a batch.",
+        "Your logo, your colors, page numbers and tables that break cleanly across pages, for one property or job, or the whole month in a batch.",
       link: { label: "See pricing", href: "/pricing" },
       visual: "report",
     },
   ],
 } satisfies SectionIntro & { items: AlternatingFeatureContent[] };
 
-/** Product capability facts — not customer metrics. */
+/** Product capability facts - not customer metrics. */
 export const stats = [
   { value: "< 60 s", label: "typical time from upload to checked data" },
   { value: "100%", label: "of figures calculated by code, never guessed by AI" },
-  { value: "Audited", label: "every upload, correction and approval — who and when" },
+  { value: "Audited", label: "every upload, correction and approval, with who and when" },
 ] satisfies Stat[];
 
 export const features = {
@@ -148,7 +148,7 @@ export const features = {
     {
       icon: Sparkles,
       title: "AI extraction with confidence",
-      description: "A fixed schema for supplier, dates, tax, totals and line items — each field scored.",
+      description: "A fixed schema for supplier, dates, tax, totals and line items, each field scored.",
     },
     {
       icon: ListChecks,
@@ -158,7 +158,7 @@ export const features = {
     {
       icon: Calculator,
       title: "Allocations that add up",
-      description: "Split costs across properties or jobs by percent or amount — always to the cent.",
+      description: "Split costs across properties or jobs by percent or amount, always to the cent.",
     },
     {
       icon: FileStack,
@@ -207,7 +207,7 @@ export const auditCallout = {
   eyebrow: "Accountability built in",
   title: "Every number has a paper trail",
   description:
-    "Who uploaded it, what the AI read, who corrected it and when — every change is logged so statements stand up to any question.",
+    "Who uploaded it, what the AI read, who corrected it and when. Every change is logged so statements stand up to any question.",
 };
 
 export const resources = {

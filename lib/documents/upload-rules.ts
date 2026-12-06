@@ -1,6 +1,6 @@
 /**
  * Upload rules shared by the browser (FileDropzone), Server Actions and the database CHECK constraints
- * (supabase/migrations/*_entities_documents.sql) — keep the three in sync.
+ * (supabase/migrations/*_entities_documents.sql) - keep the three in sync.
  */
 
 export const MAX_UPLOAD_BYTES = 25 * 1024 * 1024; // 26_214_400

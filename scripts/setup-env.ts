@@ -3,7 +3,7 @@ import { chmodSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { EXTERNAL_KEYS, buildEnvFile, parseEnv, supabaseValues } from "./env-file";
 
 /**
- * `npm run env:local` — writes `.env.local` from your running local Supabase (start it first: `npm run db:start`).
+ * `npm run env:local` - writes `.env.local` from your running local Supabase (start it first: `npm run db:start`).
  * Safe to re-run: keys you added yourself are kept. Prints key NAMES only, never values.
  */
 function main() {
@@ -25,7 +25,7 @@ function main() {
   console.log("✔ wrote .env.local (local Supabase keys filled in)");
   if (missing.length) {
     console.log(
-      "\nOptional — add these yourself in .env.local when you have them (the app runs without them):",
+      "\nOptional - add these yourself in .env.local when you have them (the app runs without them):",
     );
     for (const key of EXTERNAL_KEYS.filter((k) => missing.includes(k))) console.log(`  · ${key}`);
   }

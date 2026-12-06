@@ -6,7 +6,7 @@ import { DISPLAY_CURRENCIES, type FxRates } from "./currencies";
 /**
  * Today's USD exchange rates for price estimates, from ExchangeRate-API's open endpoint (no key; daily updates;
  * attribution shown on the pricing page). Cached by Next for 6 hours. Any failure → null and the pages show USD
- * only — prices are charged in USD, so nothing depends on this.
+ * only - prices are charged in USD, so nothing depends on this.
  */
 export const RATES_URL = "https://open.er-api.com/v6/latest/USD";
 export const RATES_REVALIDATE_SECONDS = 6 * 60 * 60;

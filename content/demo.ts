@@ -12,7 +12,7 @@ export const demoInvoice = {
   entity: "12 Elm Street",
   lines: [
     { description: "Replace water heater valve", amount: cents(42000) },
-    { description: "Labor — 3.5 hrs", amount: cents(56000) },
+    { description: "Labor, 3.5 hrs", amount: cents(56000) },
     { description: "Copper fittings", amount: cents(18450) },
   ],
   subtotal: cents(116450),
@@ -78,6 +78,6 @@ export const demoUtilityBill = {
 };
 
 export const heroNotes = {
-  input: "Unit 3B — leaky faucet, paid cash $85",
+  input: "Unit 3B: leaky faucet, paid cash $85",
   output: "✓ 24 statements ready · ZIP",
 };

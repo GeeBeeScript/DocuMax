@@ -3,7 +3,7 @@ import { serverEnv } from "@/lib/env";
 import type { Database } from "./database.types";
 
 /**
- * Service-role client — BYPASSES RLS.
+ * Service-role client - BYPASSES RLS.
  *
  * Allowed only in: the worker, billing (Paddle) webhooks, and test setup.
  * Never import from Client Components or user-facing Server Actions.

@@ -8,12 +8,12 @@ import { createDevExtractionModel } from "./dev-model";
 /**
  * Provider-agnostic model selection (ADR-003). The rest of the codebase calls `extractionModel()` and
  * `extractionProviderOptions()` and never imports a provider SDK directly. Configure with AI_PROVIDER (+ optional
- * AI_MODEL, the matching API key, optional AI_EFFORT) — switching needs no code change.
+ * AI_MODEL, the matching API key, optional AI_EFFORT) - switching needs no code change.
  *
  * Default: the open model NVIDIA Nemotron 3.5 Super via OpenRouter, routed only to endpoints that neither collect
  * nor retain prompts (ADR-018).
  *
- * The AI only fills the extraction schema. It never computes totals or allocations — that is lib/calc's job
+ * The AI only fills the extraction schema. It never computes totals or allocations - that is lib/calc's job
  * (non-negotiable, see AGENTS.md).
  */
 

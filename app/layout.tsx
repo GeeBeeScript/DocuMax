@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   openGraph: { siteName: siteConfig.name, type: "website" },
   twitter: { card: "summary_large_image" },
   title: {
-    default: `${siteConfig.name} — ${siteConfig.tagline}`,
+    default: `${siteConfig.name} · ${siteConfig.tagline}`,
     template: `%s · ${siteConfig.name}`,
   },
   description: siteConfig.description,

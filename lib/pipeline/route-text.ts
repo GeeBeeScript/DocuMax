@@ -10,7 +10,7 @@ export function isSparse(text: string, minChars: number = PIPELINE.OCR_MIN_CHARS
 /**
  * Which pages (1-based) need OCR, given each page's text layer. Every sparse page is OCR'd and pages with a real
  * text layer never are, so digital PDFs skip OCR, scans are fully OCR'd and mixed PDFs OCR only their scanned
- * pages (ADR-013 — replaces the earlier "OCR only if > 50% of pages are sparse" rule).
+ * pages (ADR-013 - replaces the earlier "OCR only if > 50% of pages are sparse" rule).
  */
 export function pagesNeedingOcr(
   textLayer: readonly string[],

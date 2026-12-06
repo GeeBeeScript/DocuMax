@@ -33,7 +33,8 @@ export function heuristicExtraction(text: string) {
   const amount = (label: string) =>
     find(new RegExp(`${label}[^\\d\\n]{0,24}([\\d,]+\\.\\d{2})`, "i"))?.replace(/,/g, "") ?? null;
   const dates = [...text.matchAll(/\b(\d{4}-\d{2}-\d{2})\b/g)].map((m) => m[1]);
-  const billTo = find(/Bill to:[^\n]*?(?:—|-)\s*([^\n]+)$/m);
+  // - is the dash printed in the generated test fixtures.
+  const billTo = find(/Bill to:[^\n]*?(?:\u2014|-)\s*([^\n]+)$/m);
   return {
     documentType: field(/receipt/i.test(text) ? "receipt" : "invoice"),
     supplier: {

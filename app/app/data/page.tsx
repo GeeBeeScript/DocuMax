@@ -30,7 +30,7 @@ export default async function DataPage() {
     <div className="flex flex-col gap-8">
       <RealtimeRefresh orgId={ctx.org.id} tables={["imports"]} active={active} />
       <PageHeader title={dataCopy.title} description={dataCopy.description} />
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <section
           aria-labelledby="export-heading"
           className="flex flex-col gap-3 rounded-2xl border border-gray-200 bg-paper p-6"

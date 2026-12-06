@@ -9,6 +9,7 @@ import { TotalsBlock } from "../components/totals-block";
 import type { ReportDocument } from "../document";
 import { money } from "../format";
 import { H, paginateTable } from "../layout";
+import { EMPTY_VALUE } from "@/content/site";
 
 const copy = reportCopy.summary;
 
@@ -24,7 +25,7 @@ export function portfolioSummary(
   const running = runningTotals(data.rows.map((r) => r.totals.gross));
   const columns: ReportColumn<PortfolioRow>[] = [
     { key: "name", header: copy.columns.name, cell: (r) => r.entity?.name ?? copy.unassigned },
-    { key: "code", header: copy.columns.code, width: 24, cell: (r) => r.entity?.code ?? "—" },
+    { key: "code", header: copy.columns.code, width: 24, cell: (r) => r.entity?.code ?? EMPTY_VALUE },
     {
       key: "records",
       header: copy.columns.records,

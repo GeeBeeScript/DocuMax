@@ -1,4 +1,5 @@
 import { PAGE } from "../layout";
+import { PDF_FONT_BODY, PDF_FONT_DISPLAY } from "../styles/fonts";
 
 export interface Branding {
   orgName: string;
@@ -16,13 +17,12 @@ export const DEFAULT_BRAND_COLOR = "#ffd02f";
  * every page by the browser; inline styles only (header templates don't see the page's stylesheet).
  */
 export function BrandBar({ branding, title }: { branding: Branding; title: string }) {
-  const font = '"Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif';
   return (
     <div
       style={{
         width: "100%",
         margin: 0,
-        fontFamily: font,
+        fontFamily: PDF_FONT_BODY,
         fontSize: "8pt",
         color: "#050038",
         WebkitPrintColorAdjust: "exact",
@@ -47,7 +47,11 @@ export function BrandBar({ branding, title }: { branding: Branding; title: strin
               style={{ height: "9mm", maxWidth: "40mm", objectFit: "contain" }}
             />
           )}
-          <span style={{ fontSize: "10pt", fontWeight: 800, whiteSpace: "nowrap" }}>{branding.orgName}</span>
+          <span
+            style={{ fontFamily: PDF_FONT_DISPLAY, fontSize: "10pt", fontWeight: 800, whiteSpace: "nowrap" }}
+          >
+            {branding.orgName}
+          </span>
         </div>
         <span
           style={{ fontWeight: 700, color: "#6b6b80", textTransform: "uppercase", letterSpacing: "0.06em" }}

@@ -1,5 +1,5 @@
 /**
- * Org roles and what they may do. Mirrors the RLS role matrix in supabase/migrations/*_tenancy.sql — the
+ * Org roles and what they may do. Mirrors the RLS role matrix in supabase/migrations/*_tenancy.sql - the
  * database is the enforcement point; these helpers keep the UI and Server Actions consistent with it.
  */
 export const ORG_ROLES = ["owner", "admin", "reviewer", "member", "viewer"] as const;

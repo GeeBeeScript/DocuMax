@@ -8,7 +8,7 @@ import { MobileNavLazy } from "./mobile-nav-lazy";
 
 /**
  * Sticky marketing header (Server Component). Nav menus are client components that read
- * `content/nav.ts` directly — nav items contain icon components, which can't cross the
+ * `content/nav.ts` directly - nav items contain icon components, which can't cross the
  * server→client boundary as props.
  */
 export function SiteHeader() {

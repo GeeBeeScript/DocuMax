@@ -7,7 +7,7 @@ import type { AuditFilters } from "./filters";
 const personName = (p: { full_name: string | null; email: string } | null) =>
   p?.full_name || p?.email || null;
 
-/** Org-wide audit log (owners/admins — RLS returns nothing to others), newest first, keyset-paginated. */
+/** Org-wide audit log (owners/admins - RLS returns nothing to others), newest first, keyset-paginated. */
 
 export const AUDIT_PAGE_SIZE = 50;
 

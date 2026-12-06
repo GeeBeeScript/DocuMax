@@ -1,5 +1,5 @@
 /**
- * Detects secrets that were copied in their *masked* display form — e.g. a key shown as `eyJhbGciOiJI••••••` by a
+ * Detects secrets that were copied in their *masked* display form - e.g. a key shown as `eyJhbGciOiJI••••••` by a
  * CLI table or dashboard. Such a value is not the secret: sent as an HTTP header it crashes fetch ("Cannot convert
  * argument to a ByteString") and authentication fails. Real keys (JWTs, `sb_…`, API keys) are plain ASCII.
  */

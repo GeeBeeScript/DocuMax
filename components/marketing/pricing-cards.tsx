@@ -108,7 +108,7 @@ const rateDate = (iso: string) =>
 
 /**
  * Monthly/yearly toggle, currency picker and plan cards. Prices and caps come from lib/billing/plans (USD);
- * other currencies are estimates at today's rates (`rates`, fetched on the server — null shows USD only).
+ * other currencies are estimates at today's rates (`rates`, fetched on the server - null shows USD only).
  */
 export function PricingCards({
   cards,

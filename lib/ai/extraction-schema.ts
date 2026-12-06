@@ -10,7 +10,7 @@ import { z } from "zod";
  * - `InvoiceExtraction` is the strict contract the rest of the code relies on (ISO dates, 3-letter currency,
  *   confidence in 0–1). Model output must pass it; failures trigger a retry (lib/ai/extract.ts).
  *
- * Amounts are strings exactly as printed — the model never does arithmetic (non-negotiable #3); lib/calc parses them.
+ * Amounts are strings exactly as printed - the model never does arithmetic (non-negotiable #3); lib/calc parses them.
  */
 
 export const SCHEMA_VERSION = 1;

@@ -2,7 +2,7 @@ import { cents, type Cents } from "./money";
 
 /**
  * Splitting money. Every function returns shares that sum EXACTLY to the source amount (largest-remainder rounding,
- * exact integer arithmetic via BigInt — no floats). Inputs are validated; invalid input throws AllocationError.
+ * exact integer arithmetic via BigInt - no floats). Inputs are validated; invalid input throws AllocationError.
  */
 
 export class AllocationError extends Error {

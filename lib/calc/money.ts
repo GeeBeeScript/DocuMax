@@ -46,11 +46,11 @@ export function parseToCents(input: string): Cents | null {
   let frac = "";
   const decimal = /^(.*?)[.,](\d{1,2})$/.exec(text);
   if (/^\d{1,3}(,\d{3})+$/.test(text)) {
-    whole = text; // "1,234" — thousands, not a decimal
+    whole = text; // "1,234" - thousands, not a decimal
   } else if (decimal) {
     [, whole, frac] = decimal;
   } else if (/^\d+\.\d{3,}$/.test(text)) {
-    [whole, frac] = text.split("."); // "1.2345" — extra precision, rounded below
+    [whole, frac] = text.split("."); // "1.2345" - extra precision, rounded below
   } else {
     whole = text;
   }
@@ -76,7 +76,7 @@ export function formatCents(value: Cents, currency = "USD", locale = "en-US"): s
 
 /**
  * Exact `unit price × quantity` for a decimal-string quantity ("3.5", "0.125", "-2"), rounded half away from zero to
- * whole cents. Uses BigInt scaling — no floating point. Returns null for an unparseable quantity.
+ * whole cents. Uses BigInt scaling - no floating point. Returns null for an unparseable quantity.
  */
 export function multiplyCents(unit: Cents, quantity: string): Cents | null {
   const match = /^(-)?(\d+)(?:\.(\d+))?$/.exec(quantity.trim());
@@ -105,7 +105,7 @@ export function withinCents(a: Cents, b: Cents, tolerance: number): boolean {
   return Math.abs(a - b) <= tolerance;
 }
 
-/** Running totals: `[a, a+b, a+b+c, …]` — for carried-forward subtotals on paginated reports. */
+/** Running totals: `[a, a+b, a+b+c, …]` - for carried-forward subtotals on paginated reports. */
 export function runningTotals(values: readonly Cents[]): Cents[] {
   let total = 0;
   return values.map((v) => cents((total += v)));
@@ -113,7 +113,7 @@ export function runningTotals(values: readonly Cents[]): Cents[] {
 
 /**
  * `value × rate` for a rate in basis points (1 250 = 12.5%), rounded half away from zero to whole cents. Exact
- * (BigInt) — used for quote markup and tax.
+ * (BigInt) - used for quote markup and tax.
  */
 export function applyRateBp(value: Cents, rateBp: number): Cents {
   if (!Number.isInteger(rateBp)) throw new RangeError(`Rate must be whole basis points, got ${rateBp}`);

@@ -2,7 +2,7 @@ import { allocateByAmount, allocateByPercent, allocateByWeights, type Share } fr
 import { cents, type Cents } from "./money";
 
 /**
- * Postings: an approved record turned into the amounts each entity carries — the single source for totals,
+ * Postings: an approved record turned into the amounts each entity carries - the single source for totals,
  * statements and exports. Pure; all math through lib/calc. Invariants (unit + property tested):
  *   Σ net = total − tax, Σ tax = tax, Σ gross = total, for every record, to the cent.
  *

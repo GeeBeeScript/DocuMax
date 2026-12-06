@@ -117,7 +117,7 @@ export const privacy: LegalDocument = {
 
 /**
  * Days after the first payment for a paid plan in which a full refund is given (owner decision 2026-12-05: 14 days from
- * the first payment; renewals only if unused — ADR-027).
+ * the first payment; renewals only if unused - ADR-027).
  */
 export const REFUND_WINDOW_DAYS = 14;
 
@@ -137,7 +137,7 @@ export const refundPolicy: LegalDocument = {
     {
       heading: "Renewals",
       paragraphs: [
-        `Monthly and yearly renewals are refunded in full if you ask within ${REFUND_WINDOW_DAYS} days of the renewal and nobody in your organization has uploaded or processed a document since it. Otherwise renewals aren't refunded — cancel before the next renewal date to avoid being charged.`,
+        `Monthly and yearly renewals are refunded in full if you ask within ${REFUND_WINDOW_DAYS} days of the renewal and nobody in your organization has uploaded or processed a document since it. Otherwise renewals aren't refunded, so cancel before the next renewal date to avoid being charged.`,
       ],
     },
     {

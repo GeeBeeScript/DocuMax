@@ -9,7 +9,7 @@ export interface DataTableColumn<Row> {
   align?: "left" | "right";
   /** Hide on small screens (the first column always shows). */
   hideOnMobile?: boolean;
-  /** Render the cell as the row header (<th scope="row">) — use for the name column. */
+  /** Render the cell as the row header (<th scope="row">) - use for the name column. */
   rowHeader?: boolean;
   className?: string;
 }

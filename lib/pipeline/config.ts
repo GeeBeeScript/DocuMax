@@ -1,4 +1,4 @@
-/** Stage 1 (text extraction) settings — docs/DOCUMENT_PIPELINE.md. */
+/** Stage 1 (text extraction) settings - docs/DOCUMENT_PIPELINE.md. */
 export const PIPELINE = {
   /** A page is sparse (→ OCR) below this many non-whitespace characters in its text layer. */
   OCR_MIN_CHARS_PER_PAGE: 40,

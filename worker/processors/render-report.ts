@@ -20,7 +20,7 @@ import { reportCopy } from "@/content/reports";
  * `render-report` (docs/ARCHITECTURE.md): report row → figures from lib/calc → template → HTML → PDF (Chromium) →
  * Storage `{org}/reports/{id}.pdf` → status `ready`. Idempotent: a ready report is skipped; a retry re-renders and
  * overwrites. Problems that retrying can't fix (deleted entity, bad quote options) fail the report at once.
- * When a batch's last report finishes, `batch-zip` is enqueued (exactly once — report_batch_progress()).
+ * When a batch's last report finishes, `batch-zip` is enqueued (exactly once - report_batch_progress()).
  */
 
 type Db = SupabaseClient<Database>;

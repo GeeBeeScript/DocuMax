@@ -1,4 +1,4 @@
--- Phase 4 — Per-page extracted text (stage 1 of the document pipeline).
+-- Phase 4 - Per-page extracted text (stage 1 of the document pipeline).
 --
 -- | table          | select | insert / update / delete                              |
 -- | -------------- | ------ | ----------------------------------------------------- |
@@ -46,7 +46,7 @@ create policy document_pages_select on public.document_pages for select using (p
 
 /**
  * Worker-only: replace the document's pages and move it extracting → analyzing in one transaction. Returns the
- * document, or null when it isn't in `extracting` for this org (stale/duplicate job — nothing is written).
+ * document, or null when it isn't in `extracting` for this org (stale/duplicate job - nothing is written).
  * p_pages: [{ "page_no": 1, "text": "…", "source": "ocr", "ocr_confidence": 0.91 }, …]
  */
 create function public.save_document_pages(

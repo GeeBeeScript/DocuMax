@@ -1,4 +1,4 @@
-/** Document processing status machine — mirrors docs/DATA_MODEL.md. */
+/** Document processing status machine - mirrors docs/DATA_MODEL.md. */
 export const DOCUMENT_STATUSES = [
   "uploading",
   "queued",
