@@ -4,7 +4,7 @@
 	reverse_proxy web:3000
 }
 
-# Redirect www → apex. Only enable once a www DNS record points at this server (otherwise certificate issuance fails).
-# www.{$APP_DOMAIN} {
-# 	redir https://{$APP_DOMAIN}{uri} permanent
-# }
+# Redirect www → apex. Needs a www DNS record pointing at this server (otherwise certificate issuance fails).
+www.{$APP_DOMAIN} {
+	redir https://{$APP_DOMAIN}{uri} permanent
+}

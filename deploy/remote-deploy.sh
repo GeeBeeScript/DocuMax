@@ -15,5 +15,7 @@ printf '%s\n' "$token" | docker login ghcr.io -u "$GH_ACTOR" --password-stdin
 trap 'docker logout ghcr.io >/dev/null 2>&1 || true' EXIT
 docker compose pull
 docker compose up -d --remove-orphans
+# A changed Caddyfile doesn't recreate the caddy container; reload it so new sites/redirects apply (no downtime).
+docker compose exec -T caddy caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile
 docker image prune -f
 echo "Deployed $DOCUMAX_TAG"
