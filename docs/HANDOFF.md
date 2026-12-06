@@ -124,8 +124,9 @@ Newest first. One entry per session: date, what changed (commits), test results,
     `/srv/documax`); `/auth/confirm` redirected to `0.0.0.0:3000` (now relative); deploy now checks public pages.
   - Verified live: all public pages 200, `/app` → login, 404s, HTTPS; demo end to end in a real browser (5 samples
     processed by the worker in ~7 s, leave → sign-up), no browser errors.
-  - Open: `www` DNS record (then enable the `www` block in `deploy/Caddyfile`); Resend SMTP in Supabase; Paddle
-    production approval → switch `PADDLE_ENVIRONMENT` and keys in `/opt/documax/app.env` + GitHub variable.
+  - `www.documax.online` → 301 to the apex (own Let's Encrypt certificate); deploys now reload Caddy.
+  - Open: Resend SMTP in Supabase; Paddle production approval → switch `PADDLE_ENVIRONMENT` and keys in
+    `/opt/documax/app.env` + GitHub variable.
 
 - 2026-12-05 — local session: "Try the demo" (ADR-028).
   - `/demo` page (home and persona heroes link to it) → `POST /demo/start` creates a private demo user and
