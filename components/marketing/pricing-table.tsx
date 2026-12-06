@@ -40,7 +40,7 @@ export function PricingTable({
         <ChevronDown className={cn("size-4 transition-transform", open && "rotate-180")} />
       </button>
 
-      <div id="compare-table" hidden={!open} className="w-full overflow-x-auto">
+      <div id="compare-table" hidden={!open} className="relative w-full overflow-x-auto">
         <table className="w-full min-w-[720px] border-collapse text-left">
           <caption className="sr-only">Plan feature comparison</caption>
           <thead className="sticky top-16 z-10 bg-paper lg:top-18">

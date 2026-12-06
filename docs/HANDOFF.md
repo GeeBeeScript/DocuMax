@@ -116,6 +116,16 @@ and `AI_PROVIDER=openrouter` in `.env.local` (costs money per document; `npm run
 
 Newest first. One entry per session: date, what changed (commits), test results, anything left half-done.
 
+- 2026-12-06 - local session: sign-up and small-screen polish (2b7768d).
+  - Sign-up shows a pending state, then a "check your email" panel with a resend button (60 s cooldown, the
+    Supabase per-address limit). Branded auth email templates live in `supabase/templates/`; production needs them
+    pasted into Supabase → Authentication → Emails, and Site URL must be exactly `https://documax.online`.
+  - Overflow fixed at 320-390 px: document tabs, page-header actions (Reports), review workspace, line items, data
+    and statement grids; hero audience chips sized evenly. No em dashes in the app (empty cells use `EMPTY_VALUE`).
+  - PDFs embed the brand fonts (`pdf/styles/fonts.ts`). The style guide moved from `/design` to an unguessable
+    path under `app/sg-*` (noindex, not in robots.txt).
+  - Tests: 578 unit, 69 slow (PDF + OCR) pass. Open: inbound email (MX) for documax.online; Paddle production.
+
 - 2026-12-06 — local session: launch readiness.
   - Content: placeholder customers and testimonials removed; legal pages in effect (no draft notice; no registered
     trading name yet); contact emails on documax.online (were documax.app, not ours) from `contactEmails`.

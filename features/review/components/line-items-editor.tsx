@@ -46,7 +46,7 @@ export function LineItemsEditor({
       {lines.length === 0 ? (
         <p className="text-sm text-muted-foreground">{copy.empty}</p>
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-gray-200 bg-paper">
+        <div className="relative overflow-x-auto rounded-2xl border border-gray-200 bg-paper">
           <table className="w-full min-w-[36rem] text-sm">
             <caption className="sr-only">{copy.caption}</caption>
             <thead className="border-b border-gray-200 bg-gray-50 text-xs tracking-wide text-gray-500 uppercase">

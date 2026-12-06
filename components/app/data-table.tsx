@@ -37,7 +37,7 @@ export function DataTable<Row>({
     );
 
   return (
-    <div className={cn("overflow-x-auto rounded-2xl border border-gray-200 bg-paper", className)}>
+    <div className={cn("relative overflow-x-auto rounded-2xl border border-gray-200 bg-paper", className)}>
       <table className="w-full text-sm">
         <caption className="sr-only">{caption}</caption>
         <thead className="sticky top-0 border-b border-gray-200 bg-gray-50 text-xs tracking-wide text-gray-500 uppercase">
