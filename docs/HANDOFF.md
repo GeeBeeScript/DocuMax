@@ -125,6 +125,8 @@ Newest first. One entry per session: date, what changed (commits), test results,
   - PDFs embed the brand fonts (`pdf/styles/fonts.ts`). The style guide moved from `/design` to an unguessable
     path under `app/sg-*` (noindex, not in robots.txt).
   - Tests: 578 unit, 69 slow (PDF + OCR) pass. Open: inbound email (MX) for documax.online; Paddle production.
+  - Verified live after the owner set the templates and Site URL: sign-up → "check your email" panel → branded
+    email within seconds → link signs in and lands on `/onboarding` (throwaway user deleted afterwards).
 
 - 2026-12-06 — local session: launch readiness.
   - Content: placeholder customers and testimonials removed; legal pages in effect (no draft notice; no registered
