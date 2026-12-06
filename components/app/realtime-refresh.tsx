@@ -37,7 +37,11 @@ export function RealtimeRefresh({
           refresh,
         );
       }
-      channel.subscribe();
+      // Re-render once the subscription is live: changes made between the server render and now (e.g. a report
+      // that finished in under a second) produced events before we were listening.
+      channel.subscribe((status) => {
+        if (status === "SUBSCRIBED" && !cancelled) refresh();
+      });
     })();
     return () => {
       cancelled = true;
