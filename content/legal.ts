@@ -1,7 +1,8 @@
 import { contactEmails } from "./site";
 /**
- * Terms of Service and Privacy Policy — DRAFTS. They describe how DocuMax actually works (data, sub-processors,
- * retention) but have not been reviewed by a lawyer; `draftNotice` stays until they are.
+ * Terms of Service, Privacy Policy and Refund Policy, in effect from launch (2026-12-06, owner decision). They describe
+ * how DocuMax actually works (data, sub-processors, retention) and have not been reviewed by a lawyer; when a business
+ * name is registered, add it to the terms. `draftNotice` shows a banner on a page if one is ever needed again.
  */
 
 export interface LegalSection {
@@ -17,12 +18,10 @@ export interface LegalDocument {
   sections: LegalSection[];
 }
 
-const DRAFT = "Draft — pending legal review. These terms are not yet in effect.";
-
 export const terms: LegalDocument = {
   title: "Terms of Service",
-  updated: "2026-11-12",
-  draftNotice: DRAFT,
+  updated: "2026-12-06",
+  draftNotice: null,
   intro:
     "These terms govern your organization's use of DocuMax, a service that turns supplier invoices and receipts into checked, structured data and reports.",
   sections: [
@@ -71,8 +70,8 @@ export const terms: LegalDocument = {
 
 export const privacy: LegalDocument = {
   title: "Privacy Policy",
-  updated: "2026-11-12",
-  draftNotice: DRAFT,
+  updated: "2026-12-06",
+  draftNotice: null,
   intro: "This policy explains what personal data DocuMax processes, why, and the choices you have.",
   sections: [
     {
@@ -124,8 +123,8 @@ export const REFUND_WINDOW_DAYS = 14;
 
 export const refundPolicy: LegalDocument = {
   title: "Refund Policy",
-  updated: "2026-12-05",
-  draftNotice: DRAFT,
+  updated: "2026-12-06",
+  draftNotice: null,
   intro: `If DocuMax isn't right for you, you can get a full refund within ${REFUND_WINDOW_DAYS} days of your first payment for a paid plan.`,
   sections: [
     {

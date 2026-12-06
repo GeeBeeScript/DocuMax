@@ -18,7 +18,6 @@ import type {
   ResourceLink,
   SectionIntro,
   Stat,
-  TestimonialContent,
   UseCaseTab,
 } from "./types";
 
@@ -42,19 +41,6 @@ export const homeHero = {
   },
   secondary: { label: "Try the demo — no sign-up", href: "/demo" },
 } satisfies HeroContent;
-
-// PLACEHOLDER: fictional company names — replace with real customers (with permission) before launch.
-export const logoStrip = {
-  heading: "Built for teams that run on paperwork",
-  names: [
-    "Northwind Properties",
-    "Harbor & Pine",
-    "Keystone Homes",
-    "BlueRidge Services",
-    "Oakline PM",
-    "Summit Trades",
-  ],
-};
 
 export const useCases = {
   eyebrow: "How it works",
@@ -154,15 +140,6 @@ export const stats = [
   { value: "100%", label: "of figures calculated by code, never guessed by AI" },
   { value: "Audited", label: "every upload, correction and approval — who and when" },
 ] satisfies Stat[];
-
-// PLACEHOLDER: illustrative testimonial — replace with a real customer quote before launch.
-export const homeTestimonial = {
-  quote:
-    "Month-end used to mean two days of retyping invoices into spreadsheets. Now we review the flagged ones over coffee and send owner statements the same morning.",
-  name: "Dana Whitfield",
-  role: "Operations Lead",
-  company: "Harbor & Pine Property Management",
-} satisfies TestimonialContent;
 
 export const features = {
   eyebrow: "Everything in one place",

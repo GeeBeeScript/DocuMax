@@ -30,9 +30,11 @@ export function IndustryPage({ content }: { content: IndustryContent }) {
       <MarketingSection tone="ink">
         <StatsRow stats={content.stats} />
       </MarketingSection>
-      <MarketingSection spacing="lg">
-        <Testimonial content={content.testimonial} />
-      </MarketingSection>
+      {content.testimonial && (
+        <MarketingSection spacing="lg">
+          <Testimonial content={content.testimonial} />
+        </MarketingSection>
+      )}
       <MarketingSection tone="canvas" intro={content.faq}>
         <Faq items={content.faq.items} />
       </MarketingSection>

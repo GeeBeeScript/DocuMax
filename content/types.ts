@@ -133,7 +133,8 @@ export interface IndustryContent {
   workflow: SectionIntro & { steps: WorkflowStep[] };
   useCases: SectionIntro & { tabs: UseCaseTab[] };
   stats: Stat[];
-  testimonial: TestimonialContent;
+  /** Real customer quotes only (with permission); omitted until there is one. */
+  testimonial?: TestimonialContent;
   faq: SectionIntro & { items: FaqItem[] };
   cta: CtaContent;
 }

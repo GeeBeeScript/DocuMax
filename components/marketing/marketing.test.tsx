@@ -29,7 +29,6 @@ import {
   highlights,
   homeCta,
   homeHero,
-  homeTestimonial,
   personas,
   resources,
   stats,
@@ -77,8 +76,9 @@ describe("static marketing blocks", () => {
   });
 
   it("Testimonial renders quote and attribution", () => {
-    render(<Testimonial content={homeTestimonial} />);
-    expect(screen.getByText(homeTestimonial.name)).toBeInTheDocument();
+    const quote = { quote: "Example quote.", name: "Test Person", role: "Role", company: "Company" };
+    render(<Testimonial content={quote} />);
+    expect(screen.getByText("Test Person")).toBeInTheDocument();
   });
 
   it("FeatureGrid renders one card per feature", () => {

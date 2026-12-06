@@ -133,14 +133,6 @@ export const propertyManagers = {
     { value: "To the cent", label: "shared costs split across properties" },
     { value: "Per owner", label: "branded PDF with your logo and page numbers" },
   ],
-  // PLACEHOLDER: illustrative testimonial — replace before launch.
-  testimonial: {
-    quote:
-      "We manage 140 doors. Shared-cost splits were our biggest source of owner complaints — now they're calculated the same way every time.",
-    name: "Marcus Bell",
-    role: "Portfolio Manager",
-    company: "Oakline PM",
-  },
   faq: {
     title: "Questions from property managers",
     items: [
@@ -293,14 +285,6 @@ export const contractors = {
     { value: "Line items", label: "materials and labor extracted, not just totals" },
     { value: "CSV & Excel", label: "exports your bookkeeper can use as-is" },
   ],
-  // PLACEHOLDER: illustrative testimonial — replace before launch.
-  testimonial: {
-    quote:
-      "I used to guess material costs on bids. Now I pull up the last three similar jobs and quote from real numbers.",
-    name: "Rosa Delgado",
-    role: "Owner",
-    company: "Summit Trades Remodeling",
-  },
   faq: {
     title: "Questions from contractors",
     items: [
