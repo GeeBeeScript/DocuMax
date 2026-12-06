@@ -116,6 +116,18 @@ and `AI_PROVIDER=openrouter` in `.env.local` (costs money per document; `npm run
 
 Newest first. One entry per session: date, what changed (commits), test results, anything left half-done.
 
+- 2026-12-06 — local session: launch readiness.
+  - Content: placeholder customers and testimonials removed; legal pages in effect (no draft notice; no registered
+    trading name yet); contact emails on documax.online (were documax.app, not ours) from `contactEmails`.
+  - Production fixes: `AI_MODEL` in the server's `app.env` held a comment as its value (documents failed) — set to
+    `nvidia/nemotron-3.5-super-vl`; `RealtimeRefresh` now refreshes once subscribed (a 0.6 s statement render was
+    missed by the Reports page).
+  - Verified live with a throwaway confirmed account (deleted afterwards): log in → organization → property → upload
+    → OpenRouter extraction (correct supplier/number/date/total) → review → approve → statement PDF ($1,260.57,
+    correct split) → download. Realtime verified in the browser and with supabase-js.
+  - Open: inbound email for documax.online (no MX record yet); confirm Resend delivers (real sign-up); Paddle
+    production. Storage stays on Supabase (S3 discussed; not worth it at launch).
+
 - 2026-12-05 — local session: first production launch at https://documax.online (AWS EC2 `us-west-2`, see
   RUNBOOKS → First-time server setup / AWS notes).
   - Server prepared with `deploy/server-setup.sh`; `app.env` on the server (Paddle still **sandbox**); GitHub
