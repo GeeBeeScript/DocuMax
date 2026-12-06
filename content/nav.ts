@@ -17,6 +17,7 @@ import {
   Upload,
 } from "lucide-react";
 import type { Link, NavEntry } from "./types";
+import { contactEmails } from "./site";
 
 export const mainNav = [
   {
@@ -135,7 +136,7 @@ export const mainNav = [
 
 export const authNav = {
   login: { label: "Log in", href: "/login" },
-  contact: { label: "Contact sales", href: "mailto:sales@documax.app" },
+  contact: { label: "Contact sales", href: `mailto:${contactEmails.sales}` },
   signup: { label: "Sign up free", href: "/signup" },
 } satisfies Record<string, Link>;
 

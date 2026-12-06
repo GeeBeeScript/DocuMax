@@ -11,6 +11,14 @@ export const siteConfig = {
   url: process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000",
 } as const;
 
+/** Mailboxes on our own domain (forwarded to the team's inbox). Every page takes its address from here. */
+const EMAIL_DOMAIN = "documax.online";
+export const contactEmails = {
+  general: `hello@${EMAIL_DOMAIN}`,
+  sales: `sales@${EMAIL_DOMAIN}`,
+  privacy: `privacy@${EMAIL_DOMAIN}`,
+} as const;
+
 /** Public marketing routes — used by the sitemap. */
 export const publicRoutes = [
   "/",

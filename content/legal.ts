@@ -1,3 +1,4 @@
+import { contactEmails } from "./site";
 /**
  * Terms of Service and Privacy Policy — DRAFTS. They describe how DocuMax actually works (data, sub-processors,
  * retention) but have not been reviewed by a lawyer; `draftNotice` stays until they are.
@@ -103,7 +104,7 @@ export const privacy: LegalDocument = {
     {
       heading: "Your rights",
       paragraphs: [
-        "You can access and export your organization's data in the app, correct your profile, and ask us to delete your account. Contact privacy@documax.app.",
+        `You can access and export your organization's data in the app, correct your profile, and ask us to delete your account. Contact ${contactEmails.privacy}.`,
       ],
     },
     {
@@ -143,7 +144,7 @@ export const refundPolicy: LegalDocument = {
     {
       heading: "How to ask for a refund",
       paragraphs: [
-        "Email hello@documax.app from the address on your account and include your organization's name, or reply to the receipt you received from Paddle.",
+        `Email ${contactEmails.general} from the address on your account and include your organization's name, or reply to the receipt you received from Paddle.`,
         "The refund goes back to the payment method you used. How long it takes to appear depends on your bank or card provider.",
       ],
     },

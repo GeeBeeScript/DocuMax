@@ -1,5 +1,6 @@
 import { History, Lock, ShieldCheck } from "lucide-react";
 import type { FooterColumn, Link, TrustBadge } from "./types";
+import { contactEmails } from "./site";
 
 export const footerColumns = [
   {
@@ -29,7 +30,7 @@ export const footerColumns = [
     heading: "Company",
     links: [
       { label: "About", href: "#" },
-      { label: "Contact", href: "mailto:hello@documax.app" },
+      { label: "Contact", href: `mailto:${contactEmails.general}` },
     ],
   },
   {

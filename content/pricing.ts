@@ -2,6 +2,7 @@ import { History, KeyRound, Lock, ServerCog, ShieldCheck, Users } from "lucide-r
 import { PLANS, type Plan, type PlanId } from "@/lib/billing/plans";
 import { REFUND_WINDOW_DAYS } from "./legal";
 import type { ComparisonGroup, FaqItem, PlanCardContent, SectionIntro, TrustBadge } from "./types";
+import { contactEmails } from "./site";
 
 /** Pricing page copy. Caps/prices come from lib/billing/plans.ts — never duplicate numbers here. */
 
@@ -66,7 +67,7 @@ export const planCards = [
   {
     planId: "enterprise",
     tagline: "For property groups and franchises with custom needs.",
-    cta: { label: "Contact sales", href: "mailto:sales@documax.app" },
+    cta: { label: "Contact sales", href: `mailto:${contactEmails.sales}` },
     featuresHeading: "Everything in Business, plus:",
     features: [
       "Custom document volumes",
@@ -233,5 +234,5 @@ export const pricingCta = {
   title: "Start free today",
   description: "A month of Pro free, then 25 documents a month on us. Upgrade when you're ready.",
   primary: { label: "Sign up free", href: "/signup" },
-  secondary: { label: "Contact sales", href: "mailto:sales@documax.app" },
+  secondary: { label: "Contact sales", href: `mailto:${contactEmails.sales}` },
 };
