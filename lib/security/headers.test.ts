@@ -20,6 +20,8 @@ describe("securityHeaders", () => {
     const h = securityHeaders({ supabaseUrl: "https://abc.supabase.co", dev: false });
     expect(csp(h)).toMatch(/script-src [^;]*https:\/\/sandbox-cdn\.paddle\.com/);
     expect(csp(h)).toMatch(/style-src [^;]*https:\/\/sandbox-cdn\.paddle\.com/);
+    expect(csp(h)).toMatch(/script-src [^;]*https:\/\/public\.profitwell\.com/); // live Paddle.js analytics
+    expect(csp(h)).toMatch(/connect-src [^;]*https:\/\/\*\.profitwell\.com/);
     const permissions = h.find((x) => x.key === "Permissions-Policy")!.value;
     expect(permissions).toContain('payment=(self "https://buy.paddle.com" "https://sandbox-buy.paddle.com")');
     expect(permissions).toContain("microphone=()"); // everything else stays off

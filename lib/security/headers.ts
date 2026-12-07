@@ -10,13 +10,15 @@ export function securityHeaders({ supabaseUrl, dev }: { supabaseUrl: string; dev
   const paddle = "https://*.paddle.com";
   // Paddle.js loads its own assets from the sandbox CDN when the sandbox environment is set (seen blocked live).
   const paddleCdn = "https://cdn.paddle.com https://sandbox-cdn.paddle.com";
+  // Live Paddle.js also loads ProfitWell (Paddle's revenue analytics) - seen blocked on the first live checkout.
+  const profitwell = "https://public.profitwell.com";
   const csp = [
     "default-src 'self'",
-    `script-src 'self' 'unsafe-inline' ${paddleCdn}${dev ? " 'unsafe-eval'" : ""}`,
+    `script-src 'self' 'unsafe-inline' ${paddleCdn} ${profitwell}${dev ? " 'unsafe-eval'" : ""}`,
     `style-src 'self' 'unsafe-inline' ${paddleCdn}`,
     `img-src 'self' data: blob: ${supabase.origin} ${paddle}`,
     "font-src 'self' data:",
-    `connect-src 'self' ${supabase.origin} ${ws} ${paddle}`,
+    `connect-src 'self' ${supabase.origin} ${ws} ${paddle} https://*.profitwell.com`,
     "worker-src 'self' blob:",
     `frame-src 'self' blob: ${paddle}`,
     "object-src 'none'",
