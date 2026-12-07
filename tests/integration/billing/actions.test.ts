@@ -148,7 +148,7 @@ describe("billing actions", () => {
     });
     expect(await actions.startCheckout({ plan: "business", interval: "yearly" })).toEqual({
       ok: false,
-      error: "This plan can't be bought online yet — contact us.",
+      error: "This plan can't be bought online yet. Contact us.",
     });
     fake.configured = false;
     expect(await actions.startCheckout({ plan: "pro", interval: "monthly" })).toMatchObject({

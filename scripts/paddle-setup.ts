@@ -12,18 +12,17 @@ import {
 } from "./paddle-catalog";
 
 /**
- * `npm run paddle:setup [-- --app-url https://your-app] [--production]`
+ * `npm run paddle:setup [-- --app-url https://your-app] [--production] [--env-file <path>]`
  *
  * Creates (or finds - safe to re-run) the Paddle catalog DocuMax needs: the DocuMax product, its four prices from
  * lib/billing/plans.ts, a client-side token for Paddle.js and, with --app-url, the account's default payment link
  * (`<app-url>/app/checkout` - Paddle refuses every transaction until one is set) and the notification destination
  * (`<app-url>/api/paddle/webhook`) for the subscription events lib/billing/sync.ts applies. Paddle requires https;
- * locally use a tunnel (`cloudflared tunnel --url http://localhost:3000`). Writes ids/token/secret into .env.local.
+ * locally use a tunnel (`cloudflared tunnel --url http://localhost:3000`). Reads the key from and writes
+ * ids/token/secret into .env.local, or `--env-file` (e.g. the server's app.env copy for the live account).
  * Prints ids only - never the API key, the client token or the webhook secret (RUNBOOKS.md → "Paddle setup").
  * Sandbox by default; refuses PADDLE_ENVIRONMENT=production without --production.
  */
-
-const ENV_FILE = ".env.local";
 
 class PaddleError extends Error {
   constructor(
@@ -42,12 +41,17 @@ function args() {
   if (raw && !/^https:\/\/[^\s/]+\/?$/.test(raw)) {
     throw new Error("--app-url must be the app's https origin, e.g. https://abc.trycloudflare.com");
   }
-  return { appUrl: raw?.replace(/\/$/, ""), production: argv.includes("--production") };
+  const f = argv.indexOf("--env-file");
+  return {
+    appUrl: raw?.replace(/\/$/, ""),
+    production: argv.includes("--production"),
+    envFile: f >= 0 && argv[f + 1] ? argv[f + 1]! : ".env.local",
+  };
 }
 
 async function main() {
-  config({ path: ENV_FILE, quiet: true });
-  const { appUrl, production } = args();
+  const { appUrl, production, envFile: ENV_FILE } = args();
+  config({ path: ENV_FILE, quiet: true, override: true });
   const webhookUrl = appUrl ? `${appUrl}/api/paddle/webhook` : undefined;
   const key = process.env.PADDLE_API_KEY;
   const environment = process.env.PADDLE_ENVIRONMENT ?? "sandbox";

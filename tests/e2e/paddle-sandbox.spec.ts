@@ -4,7 +4,7 @@ import { expectCurrentPlan, paddleSandbox, payInCheckout, watchCheckoutConsole }
 import { createClient } from "@supabase/supabase-js";
 
 /**
- * Paddle billing against the REAL Paddle sandbox (opt-in — skipped unless PADDLE_E2E_URL is set).
+ * Paddle billing against the REAL Paddle sandbox (opt-in - skipped unless PADDLE_E2E_URL is set).
  *
  * Paddle must reach the app over https, so run the app behind a tunnel and point Paddle at it first:
  *   cloudflared tunnel --url http://localhost:3000            → https://<name>.trycloudflare.com
@@ -44,7 +44,7 @@ test("trial → Pro via Paddle checkout → yearly → Business → portal → c
   await expect(page).toHaveURL(/\/app\/settings\/billing\?checkout=success/, { timeout: 120_000 });
   await expectCurrentPlan(page, ["Pro", "Active", /Renews/]);
   await page.goto("/app/settings/billing?checkout=success");
-  await expect(page.getByText("Payment confirmed — you're on Pro.")).toBeVisible();
+  await expect(page.getByText("Payment confirmed. You're on Pro.")).toBeVisible();
   expect(problems, "checkout console problems").toEqual([]);
 
   // 2. Same plan, other interval: changed in place (no second checkout).
@@ -69,7 +69,7 @@ test("trial → Pro via Paddle checkout → yearly → Business → portal → c
   await page.getByRole("button", { name: "Manage billing" }).click();
   await expect(page).toHaveURL(/customer-portal\.paddle\.com/, { timeout: 60_000 });
 
-  // 5. Cancel at period end — what the portal's "Cancel subscription" does — then the app shows "Ends …".
+  // 5. Cancel at period end - what the portal's "Cancel subscription" does - then the app shows "Ends …".
   const orgId = await orgOfOwner(email);
   const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
     auth: { persistSession: false },

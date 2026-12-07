@@ -1,7 +1,7 @@
 /**
  * Tenant isolation suite (docs/MULTI_TENANCY.md). Tenant tables are DISCOVERED from the catalog: every
  * `public` base table with an `org_id` column is tested automatically. A new table must register a seeder
- * below (the suite fails otherwise) — or be added to EXEMPT with a reason.
+ * below (the suite fails otherwise) - or be added to EXEMPT with a reason.
  */
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -471,7 +471,7 @@ describe("discovery", () => {
   });
 });
 
-describe.each(tenantTables)("%s — user A against Org B", (table) => {
+describe.each(tenantTables)("%s - user A against Org B", (table) => {
   const from = (u: TestUser) => db(u.client).from(table);
 
   it("1. select all returns no Org B rows", async () => {

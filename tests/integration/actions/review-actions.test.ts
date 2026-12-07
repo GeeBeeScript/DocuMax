@@ -85,7 +85,7 @@ beforeAll(async () => {
 });
 afterAll(() => cleanup([orgId, otherOrgId], [owner, reviewer, member, outsider]));
 
-describe("reviewRecord — corrections", () => {
+describe("reviewRecord - corrections", () => {
   it("members cannot review", async () => {
     const { recordId } = await seedRecord();
     actAs(member);
@@ -197,7 +197,7 @@ describe("reviewRecord — corrections", () => {
   });
 });
 
-describe("reviewRecord — decisions", () => {
+describe("reviewRecord - decisions", () => {
   it("approve: record approved by the reviewer, issues resolved, document ready, action recorded", async () => {
     const { recordId, documentId } = await seedRecord({ total_cents: 126057 }, [
       { code: "no_entity", severity: "warning" },

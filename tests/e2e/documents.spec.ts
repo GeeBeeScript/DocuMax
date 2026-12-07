@@ -36,7 +36,7 @@ test("upload a PDF and watch it reach the final status live", async ({ page }) =
 
   const row = page.getByRole("row", { name: /sample-invoice-3-pages\.pdf/ });
   await expect(row).toContainText("Needs review", { timeout: 30_000 });
-  // Status arrived live — the page never reloaded. (The mock model reads at 60% confidence → review.)
+  // Status arrived live - the page never reloaded. (The mock model reads at 60% confidence → review.)
   expect(await page.evaluate(() => (window as unknown as { marker?: boolean }).marker)).toBe(true);
 
   await row.getByRole("link", { name: "sample-invoice-3-pages.pdf" }).click();

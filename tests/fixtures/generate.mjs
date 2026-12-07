@@ -1,4 +1,4 @@
-// Regenerates the pipeline fixtures (deterministic content, synthetic data — no real customers).
+// Regenerates the pipeline fixtures (deterministic content, synthetic data - no real customers).
 //   node tests/fixtures/generate.mjs && python3 tests/fixtures/encrypt.py
 // Needs Playwright's Chromium and sharp (both dev/runtime deps of this repo).
 import { mkdir, writeFile, readFile } from "node:fs/promises";
@@ -16,7 +16,7 @@ const invoiceHtml = (page, pages, invoiceNo = "INV-2041") => `
   <p style="margin:0">410 Canal Street, Springfield · Tax ID 47-2291034</p>
   <h2 style="margin:28px 0 8px">Invoice ${invoiceNo}</h2>
   <p style="margin:0">Issue date 2026-10-14 · Due 2026-11-13 · Page ${page} of ${pages}</p>
-  <p>Bill to: Harbor &amp; Pine Property Management — 12 Elm Street</p>
+  <p>Bill to: Harbor &amp; Pine Property Management - 12 Elm Street</p>
   <table style="border-collapse:collapse;width:100%;font-size:16px" cellpadding="8">
     <tr style="border-bottom:2px solid #111"><th align="left">Description</th><th align="right">Qty</th><th align="right">Amount</th></tr>
     <tr><td>Replace water heater valve</td><td align="right">1</td><td align="right">420.00</td></tr>

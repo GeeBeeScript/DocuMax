@@ -75,7 +75,7 @@ afterAll(async () => {
   await cleanup([orgId, otherOrgId], [owner, outsider]);
 });
 
-describe("process-document — stage 1", () => {
+describe("process-document - stage 1", () => {
   it("digital PDF: text layer saved, sha256 + page count recorded, walks to review as the worker", async () => {
     const id = await queuedDocument();
     expect(await processDocument({ orgId, documentId: id }, deps)).toEqual({
@@ -182,7 +182,7 @@ describe("process-document — stage 1", () => {
   });
 });
 
-describe("process-document — guard rails", () => {
+describe("process-document - guard rails", () => {
   it("is idempotent: re-running a finished job is a no-op", async () => {
     const id = await queuedDocument();
     await processDocument({ orgId, documentId: id }, deps);
@@ -264,7 +264,7 @@ describe("process-document — guard rails", () => {
   });
 });
 
-describe("process-document — stage 2 (AI extraction)", () => {
+describe("process-document - stage 2 (AI extraction)", () => {
   const record = async (documentId: string) =>
     (await db.from("records").select("*").eq("document_id", documentId).single()).data;
   const lines = async (recordId: string) =>
@@ -416,7 +416,7 @@ describe("process-document — stage 2 (AI extraction)", () => {
   });
 });
 
-describe("process-document — stages 3–4 (validation + routing)", () => {
+describe("process-document - stages 3–4 (validation + routing)", () => {
   const record = async (documentId: string) =>
     (await db.from("records").select("*").eq("document_id", documentId).single()).data;
   const issueCodes = async (recordId: string) =>

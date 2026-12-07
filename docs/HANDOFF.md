@@ -116,6 +116,16 @@ and `AI_PROVIDER=openrouter` in `.env.local` (costs money per document; `npm run
 
 Newest first. One entry per session: date, what changed (commits), test results, anything left half-done.
 
+- 2026-12-07 - local session: email and billing on production.
+  - ImprovMX inbound mail live (MX mx1/mx2.improvmx.com, SPF, DMARC p=none checked).
+  - Paddle **sandbox** fixed for documax.online: default payment link was an expired tunnel (checkout failed to load)
+    and the webhook pointed at `www` (redirect, never delivered). Both now on the apex; old tunnel webhook disabled.
+    Verified live with `.preview/live-billing.spec.ts` (confirmed throwaway user → Pro via test card → webhook →
+    "Pro, Active" → portal; subscription cancelled, org and user deleted).
+  - `paddle:setup` takes `--env-file` so the live account can be set up into the server's `app.env` (RUNBOOKS).
+  - E2E/integration expectations updated to the dash-free copy; integration 404/404 pass.
+  - Open: Paddle live account (verification, website approval, live API key), then the production setup run.
+
 - 2026-12-06 - local session: sign-up and small-screen polish (2b7768d).
   - Sign-up shows a pending state, then a "check your email" panel with a resend button (60 s cooldown, the
     Supabase per-address limit). Branded auth email templates live in `supabase/templates/`; production needs them

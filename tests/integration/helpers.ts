@@ -11,7 +11,7 @@ const anonKey = () => process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY as string;
 
 const noSession = { auth: { persistSession: false, autoRefreshToken: false } } as const;
 
-/** Service-role client — test setup and assertions only. */
+/** Service-role client - test setup and assertions only. */
 export function adminClient(): Db {
   return createClient<Database>(url(), process.env.SUPABASE_SERVICE_ROLE_KEY as string, noSession);
 }
@@ -98,7 +98,7 @@ export async function setPlan(
   if (error) throw error;
 }
 
-/** Adds a member directly (service role) — invites are covered by their own tests. */
+/** Adds a member directly (service role) - invites are covered by their own tests. */
 export async function addMember(orgId: string, user: TestUser, role: OrgRole) {
   const { error } = await adminClient().from("memberships").insert({ org_id: orgId, user_id: user.id, role });
   if (error) throw error;

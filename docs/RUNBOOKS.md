@@ -176,6 +176,15 @@ Start in the sandbox (`PADDLE_ENVIRONMENT=sandbox`, sandbox-vendors.paddle.com),
    `https://….trycloudflare.com` URL. Each quick tunnel has a new URL — re-run the script when it changes.
 
 3. **Production only:** approve the domain under Paddle → Settings → Website approval (can't be done via the API).
+   Then, on the owner's machine: put the **live** `PADDLE_API_KEY` and `PADDLE_ENVIRONMENT=production` in the local
+   copy of the server's `app.env`, run `npm run paddle:setup -- --app-url https://documax.online --production
+--env-file <that app.env>` (fills the price ids, client token and webhook secret into it, leaving `.env.local` on
+   the sandbox), copy the file to `/opt/documax/app.env` and recreate the web + worker containers. Then rebuild the
+   web image (`NEXT_PUBLIC_PADDLE_CLIENT_TOKEN` is baked in at build time: update the GitHub `production` variable
+   first).
+   - Webhook and payment link must use the apex `https://documax.online`: `www` redirects, and Paddle does not follow
+     redirects (subscription changes would silently never arrive). Setup run against a tunnel leaves the tunnel URL
+     as the default payment link, so re-run it with the real domain afterwards.
 4. **Verify end to end in the sandbox** — automated (`tests/e2e/paddle-sandbox.spec.ts`, verified 2026-12-03):
    serve the app on port 3000 with `NEXT_PUBLIC_APP_URL=<tunnel URL>` (a production build is fastest), then
    `PADDLE_E2E_URL=<tunnel URL> npx playwright test tests/e2e/paddle-sandbox.spec.ts`. It signs up a fresh owner and

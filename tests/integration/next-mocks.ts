@@ -1,6 +1,6 @@
 /**
  * Setup file: lets Server Actions run in integration tests as real users. Only Next's request plumbing is
- * mocked — the server Supabase client is the current test user's client (`actAs`), redirect() throws a
+ * mocked - the server Supabase client is the current test user's client (`actAs`), redirect() throws a
  * `Redirect`, revalidation is a no-op, and enqueue() records jobs instead of hitting Redis.
  */
 import { vi } from "vitest";

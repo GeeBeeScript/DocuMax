@@ -3,8 +3,8 @@ import { expect, test, type Page } from "@playwright/test";
 import { orgOfOwner, setPlan } from "./support/admin";
 
 /**
- * Phase 11: the whole product in one go — sign up → organization → upload → review → approve → statement →
- * download — then what a viewer may and may not do. Needs local Supabase + Redis; Playwright starts the worker.
+ * Phase 11: the whole product in one go - sign up → organization → upload → review → approve → statement →
+ * download - then what a viewer may and may not do. Needs local Supabase + Redis; Playwright starts the worker.
  */
 
 const unique = (label: string) => `${label}-${Date.now()}-${Math.floor(Math.random() * 1e4)}@example.test`;

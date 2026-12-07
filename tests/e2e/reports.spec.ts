@@ -43,7 +43,7 @@ test("generate a statement, a quote and a batch, and download them", async ({ pa
   await page.goto(`${page.url()}?month=2026-10`);
   await page.getByRole("button", { name: "Generate statement" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Generate" }).click();
-  await expect(page.getByText("Generating — it'll be ready in a moment.")).toBeVisible();
+  await expect(page.getByText("Generating. It'll be ready in a moment.")).toBeVisible();
   await page.getByRole("button", { name: "Create quote" }).click();
   const quote = page.getByRole("dialog");
   await quote.getByLabel("Markup (%)").fill("20");
