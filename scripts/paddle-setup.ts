@@ -135,8 +135,10 @@ async function main() {
   }
 
   // 3. Client-side token for Paddle.js (public, but still not printed)
-  if (process.env.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN) {
-    console.log("✔ client token          already set in .env.local");
+  // Paddle client tokens are prefixed per environment (test_ / live_): never reuse the sandbox one in production.
+  const tokenPrefix = environment === "production" ? "live_" : "test_";
+  if (process.env.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN?.startsWith(tokenPrefix)) {
+    console.log(`✔ client token          already set in ${ENV_FILE}`);
   } else {
     const token = await api<{ token: string }>("/client-tokens", {
       method: "POST",
