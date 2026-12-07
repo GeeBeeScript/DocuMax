@@ -124,7 +124,12 @@ Newest first. One entry per session: date, what changed (commits), test results,
     "Pro, Active" → portal; subscription cancelled, org and user deleted).
   - `paddle:setup` takes `--env-file` so the live account can be set up into the server's `app.env` (RUNBOOKS).
   - E2E/integration expectations updated to the dash-free copy; integration 404/404 pass.
-  - Open: Paddle live account (verification, website approval, live API key), then the production setup run.
+  - **Paddle live:** `paddle:setup --production --env-file` created the live product, four prices, client token,
+    payment link `https://documax.online/app/checkout` and webhook `https://documax.online/api/paddle/webhook`;
+    `app.env` uploaded (sandbox copy kept as `app.env.sandbox-backup` on the server and locally), GitHub
+    `NEXT_PUBLIC_PADDLE_CLIENT_TOKEN` set to the live token, redeployed. CSP now allows ProfitWell (live Paddle.js).
+    Verified: Subscribe to Pro opens the live checkout (`buy.paddle.com`, $15.00) with no console errors. Not yet
+    verified: a real payment and its webhook (owner: buy Pro once and refund it).
 
 - 2026-12-06 - local session: sign-up and small-screen polish (2b7768d).
   - Sign-up shows a pending state, then a "check your email" panel with a resend button (60 s cooldown, the
