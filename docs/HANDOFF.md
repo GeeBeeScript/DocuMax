@@ -116,6 +116,14 @@ and `AI_PROVIDER=openrouter` in `.env.local` (costs money per document; `npm run
 
 Newest first. One entry per session: date, what changed (commits), test results, anything left half-done.
 
+- 2026-12-22 - local session: Paddle go-live migration check (c3f9944).
+  - Audit sandbox vs live: catalog identical (1 product, 4 prices; no discounts in sandbox), live client token,
+    live key, one live webhook (secret matches `app.env`), payment link on the apex. Nothing recreated or deleted.
+  - Added: webhook IP allowlist from Paddle's `/ips` (ADR-029; verified live: spoofed header ignored, 403),
+    `pwCustomer` for Retain, pricing cards show the yearly charge ($150 / $450 billed yearly). Unit 590/590.
+  - The live API key can't read tax, balance currency, checkout domains, discounts or verifications (403).
+  - Owner: payment methods choice, domain approval, payouts, seller legal name in the terms, refund wording.
+
 - 2026-12-07 - local session: email and billing on production.
   - ImprovMX inbound mail live (MX mx1/mx2.improvmx.com, SPF, DMARC p=none checked).
   - Paddle **sandbox** fixed for documax.online: default payment link was an expired tunnel (checkout failed to load)
