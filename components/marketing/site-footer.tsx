@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Container } from "@/components/brand/section";
 import { Logo } from "@/components/brand/logo";
 import { footerColumns, footerTrust, legalLinks } from "@/content/footer";
-import { siteConfig } from "@/content/site";
+import { operatedBy, seller, siteConfig } from "@/content/site";
 
 /** Multi-column marketing footer with trust row and legal links. */
 export function SiteFooter() {
@@ -46,6 +46,7 @@ export function SiteFooter() {
         <div className="mt-8 flex flex-col justify-between gap-4 text-xs text-paper/60 sm:flex-row">
           <p>
             © {year} {siteConfig.name}. All rights reserved.
+            {seller.legalName && ` ${operatedBy(seller.legalName)}`}
           </p>
           <ul className="flex gap-5">
             {legalLinks.map((l) => (

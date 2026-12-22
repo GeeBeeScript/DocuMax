@@ -17,3 +17,10 @@ describe("contact emails", () => {
     }
   });
 });
+
+describe("seller of record", () => {
+  it("reads as a full sentence for the Terms and footer", async () => {
+    const { operatedBy } = await import("./site");
+    expect(operatedBy("Sam Example")).toBe("DocuMax is operated by Sam Example.");
+  });
+});

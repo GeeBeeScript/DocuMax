@@ -1,8 +1,8 @@
-import { contactEmails } from "./site";
+import { contactEmails, operatedBy, seller } from "./site";
 /**
  * Terms of Service, Privacy Policy and Refund Policy, in effect from launch (2026-12-06, owner decision). They describe
- * how DocuMax actually works (data, sub-processors, retention) and have not been reviewed by a lawyer; when a business
- * name is registered, add it to the terms. `draftNotice` shows a banner on a page if one is ever needed again.
+ * how DocuMax actually works (data, sub-processors, retention) and have not been reviewed by a lawyer. The seller's
+ * legal name comes from `seller` in content/site.ts. `draftNotice` shows a banner on a page if one is ever needed again.
  */
 
 export interface LegalSection {
@@ -22,8 +22,12 @@ export const terms: LegalDocument = {
   title: "Terms of Service",
   updated: "2026-12-06",
   draftNotice: null,
-  intro:
+  intro: [
     "These terms govern your organization's use of DocuMax, a service that turns supplier invoices and receipts into checked, structured data and reports.",
+    seller.legalName ? operatedBy(seller.legalName) : null,
+  ]
+    .filter(Boolean)
+    .join(" "),
   sections: [
     {
       heading: "Your account and organization",

@@ -11,6 +11,18 @@ export const siteConfig = {
   url: process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000",
 } as const;
 
+/**
+ * The seller of record behind DocuMax, shown in the Terms of Service and the site footer (Paddle's website review
+ * asks for it). Type it EXACTLY as it appears on the Paddle account: your full legal name if you sell as an
+ * individual or sole trader, or the registered company name. `null` hides it.
+ */
+export const seller: { legalName: string | null } = {
+  legalName: null,
+};
+
+/** "DocuMax is operated by …" - used by the Terms intro and the footer. */
+export const operatedBy = (legalName: string) => `${siteConfig.name} is operated by ${legalName}.`;
+
 /** Shown in tables and PDFs where a value is missing (an en dash: the typographic "no value" mark). */
 export const EMPTY_VALUE = "–";
 
