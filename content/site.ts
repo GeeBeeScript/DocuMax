@@ -17,7 +17,7 @@ export const siteConfig = {
  * individual or sole trader, or the registered company name. `null` hides it.
  */
 export const seller: { legalName: string | null } = {
-  legalName: null,
+  legalName: "Sodimu Oluwagbemiga Mitchel",
 };
 
 /** "DocuMax is operated by …" - used by the Terms intro and the footer. */

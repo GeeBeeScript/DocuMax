@@ -20,7 +20,7 @@ export interface LegalDocument {
 
 export const terms: LegalDocument = {
   title: "Terms of Service",
-  updated: "2026-12-06",
+  updated: "2026-12-22",
   draftNotice: null,
   intro: [
     "These terms govern your organization's use of DocuMax, a service that turns supplier invoices and receipts into checked, structured data and reports.",
@@ -120,28 +120,22 @@ export const privacy: LegalDocument = {
 };
 
 /**
- * Days after the first payment for a paid plan in which a full refund is given (owner decision 2026-12-05: 14 days from
- * the first payment; renewals only if unused - ADR-027).
+ * Days after any payment (first or renewal) in which a full refund is given, no conditions (owner decision
+ * 2026-12-22 - ADR-027).
  */
 export const REFUND_WINDOW_DAYS = 14;
 
 export const refundPolicy: LegalDocument = {
   title: "Refund Policy",
-  updated: "2026-12-06",
+  updated: "2026-12-22",
   draftNotice: null,
-  intro: `If DocuMax isn't right for you, you can get a full refund within ${REFUND_WINDOW_DAYS} days of your first payment for a paid plan.`,
+  intro: `If DocuMax isn't right for you, ask within ${REFUND_WINDOW_DAYS} days of any payment and we'll refund it in full. No questions asked.`,
   sections: [
     {
-      heading: `Full refund within ${REFUND_WINDOW_DAYS} days of your first payment`,
+      heading: `Full refund within ${REFUND_WINDOW_DAYS} days of any payment`,
       paragraphs: [
-        `Ask within ${REFUND_WINDOW_DAYS} days of your first payment for a paid plan and we'll refund the full amount you paid, including any tax charged.`,
-        "The free trial and the Free plan cost nothing, so there's nothing to refund. Because you can try every feature during the trial first, the refund window is counted from your first payment, not from when you signed up.",
-      ],
-    },
-    {
-      heading: "Renewals",
-      paragraphs: [
-        `Monthly and yearly renewals are refunded in full if you ask within ${REFUND_WINDOW_DAYS} days of the renewal and nobody in your organization has uploaded or processed a document since it. Otherwise renewals aren't refunded, so cancel before the next renewal date to avoid being charged.`,
+        `Ask within ${REFUND_WINDOW_DAYS} days of a payment for a paid plan, whether it's your first payment or a monthly or yearly renewal, and we'll refund the full amount you paid, including any tax charged. You don't need to give a reason.`,
+        "The free trial and the Free plan cost nothing, so there's nothing to refund.",
       ],
     },
     {

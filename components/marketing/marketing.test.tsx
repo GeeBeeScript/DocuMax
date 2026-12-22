@@ -172,7 +172,7 @@ describe("static marketing blocks", () => {
     expect(
       screen.getByRole("heading", {
         level: 2,
-        name: `1. Full refund within ${REFUND_WINDOW_DAYS} days of your first payment`,
+        name: `1. Full refund within ${REFUND_WINDOW_DAYS} days of any payment`,
       }),
     ).toBeInTheDocument();
   });

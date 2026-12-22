@@ -96,8 +96,8 @@ and `AI_PROVIDER=openrouter` in `.env.local` (costs money per document; `npm run
    owner's machine and the pricing page shows NGN/EUR/GBP estimates (smoke step 9).
 6. Owner decisions pending (do not act without them): merge `secondary` → `main`; Cloudflare adoption (analysis was
    given: keep Supabase for DB/Auth; Cloudflare for DNS/WAF/Turnstile, R2, Queues, AI Gateway is the candidate
-   scope). Refund policy decided 2026-12-05: 14 days from the first payment,
-   renewals only if unused (ADR-027).
+   scope). Refund policy (2026-12-22): full refund within 14 days of any
+   payment, no conditions (ADR-027).
 7. **Launch (owner steps):** RUNBOOKS.md → "First-time server setup" (server, DNS, deploy key, `app.env`, GitHub
    `production` environment, Supabase URL/SMTP settings, Paddle production). The first deploy then verifies the
    images and the server; CI already builds both images on every push.
