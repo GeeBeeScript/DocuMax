@@ -38,6 +38,11 @@ const serverSchema = clientSchema.extend({
   PADDLE_API_KEY: z.string().optional(),
   /** Secret of the notification destination (Paddle → Developer tools → Notifications). */
   PADDLE_WEBHOOK_SECRET: z.string().optional(),
+  /**
+   * Accept webhooks only from Paddle's published IPs (lib/billing/paddle-ips.ts). `auto` = on in production builds,
+   * off in development and tests (local tunnels change the source address). `off` is an escape hatch.
+   */
+  PADDLE_WEBHOOK_IP_CHECK: z.enum(["auto", "on", "off"]).default("auto"),
   /** Paddle price ids (pri_…) per plan and interval (lib/billing/paddle.ts). Unset = that plan can't be bought yet. */
   PADDLE_PRICE_PRO_MONTHLY: z.string().optional(),
   PADDLE_PRICE_PRO_YEARLY: z.string().optional(),

@@ -9,6 +9,8 @@ interface PaddleJs {
   Environment: { set(env: "sandbox" | "production"): void };
   Initialize(options: {
     token: string;
+    /** Paddle Retain: the signed-in organization's Paddle customer id (never our own id or an email). */
+    pwCustomer?: { id: string };
     eventCallback?: (event: { name?: string }) => void;
     checkout?: { settings?: { successUrl?: string; displayMode?: "overlay" } };
   }): void;
@@ -22,10 +24,13 @@ export function PaddleCheckout({
   token,
   environment,
   successPath,
+  customerId,
 }: {
   token: string;
   environment: "sandbox" | "production";
   successPath: string;
+  /** Paddle customer id (ctm_…) once the organization has bought before; null for a first purchase. */
+  customerId: string | null;
 }) {
   const [failed, setFailed] = useState(false);
   const init = useCallback(() => {
@@ -35,6 +40,7 @@ export function PaddleCheckout({
     if (environment === "sandbox") paddle.Environment.set("sandbox");
     paddle.Initialize({
       token,
+      ...(customerId ? { pwCustomer: { id: customerId } } : {}),
       checkout: { settings: { displayMode: "overlay", successUrl } },
       eventCallback: (event) => {
         if (event.name === "checkout.completed") window.location.assign(successUrl);
@@ -42,7 +48,7 @@ export function PaddleCheckout({
           window.location.assign(new URL(successPath.split("?")[0]!, window.location.origin));
       },
     });
-  }, [environment, successPath, token]);
+  }, [customerId, environment, successPath, token]);
 
   return (
     <>

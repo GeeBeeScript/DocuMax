@@ -59,3 +59,18 @@ export async function getBillingState(orgId: string): Promise<BillingState> {
     hasCustomer: !!sub?.billing_customer_id,
   };
 }
+
+/**
+ * The organization's Paddle customer id (ctm_…), for Paddle.js `pwCustomer` (Paddle Retain). Null until the first
+ * purchase creates the customer. Members can read their organization's subscription row (RLS).
+ */
+export async function getPaddleCustomerId(orgId: string): Promise<string | null> {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase
+    .from("subscriptions")
+    .select("billing_customer_id")
+    .eq("org_id", orgId)
+    .maybeSingle();
+  const id = data?.billing_customer_id;
+  return id && /^ctm_[a-z0-9]+$/i.test(id) ? id : null;
+}

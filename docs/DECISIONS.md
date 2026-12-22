@@ -399,3 +399,18 @@ meant three bills and three dashboards before the first customer, and the worker
 - **Trade-offs:** demo users and organizations are real rows, so they appear in counts and the audit log until
   cleaned up; dashboards that count customers should exclude `demo_expires_at is not null`. A visitor can't convert a
   demo into a real account — they sign up fresh.
+
+## ADR-029 - Paddle webhooks: source-IP allowlist on top of signatures
+
+**Status:** Accepted (2026-12-22) - Paddle go-live checklist
+
+- `/api/paddle/webhook` accepts requests only from the addresses Paddle publishes at `GET /ips` (`data.ipv4_cidrs`,
+  per environment), then verifies `Paddle-Signature` as before. The list is fetched and cached for an hour, never
+  hard-coded (`lib/billing/paddle-ips.ts`); a stale list is used if a refresh fails, and with no list at all the route
+  answers 503 so Paddle retries rather than drops the event. Other sources get 403.
+- The caller's address is the right-most `X-Forwarded-For` entry: Caddy sets that header itself and ignores
+  client-supplied values (no trusted proxies are configured). Putting another proxy or CDN in front of Caddy means
+  revisiting this.
+- `PADDLE_WEBHOOK_IP_CHECK`: `auto` (default) enforces it in production builds only, because local tunnels and tests
+  have other source addresses; `on` / `off` force it.
+- Paddle.js also receives `pwCustomer` (the organization's Paddle customer id, once one exists) for Paddle Retain.

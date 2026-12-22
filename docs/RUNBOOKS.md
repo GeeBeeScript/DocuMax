@@ -182,6 +182,9 @@ Start in the sandbox (`PADDLE_ENVIRONMENT=sandbox`, sandbox-vendors.paddle.com),
    the sandbox), copy the file to `/opt/documax/app.env` and recreate the web + worker containers. Then rebuild the
    web image (`NEXT_PUBLIC_PADDLE_CLIENT_TOKEN` is baked in at build time: update the GitHub `production` variable
    first).
+   - Webhooks are accepted only from Paddle's published IPs in production (ADR-029). If deliveries start failing
+     with 403 after an infrastructure change (a CDN or second proxy in front of Caddy), set
+     `PADDLE_WEBHOOK_IP_CHECK=off` in `app.env`, recreate the web container, and fix the client-IP source.
    - Webhook and payment link must use the apex `https://documax.online`: `www` redirects, and Paddle does not follow
      redirects (subscription changes would silently never arrive). Setup run against a tunnel leaves the tunnel URL
      as the default payment link, so re-run it with the real domain afterwards.

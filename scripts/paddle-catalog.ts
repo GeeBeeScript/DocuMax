@@ -1,4 +1,4 @@
-import { PLANS, type BillingInterval } from "../lib/billing/plans";
+import { PLANS, chargePerCycle, type BillingInterval } from "../lib/billing/plans";
 import { PAID_PLANS, type PaidPlan } from "../lib/billing/paddle";
 
 /**
@@ -25,8 +25,8 @@ export function desiredPrices(): DesiredPrice[] {
     const p = PLANS[plan];
     if (!p.price) throw new Error(`Plan ${plan} has no list price`);
     return (["monthly", "yearly"] as const).map((interval) => {
-      // plans.ts holds monthly-equivalent prices; yearly is billed once for 12 months.
-      const perCycle = interval === "monthly" ? p.price!.monthly : p.price!.yearly * 12;
+      const perCycle = chargePerCycle(p, interval);
+      if (perCycle === null) throw new Error(`Plan ${plan} has no ${interval} price`);
       return {
         plan,
         interval,

@@ -3,7 +3,7 @@
  * quota enforcement mirror in `plan_limits`). Prices are per organization, in US cents, as a monthly equivalent:
  * yearly = 10 × monthly billed once a year (two months free). The Paddle prices (dashboard) must match them.
  */
-import { cents, type Cents } from "@/lib/calc/money";
+import { cents, multiplyCents, type Cents } from "@/lib/calc/money";
 
 export const PLAN_IDS = ["free", "pro", "business", "enterprise"] as const;
 export type PlanId = (typeof PLAN_IDS)[number];
@@ -62,4 +62,13 @@ export const PLANS: Record<PlanId, Plan> = {
 export function yearlyDiscountPercent(plan: Plan = PLANS.pro): number {
   if (!plan.price || plan.price.monthly === 0) return 0;
   return Math.round((1 - plan.price.yearly / plan.price.monthly) * 100);
+}
+
+/**
+ * What one billing cycle actually charges: the monthly price, or 12 × the monthly-equivalent yearly price (billed
+ * once). The Paddle prices (scripts/paddle-catalog.ts) and the pricing page's "billed yearly" line both use this.
+ */
+export function chargePerCycle(plan: Plan, interval: BillingInterval): Cents | null {
+  if (!plan.price) return null;
+  return interval === "monthly" ? plan.price.monthly : multiplyCents(plan.price.yearly, "12");
 }

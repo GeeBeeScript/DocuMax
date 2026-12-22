@@ -5,8 +5,8 @@ import { Check } from "lucide-react";
 import { CurrencySelect, useDisplayCurrency } from "@/components/app/currency-select";
 import { PillButton } from "@/components/brand/pill-button";
 import { SegmentedToggle } from "@/components/brand/segmented-toggle";
-import { currencyNote } from "@/content/pricing";
-import { PLANS, type BillingInterval, type Plan } from "@/lib/billing/plans";
+import { currencyNote, priceLine } from "@/content/pricing";
+import { PLANS, chargePerCycle, type BillingInterval, type Plan } from "@/lib/billing/plans";
 import type { DisplayCurrency, FxRates } from "@/lib/fx/currencies";
 import { displayPrice } from "@/lib/fx/display";
 import type { PlanCardContent } from "@/content/types";
@@ -24,19 +24,24 @@ function PriceLine({
   rates: FxRates | null;
 }) {
   if (!plan.price) {
-    return <p className="font-heading text-4xl font-extrabold">Custom</p>;
+    return <p className="font-heading text-4xl font-extrabold">{priceLine.custom}</p>;
   }
   const amount = plan.price[interval];
+  const charge = chargePerCycle(plan, interval);
   return (
     <div>
       <p className="flex items-baseline gap-1">
         <span className="font-heading text-4xl font-extrabold tabular-nums">
           {displayPrice(amount, currency, rates).text}
         </span>
-        <span className="text-sm text-muted-foreground">/ month</span>
+        <span className="text-sm text-muted-foreground">{priceLine.perMonth}</span>
       </p>
       <p className="mt-1 text-xs text-muted-foreground">
-        {amount === 0 ? "Free forever" : interval === "yearly" ? "billed yearly" : "billed monthly"}
+        {amount === 0
+          ? priceLine.freeForever
+          : interval === "yearly" && charge !== null
+            ? priceLine.billedYearly(displayPrice(charge, currency, rates).text)
+            : priceLine.billedMonthly}
       </p>
     </div>
   );

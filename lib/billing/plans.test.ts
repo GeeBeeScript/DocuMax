@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PLANS, PLAN_IDS, yearlyDiscountPercent } from "./plans";
+import { PLANS, PLAN_IDS, chargePerCycle, yearlyDiscountPercent } from "./plans";
 
 describe("plans", () => {
   it("defines every plan id", () => {
@@ -27,5 +27,14 @@ describe("plans", () => {
   it("computes the yearly discount", () => {
     expect(yearlyDiscountPercent()).toBe(17); // two months free
     expect(yearlyDiscountPercent(PLANS.business)).toBe(17);
+  });
+});
+
+describe("chargePerCycle", () => {
+  it("monthly charges the monthly price; yearly charges 12 × the monthly-equivalent, once", () => {
+    expect(chargePerCycle(PLANS.pro, "monthly")).toBe(1500);
+    expect(chargePerCycle(PLANS.pro, "yearly")).toBe(15000);
+    expect(chargePerCycle(PLANS.business, "yearly")).toBe(45000);
+    expect(chargePerCycle(PLANS.enterprise, "yearly")).toBeNull();
   });
 });

@@ -175,6 +175,15 @@ export const security = {
 } satisfies SectionIntro & { items: TrustBadge[] };
 
 /** Shown under the plan cards when prices are shown in another currency (rates: ExchangeRate-API, attribution). */
+/** The price line on each plan card. */
+export const priceLine = {
+  custom: "Custom",
+  perMonth: "/ month",
+  freeForever: "Free forever",
+  billedMonthly: "billed monthly",
+  billedYearly: (total: string) => `${total} billed yearly`,
+};
+
 export const currencyNote = {
   estimate: (currency: string, date: string) =>
     `Prices in ${currency} are estimates at the exchange rate of ${date}. You're charged in US dollars, or in your local currency at checkout where available.`,
