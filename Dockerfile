@@ -33,6 +33,8 @@ WORKDIR /srv/documax
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
 COPY --from=build --chown=node:node /srv/documax/.next/standalone ./
 COPY --from=build --chown=node:node /srv/documax/.next/static ./.next/static
+# Static files served from the site root (logo artwork, email icon); the standalone output doesn't include them.
+COPY --from=build --chown=node:node /srv/documax/public ./public
 USER node
 EXPOSE 3000
 CMD ["node", "server.js"]

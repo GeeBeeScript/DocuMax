@@ -154,8 +154,9 @@ jobs:
 
       - name: Public pages render
         # The health route can pass while every page fails (e.g. a build that redirects all pages to /login).
+        # The logo file proves public/ made it into the image.
         run: |
-          for path in / /pricing /login /demo; do
+          for path in / /pricing /login /demo /brand/documax-icon-small.svg; do
             status=$(curl -s -o /dev/null -w "%{http_code}" "https://$APP_DOMAIN$path")
             echo "$path → $status"
             if [ "$status" != "200" ]; then echo "::error::$path returned $status, expected 200"; exit 1; fi
