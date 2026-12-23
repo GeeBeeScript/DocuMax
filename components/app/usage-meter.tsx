@@ -37,7 +37,7 @@ export function UsageMeter({
       aria-valuemin={0}
       aria-valuemax={cap ?? used}
       aria-valuenow={used}
-      className="h-1.5 w-full overflow-hidden rounded-full bg-gray-100"
+      className={cn("h-1.5 w-full overflow-hidden rounded-full", title ? "bg-gray-200" : "bg-gray-100")}
     >
       <div
         className={cn("h-full rounded-full", tone)}
