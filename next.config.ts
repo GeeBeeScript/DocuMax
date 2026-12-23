@@ -5,9 +5,10 @@ import { securityHeaders } from "./lib/security/headers";
 const nextConfig: NextConfig = {
   // Self-contained server bundle for the production Docker image (Dockerfile → node server.js).
   output: "standalone",
-  // Node-only queue libraries used by Server Actions (enqueue): load from node_modules instead of bundling
-  // (BullMQ has optional drivers webpack can't resolve).
-  serverExternalPackages: ["bullmq", "ioredis"],
+  // Node-only libraries load from node_modules instead of being bundled: queue libraries used by Server Actions
+  // (BullMQ has optional drivers webpack can't resolve), and exceljs for XLSX exports (its unzipper dependency
+  // lazily requires @aws-sdk/client-s3 for S3 zip reading, which we never use and don't install).
+  serverExternalPackages: ["bullmq", "ioredis", "exceljs"],
   poweredByHeader: false,
   async headers() {
     return [
