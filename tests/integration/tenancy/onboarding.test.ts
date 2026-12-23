@@ -69,6 +69,15 @@ describe("create_organization", () => {
     expect(org.slug).toBe("harbor-pine-pm-2");
   });
 
+  it("never leaves a trailing hyphen when a long slug is cut at a word boundary", async () => {
+    const other = await user("onb-long");
+    // Slugifies to 53 characters with a hyphen at position 48.
+    const org = await createOrg(other, "Northwind Trade Services & Facilities Maintenance Group", "job");
+    orgs.push(org.id);
+    expect(org.slug).toBe("northwind-trade-services-facilities-maintenance");
+    expect(org.slug).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+  });
+
   it("is not callable anonymously", async () => {
     const { error } = await anonClient().rpc("create_organization", { p_name: "Anon", p_entity_kind: "job" });
     expect(error).not.toBeNull();
