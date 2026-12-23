@@ -1,7 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <!-- DocuMax mark, same as components/brand/logo.tsx. Colors: yellow, ink and paper tokens from app/globals.css. -->
-  <rect width="32" height="32" rx="8" fill="#ffd02f"/>
-  <path d="M10 7h8.5L23 11.5V25H10z" fill="#ffffff" stroke="#050038" stroke-width="2" stroke-linejoin="round"/>
-  <path d="M18 7v5h5" fill="none" stroke="#050038" stroke-width="2" stroke-linejoin="round"/>
-  <path d="M13.5 17h6M13.5 20.5h4" stroke="#050038" stroke-width="2" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#FFC629"/>
+  <g transform="translate(1 -21)" stroke-linecap="round" stroke-linejoin="round">
+    <g fill="#FFFFFF" stroke="#0B1F4B" stroke-width="28">
+      <path transform="translate(52 -52)" d="M108 128H264L336 200V420A28 28 0 0 1 308 448H108A28 28 0 0 1 80 420V156A28 28 0 0 1 108 128Z"/>
+      <path d="M108 128H264L336 200V420A28 28 0 0 1 308 448H108A28 28 0 0 1 80 420V156A28 28 0 0 1 108 128Z"/>
+    </g>
+    <path d="M140 248C155 218 165 218 180 248S204 248 222 248H264M140 328H196" fill="none" stroke="#0B1F4B" stroke-width="28"/>
+    <circle cx="344" cy="392" r="124" fill="#FFC629"/>
+    <circle cx="344" cy="392" r="100" fill="#0B1F4B"/>
+    <path d="M296 394L327 425L392 360" fill="none" stroke="#FFC629" stroke-width="34"/>
+  </g>
 </svg>

@@ -86,6 +86,17 @@ describe("Logo", () => {
     render(<Logo markOnly />);
     expect(screen.getByRole("img", { name: "DocuMax" })).toBeInTheDocument();
   });
+
+  it("uses the small artwork at 48 px and below, the large one above", () => {
+    const { container, rerender } = render(<Logo />);
+    const mark = () => container.querySelector("[data-slot=logo-mark]")!;
+    expect(mark().getAttribute("src")).toBe("/brand/documax-icon-small.svg");
+    expect(mark()).toHaveAttribute("alt", ""); // decorative next to the wordmark
+    rerender(<Logo size={48} />);
+    expect(mark().getAttribute("src")).toBe("/brand/documax-icon-small.svg");
+    rerender(<Logo size={96} />);
+    expect(mark().getAttribute("src")).toBe("/brand/documax-icon.svg");
+  });
 });
 
 describe("SectionHeading", () => {

@@ -88,6 +88,16 @@ See [CONVENTIONS.md](CONVENTIONS.md#componentization) for rules. Inventory:
 | `components/app`       | ✓ AppSidebar, ✓ AppNav, ✓ TopBar, ✓ OrgSwitcher, ✓ UserMenu, ✓ PageHeader, ✓ EmptyState, ✓ QuickStartCard, ✓ StepHeading, ✓ TextField, ✓ SelectField, ✓ FormAlert, ✓ DataTable, ✓ ViewToggle, ✓ StatusBadge, ✓ ConfidencePill, ✓ FileDropzone, ✓ UploadTray, ✓ DocumentPreview (+ PdfViewer, ImageViewer), ✓ PageSourceBadge, ✓ LiveRegion, ✓ Money, ✓ IssueBanner, ✓ Kbd, ✓ ReasonDialog, ✓ StatTile, ✓ ToneBadge, ✓ RealtimeRefresh, ✓ UsageMeter, ✓ CurrencySelect (+ useDisplayCurrency), EntityPicker, ✓ Skeleton + LoadingPage (route `loading.tsx`), ✓ NavigationProgress, ✓ UsageMeter, ✓ PlanChip, ✓ ReviewInboxButton |
 | `pdf/components`       | ✓ ReportHeader, ✓ ReportTable, ✓ TotalsBlock, ✓ PageFooter, ✓ BrandBar, ✓ ReportTiles                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 
+### Logo
+
+- Artwork lives in `public/brand/`: `documax-icon.svg` (large) and `documax-icon-small.svg` (drawn for **48 px and
+  below**). Its colours are fixed artwork, not UI tokens. `Logo` picks the small file up to 48 px and rounds the tile
+  (22%).
+- Raster copies are generated, not hand-made: `npm run brand:icons` writes `app/favicon.ico` (16/32/48),
+  `app/icon.svg`, `app/apple-icon.png` (180, large logo) and `public/brand/documax-icon-small-72.png` (auth emails).
+- The Supabase auth email templates load `/brand/documax-icon-small-72.png`; after editing them, paste them into
+  the Supabase dashboard again.
+
 ### App shell and feedback patterns
 
 - **Sidebar:** logo, then the organization switcher card (initials tile, name on up to two lines, a footer strip with

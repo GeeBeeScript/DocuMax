@@ -21,7 +21,7 @@ export function StatementMock({ title, entity, period, rows, total, pages, class
       <div className="absolute inset-0 translate-x-1.5 translate-y-1.5 rounded-md border border-gray-200 bg-paper" />
       <div className="relative rounded-md border border-gray-200 bg-paper p-4 text-[10px] text-ink shadow-card">
         <div className="flex items-center justify-between border-b-2 border-yellow pb-2">
-          <Logo markOnly className="[&_svg]:size-5" />
+          <Logo markOnly size={20} />
           <span className="font-semibold text-ink-soft">{period}</span>
         </div>
         <p className="mt-2 font-heading text-xs font-bold">{title}</p>
