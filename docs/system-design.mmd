@@ -1,0 +1,156 @@
+%% DocuMax system design. Companion to docs/SYSTEM_DESIGN.md.
+%% Render: GitHub / VS Code Mermaid preview, or `npx @mermaid-js/mermaid-cli -i docs/system-design.mmd -o system-design.svg`.
+%% Solid arrows = requests and data; dotted arrows = async events, callbacks and shared code.
+
+flowchart LR
+  %% ───────────── People and browsers ─────────────
+  subgraph Clients["Clients"]
+    direction TB
+    Visitor["Visitor<br/>marketing site, pricing, demo"]
+    AppUser["Team member<br/>owner · admin · reviewer · member · viewer"]
+    PaddleJS["Paddle.js checkout overlay<br/>(in the browser)"]
+  end
+
+  %% ───────────── The one server ─────────────
+  subgraph Server["Application server (Docker Compose)"]
+    direction TB
+    Caddy["Caddy<br/>HTTPS · Let's Encrypt · reverse proxy<br/>www → apex · sets X-Forwarded-For"]
+
+    subgraph Web["web: Next.js 15 standalone"]
+      direction TB
+      MW["Middleware<br/>session refresh · /app auth gate<br/>security headers + CSP"]
+      RSC["Server Components<br/>pages + queries as the user (RLS)<br/>loading.tsx skeletons"]
+      SA["Server Actions<br/>zod-validated mutations<br/>role checks · rate limits · enqueue()"]
+      RH["Route Handlers<br/>/api/paddle/webhook · report downloads<br/>/demo/start · /auth/confirm · /api/health"]
+    end
+
+    Redis[("Redis<br/>BullMQ queues · rate-limit counters<br/>AOF · noeviction")]
+
+    subgraph Worker["worker: BullMQ processors (Node + Chromium)"]
+      direction TB
+      PD["process-document"]
+      RR["render-report"]
+      BZ["batch-zip"]
+      IC["import-csv"]
+      DM["demo-seed · demo-cleanup (every 15 min)"]
+    end
+  end
+
+  %% ───────────── Shared domain code ─────────────
+  subgraph Lib["lib/ shared by web + worker (pure, unit-tested)"]
+    direction TB
+    Calc["calc<br/>integer cents · postings · allocations<br/>largest-remainder rounding"]
+    Valid["validation<br/>duplicates · total mismatch · line math<br/>low confidence · dates · no entity"]
+    Pipe["pipeline + ai<br/>text layer · OCR preprocessing<br/>extraction schema · mapping to cents"]
+    QueueLib["queue<br/>zod job payloads · enqueue()"]
+    BillLib["billing<br/>plans · Paddle client · signature + IP checks"]
+    PDFT["pdf/<br/>React templates · pagination in code"]
+  end
+
+  %% ───────────── Document pipeline inside process-document ─────────────
+  subgraph Pipeline["process-document stages"]
+    direction LR
+    S1["1 · Text<br/>unpdf text layer<br/>sparse pages → 300 DPI render"]
+    S2["2 · OCR<br/>sharp: rotate · grayscale · Otsu<br/>tesseract.js (single block)<br/>HEIC via WASM libheif"]
+    S3["3 · AI extraction<br/>strings as printed + confidence<br/>loose schema → strict zod, 2 retries"]
+    S4["4 · Map<br/>parseToCents · confidence = min(model, OCR)<br/>entity match by code / fuzzy name"]
+    S5["5 · Validate + route<br/>issues → needs_review<br/>clean → ready (or auto-approve)"]
+    S1 --> S2 --> S3 --> S4 --> S5
+  end
+
+  %% ───────────── Supabase (managed) ─────────────
+  subgraph Supabase["Supabase (managed)"]
+    direction TB
+    Auth["Auth<br/>email + password · confirmation · magic link"]
+    PG[("Postgres<br/>RLS enabled + forced on every table<br/>security-definer RPCs · status-checked transitions<br/>quota + seat triggers · audit_log triggers")]
+    Storage[("Storage (private buckets)<br/>documents · reports · imports · branding<br/>paths start with org_id/")]
+    RT["Realtime<br/>documents + reports status<br/>RLS-filtered"]
+  end
+
+  %% ───────────── Third parties ─────────────
+  subgraph External["External services"]
+    direction TB
+    AIProv["AI provider via Vercel AI SDK<br/>default: open-weight model on OpenRouter<br/>no data collection · zero retention"]
+    Paddle["Paddle Billing<br/>merchant of record · tax · portal<br/>published webhook IPs"]
+    Resend["Resend SMTP<br/>auth emails"]
+    Sentry["Sentry<br/>errors, PII scrubbed"]
+    FX["ExchangeRate-API<br/>display-only price estimates"]
+  end
+
+  %% ───────────── Delivery ─────────────
+  subgraph Delivery["Build and delivery"]
+    direction TB
+    GH["GitHub Actions CI<br/>lint · typecheck · unit · integration · E2E<br/>slow OCR + PDF · audit · Lighthouse"]
+    Deploy["Deploy workflow<br/>supabase db push → build images<br/>SSH roll-out · health checks · rollback by SHA"]
+    GHCR[("GHCR<br/>documax-web · documax-worker<br/>tagged by commit SHA")]
+  end
+
+  %% ───────────── Request paths ─────────────
+  Visitor -->|"HTTPS"| Caddy
+  AppUser -->|"HTTPS"| Caddy
+  Caddy --> MW
+  MW --> RSC
+  MW --> SA
+  Caddy --> RH
+
+  RSC -->|"select as user (RLS)"| PG
+  SA -->|"RPCs: create_document_upload,<br/>review_record, create_report, …"| PG
+  SA -->|"signed upload URL"| Storage
+  AppUser -.->|"direct PUT of the file"| Storage
+  SA -->|"enqueue (zod-checked)"| Redis
+  MW -->|"session cookie"| Auth
+  Auth -.->|"confirmation + magic link"| Resend
+
+  RH -->|"RLS lookup → 60 s signed URL"| Storage
+  RH -->|"/demo/start: user + org + seed"| PG
+
+  %% Worker
+  Redis -->|"jobs"| PD
+  Redis --> RR
+  Redis --> BZ
+  Redis --> IC
+  Redis --> DM
+  PD --> S1
+  S3 -->|"structured output"| AIProv
+  PD -->|"service role via forOrg(orgId)"| PG
+  RR -->|"service role via forOrg(orgId)"| PG
+  PD -->|"download file"| Storage
+  RR -->|"upload PDF"| Storage
+  BZ -->|"upload ZIP"| Storage
+  IC -->|"read CSV · insert records"| PG
+  DM -->|"seed samples · delete expired demos"| PG
+  RR -.->|"last report of a batch enqueues"| Redis
+
+  %% Live status
+  PG -.->|"row changes"| RT
+  RT -.->|"status updates (websocket)"| AppUser
+
+  %% Billing
+  SA -->|"transaction with org_id · portal session"| Paddle
+  PaddleJS -->|"checkout"| Paddle
+  AppUser --- PaddleJS
+  Paddle -.->|"signed webhook<br/>IP allowlist → HMAC → idempotent by event id"| Caddy
+  RH -->|"subscriptions upsert → org_plan()"| PG
+  RSC -.->|"currency estimates (cached 6 h)"| FX
+
+  %% Shared code: both processes import the same lib/ (one implementation of every figure and rule)
+  Web -.->|"imports"| Lib
+  Worker -.->|"imports"| Lib
+
+  %% Observability
+  Web -.->|"errors"| Sentry
+  Worker -.->|"errors"| Sentry
+
+  %% Delivery
+  GH -->|"on every push"| GHCR
+  Deploy -->|"migrations"| PG
+  Deploy -->|"push images"| GHCR
+  GHCR -->|"docker compose pull + up"| Server
+
+  %% ───────────── Styling ─────────────
+  classDef edge fill:#FFF6D5,stroke:#050038,color:#050038
+  classDef store fill:#E8F0FF,stroke:#050038,color:#050038
+  classDef ext fill:#F2F2F2,stroke:#6B6B80,color:#050038
+  class Caddy edge
+  class Redis,PG,Storage,GHCR store
+  class AIProv,Paddle,Resend,Sentry,FX ext

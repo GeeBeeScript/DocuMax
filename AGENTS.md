@@ -81,6 +81,8 @@ docs/                 Product, architecture and phase docs
 
 - [docs/PRD.md](docs/PRD.md) — product requirements, personas, user stories
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — system design, pipeline, deployment
+- [docs/SYSTEM_DESIGN.md](docs/SYSTEM_DESIGN.md) — one-read overview: design, decisions and why, build notes, challenges
+  ([docs/system-design.mmd](docs/system-design.mmd) is the full system diagram)
 - [docs/DATA_MODEL.md](docs/DATA_MODEL.md) — tables, relationships, status machines
 - [docs/MULTI_TENANCY.md](docs/MULTI_TENANCY.md) — RLS, roles, storage, isolation tests
 - [docs/DOCUMENT_PIPELINE.md](docs/DOCUMENT_PIPELINE.md) — extraction, OCR, AI schema, validation, review routing
