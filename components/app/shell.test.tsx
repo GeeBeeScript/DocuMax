@@ -119,7 +119,7 @@ describe("AppNav", () => {
 
 describe("OrgSwitcher", () => {
   const orgs = [
-    { id: "a", name: "Alpha PM", roleLabel: "Owner" },
+    { id: "a", name: "Alpha PM", roleLabel: "Owner", kindLabel: "Properties" },
     { id: "b", name: "Beta Trades", roleLabel: "Viewer" },
   ];
   const labels = { label: "Switch organization", create: "Create organization" };
@@ -129,6 +129,8 @@ describe("OrgSwitcher", () => {
     render(<OrgSwitcher orgs={orgs} activeId="a" onSwitch={onSwitch} labels={labels} />);
     const trigger = screen.getByRole("button", { name: "Switch organization" });
     expect(trigger).toHaveTextContent("Alpha PM");
+    expect(trigger).toHaveTextContent("AP"); // initials avatar
+    expect(trigger).toHaveTextContent("Properties");
     fireEvent.click(trigger);
     fireEvent.click(await screen.findByRole("menuitem", { name: /Beta Trades/ }));
     await waitFor(() => expect(onSwitch).toHaveBeenCalledWith("b"));

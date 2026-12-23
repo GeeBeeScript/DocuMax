@@ -10,6 +10,11 @@ import { StickyNote } from "@/components/brand/sticky-note";
 import { YellowMarker } from "@/components/brand/yellow-marker";
 import { ConfidencePill } from "@/components/app/confidence-pill";
 import { StatusBadge } from "@/components/app/status-badge";
+import { AppNav } from "@/components/app/app-nav";
+import { AppSidebar } from "@/components/app/app-sidebar";
+import { OrgSwitcher } from "@/components/app/org-switcher";
+import { UsageMeter } from "@/components/app/usage-meter";
+import { PlanCelebration } from "@/features/billing/components/plan-celebration";
 import { ExtractedFieldsMock } from "@/components/marketing/visuals/extracted-fields-mock";
 import { AlternatingFeature } from "@/components/marketing/alternating-feature";
 import { CheckList } from "@/components/marketing/check-list";
@@ -21,6 +26,16 @@ import { UploadMock } from "@/components/marketing/visuals/upload-mock";
 import { demoFields, demoInvoice, demoIssues, demoStatement, demoUploads } from "@/content/demo";
 import { features, highlights, useCases } from "@/content/marketing";
 import { DOCUMENT_STATUSES } from "@/lib/documents/status";
+
+/** Style guide only: the switcher needs an action; nothing is switched here. */
+async function noSwitch() {
+  "use server";
+}
+
+const sampleOrgs = [
+  { id: "a", name: "Harbor Lane Properties", roleLabel: "Owner", kindLabel: "Properties" },
+  { id: "b", name: "Brightline Plumbing", roleLabel: "Reviewer", kindLabel: "Jobs" },
+];
 
 export const metadata: Metadata = {
   title: "Design system",
@@ -136,6 +151,34 @@ export default function DesignPage() {
           <ConfidencePill score={0.74} />
           <ConfidencePill score={0.41} />
         </div>
+      </Block>
+
+      <Block title="App sidebar (short window: the navigation scrolls)" path="components/app">
+        <div className="h-[30rem] w-64 overflow-hidden rounded-2xl border border-gray-200 bg-paper">
+          <AppSidebar
+            switcher={
+              <OrgSwitcher
+                orgs={sampleOrgs}
+                activeId="a"
+                onSwitch={noSwitch}
+                labels={{ label: "Switch organization", create: "Create organization" }}
+              />
+            }
+            nav={<AppNav entityKind="property" role="owner" />}
+            footer={
+              <UsageMeter
+                used={312}
+                cap={500}
+                label="312 of 500 documents used"
+                caption="Documents: 312 of 500"
+              />
+            }
+          />
+        </div>
+      </Block>
+
+      <Block title="Plan celebration" path="features/billing/components">
+        <PlanCelebration planName="Pro" documentsPerMonth={500} seats={5} />
       </Block>
 
       <Block title="Product mockups" path="components/marketing/visuals">

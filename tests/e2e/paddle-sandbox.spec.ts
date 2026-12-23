@@ -44,7 +44,7 @@ test("trial → Pro via Paddle checkout → yearly → Business → portal → c
   await expect(page).toHaveURL(/\/app\/settings\/billing\?checkout=success/, { timeout: 120_000 });
   await expectCurrentPlan(page, ["Pro", "Active", /Renews/]);
   await page.goto("/app/settings/billing?checkout=success");
-  await expect(page.getByText("Payment confirmed. You're on Pro.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Welcome to Pro!" })).toBeVisible();
   expect(problems, "checkout console problems").toEqual([]);
 
   // 2. Same plan, other interval: changed in place (no second checkout).

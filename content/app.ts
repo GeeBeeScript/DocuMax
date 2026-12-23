@@ -69,6 +69,19 @@ export const shellCopy = {
   orgSwitcher: { label: "Switch organization", create: "Create organization" },
   userMenu: { label: "Account menu", logOut: "Log out" },
   openNav: "Open navigation",
+  /** Top bar: plan chip, review inbox, upload and help. */
+  planChip: {
+    free: "Free plan · Upgrade",
+    trial: (plan: string, days: number) =>
+      days === 0 ? `${plan} trial ends today` : `${plan} trial · ${days} day${days === 1 ? "" : "s"} left`,
+    paymentFailed: "Payment failed · Fix",
+    viewBilling: "Plan and billing",
+  },
+  reviewInbox: {
+    label: (n: number) => (n === 0 ? "Review queue, nothing waiting" : `Review queue, ${n} waiting`),
+  },
+  upload: "Upload",
+  help: { label: "Help and support" },
 };
 
 export const dashboardCopy = {
@@ -854,7 +867,20 @@ export const billingCopy = {
   contact: "Contact sales",
   yourPlan: "Your plan",
   checkoutSuccess: "Thanks! Your plan updates as soon as Paddle confirms the payment.",
-  checkoutConfirmed: (plan: string) => `Payment confirmed. You're on ${plan}.`,
+  /** Shown once the first payment for a plan is confirmed (billing page, ?checkout=success). */
+  celebration: {
+    eyebrow: "Payment confirmed",
+    title: (plan: string) => `Welcome to ${plan}!`,
+    body: (plan: string) =>
+      `Your organization is on ${plan} now. Everything below is unlocked and ready to use, starting today.`,
+    unlockedLabel: "What you've unlocked",
+    documents: (n: number | null) =>
+      n === null ? "Unlimited documents a month" : `${n.toLocaleString("en-US")} documents a month`,
+    seats: (n: number | null) => (n === null ? "Unlimited team seats" : `${n} team seats`),
+    everything: "Statements, splits and exports for every document",
+    cta: "Upload documents",
+    dismiss: "Back to billing",
+  },
   changed: "Plan change requested. It shows here as soon as Paddle confirms it.",
   checkoutTitle: "Checkout",
   currencyEstimate:

@@ -5,6 +5,7 @@ import { RealtimeRefresh } from "@/components/app/realtime-refresh";
 import { ToneBadge } from "@/components/app/status-badge";
 import { UsageMeter } from "@/components/app/usage-meter";
 import { billingCopy } from "@/content/app";
+import { PlanCelebration } from "@/features/billing/components/plan-celebration";
 import { ManageBillingButton, PlanPicker } from "@/features/billing/components/plan-picker";
 import { getBillingState } from "@/features/billing/queries";
 import { hasRole } from "@/lib/auth/roles";
@@ -51,12 +52,17 @@ export default async function BillingPage({
         description={billingCopy.description}
         actions={owner && state.hasCustomer && <ManageBillingButton />}
       />
-      {params.checkout === "success" && (
-        <FormAlert tone="success">
-          {/* Once the webhook has landed, say so instead of "updates as soon as Paddle confirms". */}
-          {paid ? billingCopy.checkoutConfirmed(plan.name) : billingCopy.checkoutSuccess}
-        </FormAlert>
-      )}
+      {params.checkout === "success" &&
+        (paid ? (
+          // The webhook has landed: celebrate. Until then, "updates as soon as Paddle confirms".
+          <PlanCelebration
+            planName={plan.name}
+            documentsPerMonth={plan.documentsPerMonth}
+            seats={plan.seats}
+          />
+        ) : (
+          <FormAlert tone="success">{billingCopy.checkoutSuccess}</FormAlert>
+        ))}
       {params.changed === "1" && <FormAlert tone="success">{billingCopy.changed}</FormAlert>}
       {state.paymentFailed && <FormAlert tone="danger">{billingCopy.paymentFailed}</FormAlert>}
       {!owner && <FormAlert tone="info">{billingCopy.ownersOnly}</FormAlert>}

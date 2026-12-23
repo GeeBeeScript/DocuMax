@@ -225,3 +225,15 @@ async function documentSha(orgId: string, documentId: string): Promise<string | 
     .maybeSingle();
   return data?.sha256 ?? null;
 }
+
+/** How many records are waiting for review (top-bar badge). Count only: no rows are transferred. RLS: members. */
+export async function countReviewQueue(orgId: string): Promise<number> {
+  const supabase = await createSupabaseServerClient();
+  const { count, error } = await supabase
+    .from("records")
+    .select("id", { count: "exact", head: true })
+    .eq("org_id", orgId)
+    .eq("status", "needs_review");
+  if (error) throw error;
+  return count ?? 0;
+}
