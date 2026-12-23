@@ -74,7 +74,8 @@ export function DeleteOrganization({ orgName }: { orgName: string }) {
               <PillButton
                 type="submit"
                 size="sm"
-                disabled={!matches || pending}
+                disabled={!matches}
+                pending={pending}
                 className="bg-danger hover:bg-danger/90"
               >
                 {copy.confirm}

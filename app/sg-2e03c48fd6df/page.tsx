@@ -12,6 +12,7 @@ import { ConfidencePill } from "@/components/app/confidence-pill";
 import { StatusBadge } from "@/components/app/status-badge";
 import { AppNav } from "@/components/app/app-nav";
 import { AppSidebar } from "@/components/app/app-sidebar";
+import { shellCopy } from "@/content/app";
 import { OrgSwitcher } from "@/components/app/org-switcher";
 import { UsageMeter } from "@/components/app/usage-meter";
 import { PlanCelebration } from "@/features/billing/components/plan-celebration";
@@ -161,7 +162,7 @@ export default function DesignPage() {
                 orgs={sampleOrgs}
                 activeId="a"
                 onSwitch={noSwitch}
-                labels={{ label: "Switch organization", create: "Create organization" }}
+                labels={shellCopy.orgSwitcher}
               />
             }
             nav={<AppNav entityKind="property" role="owner" />}

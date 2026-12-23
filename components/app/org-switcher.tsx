@@ -2,7 +2,7 @@
 
 import { useTransition } from "react";
 import Link from "next/link";
-import { Check, ChevronsUpDown, Plus } from "lucide-react";
+import { ArrowLeftRight, Check, Loader2, Plus } from "lucide-react";
 import { cva } from "class-variance-authority";
 import {
   DropdownMenu,
@@ -29,7 +29,10 @@ const avatar = cva(
   {
     variants: {
       size: { md: "size-10 rounded-xl text-sm", sm: "size-8 rounded-lg text-xs" },
-      tone: { active: "bg-yellow text-ink", idle: "bg-gray-100 text-ink-soft" },
+      tone: {
+        active: "bg-yellow text-ink ring-1 ring-ink/10 ring-inset",
+        idle: "bg-gray-100 text-ink-soft ring-1 ring-gray-200 ring-inset",
+      },
     },
   },
 );
@@ -42,10 +45,20 @@ function OrgAvatar({ name, size, tone }: { name: string; size: "md" | "sm"; tone
   );
 }
 
+export interface OrgSwitcherLabels {
+  label: string;
+  create: string;
+  heading: string;
+  switchCue: string;
+  newCue: string;
+}
+
 /**
- * Workspace switcher (Miro's top-left board switcher): the active organization as a card (initials, name, role and
- * kind); the menu lists every organization plus "create". Switching calls `onSwitch` (a Server Action passed in by
- * the layout), which updates the user's active-org preference.
+ * Workspace switcher at the top of the sidebar: the active organization as a card (initials tile, name wrapping to
+ * two lines) with a footer strip showing your role and what the org manages, plus a worded cue, "Switch" (or "New"
+ * when you only belong to one), instead of a bare icon. The menu lists every organization with a check on the
+ * current one, then "Create". Switching calls `onSwitch` (a Server Action from the layout), which updates the user's
+ * active-org preference.
  */
 export function OrgSwitcher({
   orgs,
@@ -56,10 +69,12 @@ export function OrgSwitcher({
   orgs: readonly OrgOption[];
   activeId: string;
   onSwitch: (orgId: string) => Promise<unknown>;
-  labels: { label: string; create: string };
+  labels: OrgSwitcherLabels;
 }) {
   const [pending, startTransition] = useTransition();
   const active = orgs.find((o) => o.id === activeId) ?? orgs[0];
+  const canSwitch = orgs.length > 1;
+  const CueIcon = pending ? Loader2 : canSwitch ? ArrowLeftRight : Plus;
 
   return (
     <DropdownMenu>
@@ -68,33 +83,39 @@ export function OrgSwitcher({
         aria-busy={pending || undefined}
         disabled={pending}
         className={cn(
-          "group flex w-full items-center gap-3 rounded-2xl border border-gray-200 bg-canvas p-2.5 text-left",
-          "transition-[background-color,box-shadow,border-color] duration-150 hover:border-gray-300 hover:bg-paper hover:shadow-card",
+          "group flex w-full flex-col overflow-hidden rounded-2xl border border-gray-200 bg-paper text-left shadow-xs",
+          "transition-[box-shadow,border-color] duration-150 hover:border-gray-300 hover:shadow-card",
           "focus-visible:ring-3 focus-visible:ring-ink/30 focus-visible:outline-none",
-          "data-popup-open:border-gray-300 data-popup-open:bg-paper data-popup-open:shadow-card",
-          pending && "opacity-70",
+          "data-popup-open:border-ink/20 data-popup-open:shadow-card",
         )}
       >
-        <OrgAvatar name={active.name} size="md" tone="active" />
-        <span className="flex min-w-0 flex-1 flex-col gap-1">
-          <span className="truncate font-heading text-sm leading-tight font-bold text-ink">
+        <span className="flex items-center gap-3 p-3">
+          <OrgAvatar name={active.name} size="md" tone="active" />
+          <span className="line-clamp-2 min-w-0 flex-1 font-heading text-sm leading-snug font-bold break-words text-ink">
             {active.name}
           </span>
-          <span className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
-            <span className="rounded-full bg-paper px-2 py-0.5 font-semibold text-ink-soft ring-1 ring-gray-200 group-hover:bg-canvas">
-              {active.roleLabel}
-            </span>
-            {active.kindLabel && <span className="truncate">{active.kindLabel}</span>}
+        </span>
+        <span className="flex items-center justify-between gap-2 border-t border-gray-100 bg-canvas px-3 py-2 text-xs">
+          <span className="min-w-0 truncate text-muted-foreground">
+            <span className="font-semibold text-ink-soft">{active.roleLabel}</span>
+            {active.kindLabel && <> · {active.kindLabel}</>}
+          </span>
+          <span
+            data-slot="switch-cue"
+            className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 font-semibold text-ink transition-colors group-hover:bg-yellow-soft group-data-popup-open:bg-yellow-soft"
+          >
+            <CueIcon aria-hidden className={cn("size-3.5", pending && "motion-safe:animate-spin")} />
+            {canSwitch ? labels.switchCue : labels.newCue}
           </span>
         </span>
-        <span className="grid size-7 shrink-0 place-items-center rounded-lg text-gray-500 transition-colors group-hover:bg-gray-100 group-hover:text-ink">
-          <ChevronsUpDown className="size-4" aria-hidden />
-        </span>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="w-(--anchor-width) min-w-60 p-1.5">
+      <DropdownMenuContent align="start" className="w-(--anchor-width) min-w-64 p-1.5">
         <DropdownMenuGroup>
-          <DropdownMenuLabel className="px-2 py-1.5 text-xs font-semibold tracking-wide text-gray-500 uppercase">
-            {labels.label}
+          <DropdownMenuLabel className="flex items-center justify-between px-2 py-1.5 text-[0.6875rem] font-bold tracking-[0.08em] text-gray-500 uppercase">
+            {labels.heading}
+            <span className="rounded-full bg-gray-100 px-1.5 py-px text-[0.6875rem] tracking-normal text-ink-soft tabular-nums">
+              {orgs.length}
+            </span>
           </DropdownMenuLabel>
           {orgs.map((org) => {
             const current = org.id === activeId;

@@ -346,7 +346,7 @@ export function AllocationEditor({
             >
               {copy.cancel}
             </PillButton>
-            <PillButton size="sm" disabled={pending} onClick={() => save()}>
+            <PillButton size="sm" pending={pending} onClick={() => save()}>
               {copy.save}
             </PillButton>
           </div>

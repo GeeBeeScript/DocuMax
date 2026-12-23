@@ -101,7 +101,7 @@ export function ReasonDialog({
             <PillButton variant="ghost" size="sm" onClick={() => onOpenChange(false)} disabled={pending}>
               {labels.cancel}
             </PillButton>
-            <PillButton type="submit" size="sm" disabled={pending}>
+            <PillButton type="submit" size="sm" pending={pending}>
               {labels.confirm}
             </PillButton>
           </DialogFooter>

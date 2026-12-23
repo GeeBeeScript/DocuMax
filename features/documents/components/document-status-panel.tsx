@@ -60,7 +60,7 @@ export function DocumentStatusPanel({
       <div className="flex flex-wrap items-center gap-3">
         <StatusBadge status={status} />
         {status === "failed" && canRetry && (
-          <PillButton type="button" size="sm" variant="outline" disabled={pending} onClick={retry}>
+          <PillButton type="button" size="sm" variant="outline" pending={pending} onClick={retry}>
             <RotateCw aria-hidden /> {documentsCopy.detail.retry}
           </PillButton>
         )}

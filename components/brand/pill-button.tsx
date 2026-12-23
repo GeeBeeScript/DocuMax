@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ComponentProps } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
+import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export const pillButtonVariants = cva(
@@ -29,18 +30,35 @@ export const pillButtonVariants = cva(
 
 type Variants = VariantProps<typeof pillButtonVariants>;
 
-type ButtonProps = ComponentProps<"button"> & Variants & { href?: undefined };
+type ButtonProps = ComponentProps<"button"> &
+  Variants & {
+    href?: undefined;
+    /** Work in flight (e.g. a Server Action): shows a spinner, disables the button and sets aria-busy. */
+    pending?: boolean;
+  };
 type LinkProps = Omit<ComponentProps<typeof Link>, "href"> & Variants & { href: string };
 
 /**
  * Primary DocuMax button. Renders a Next.js <Link> when `href` is given,
  * otherwise a <button>. For dense app UI (tables, toolbars) use components/ui/button.
+ * Pass `pending` while the button's action runs so the click visibly registers.
  */
 export function PillButton(props: ButtonProps | LinkProps) {
   if (props.href !== undefined) {
     const { className, variant, size, ...rest } = props;
     return <Link className={cn(pillButtonVariants({ variant, size }), className)} {...rest} />;
   }
-  const { className, variant, size, type = "button", ...rest } = props;
-  return <button type={type} className={cn(pillButtonVariants({ variant, size }), className)} {...rest} />;
+  const { className, variant, size, type = "button", pending = false, disabled, children, ...rest } = props;
+  return (
+    <button
+      type={type}
+      className={cn(pillButtonVariants({ variant, size }), className)}
+      disabled={disabled || pending}
+      aria-busy={pending || undefined}
+      {...rest}
+    >
+      {pending && <Loader2 aria-hidden data-slot="pending-spinner" className="motion-safe:animate-spin" />}
+      {children}
+    </button>
+  );
 }

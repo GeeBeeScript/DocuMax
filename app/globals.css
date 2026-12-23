@@ -68,6 +68,27 @@
 
   /* Motion */
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Loading placeholders (components/app/skeleton.tsx): a light sweep across the block. */
+  --animate-shimmer: shimmer 1.6s ease-in-out infinite;
+
+  @keyframes shimmer {
+    to {
+      transform: translateX(100%);
+    }
+  }
+
+  /* Navigation progress bar (components/app/navigation-progress.tsx): creeps towards the end while waiting. */
+  --animate-progress-creep: progress-creep 8s cubic-bezier(0.1, 0.6, 0.2, 1) forwards;
+
+  @keyframes progress-creep {
+    from {
+      transform: scaleX(0.08);
+    }
+    to {
+      transform: scaleX(0.9);
+    }
+  }
+
   /* Decorative drift (components/motion/float.tsx). Offsets come from --float-x / --float-y. */
   --animate-float: float 6s ease-in-out infinite;
 

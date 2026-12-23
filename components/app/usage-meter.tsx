@@ -11,6 +11,7 @@ export function UsageMeter({
   label,
   caption,
   href,
+  title,
   className,
 }: {
   used: number;
@@ -21,41 +22,64 @@ export function UsageMeter({
   /** Visible text under the bar, e.g. "12 of 25". */
   caption: string;
   href?: string;
+  /** Card form (sidebar): a heading on the left and the caption on the right, above the bar. */
+  title?: string;
   className?: string;
 }) {
   const ratio = cap ? Math.min(used / cap, 1) : 0;
   const tone =
     cap == null ? "bg-ink" : ratio >= 1 ? "bg-danger" : ratio >= 0.8 ? "bg-yellow-hover" : "bg-ink";
-  const body = (
-    <>
+  const over = cap != null && ratio >= 1;
+  const bar = (
+    <div
+      role="meter"
+      aria-label={label}
+      aria-valuemin={0}
+      aria-valuemax={cap ?? used}
+      aria-valuenow={used}
+      className="h-1.5 w-full overflow-hidden rounded-full bg-gray-100"
+    >
       <div
-        role="meter"
-        aria-label={label}
-        aria-valuemin={0}
-        aria-valuemax={cap ?? used}
-        aria-valuenow={used}
-        className="h-1.5 w-full overflow-hidden rounded-full bg-gray-100"
-      >
-        <div
-          className={cn("h-full rounded-full", tone)}
-          style={{ width: `${cap == null ? 100 : ratio * 100}%` }}
-        />
-      </div>
-      <p
-        className={cn(
-          "text-xs text-muted-foreground",
-          cap != null && ratio >= 1 && "font-semibold text-danger",
-        )}
-      >
-        {caption}
-      </p>
+        className={cn("h-full rounded-full", tone)}
+        style={{ width: `${cap == null ? 100 : ratio * 100}%` }}
+      />
+    </div>
+  );
+  const captionText = (
+    <span className={cn("text-xs text-muted-foreground tabular-nums", over && "font-semibold text-danger")}>
+      {caption}
+    </span>
+  );
+  const body = title ? (
+    <>
+      <span className="flex items-baseline justify-between gap-2">
+        <span className="text-xs font-semibold text-ink-soft">{title}</span>
+        {captionText}
+      </span>
+      {bar}
+    </>
+  ) : (
+    <>
+      {bar}
+      <p className="leading-none">{captionText}</p>
     </>
   );
+  const frame = title
+    ? "flex flex-col gap-2 rounded-xl border border-gray-200 bg-canvas p-3"
+    : "flex flex-col gap-1.5";
   return href ? (
-    <Link href={href} className={cn("flex flex-col gap-1.5 rounded-lg p-2 hover:bg-gray-50", className)}>
+    <Link
+      href={href}
+      className={cn(
+        frame,
+        title ? "transition-colors hover:border-gray-300 hover:bg-paper" : "rounded-lg p-2 hover:bg-gray-50",
+        "focus-visible:ring-3 focus-visible:ring-ink/30 focus-visible:outline-none",
+        className,
+      )}
+    >
       {body}
     </Link>
   ) : (
-    <div className={cn("flex flex-col gap-1.5", className)}>{body}</div>
+    <div className={cn(frame, className)}>{body}</div>
   );
 }

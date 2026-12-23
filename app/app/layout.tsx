@@ -60,7 +60,8 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
           used={usage.documentsUsed}
           cap={usage.documentsCap}
           label={billingCopy.usage.meterLabel(usage.documentsUsed, usage.documentsCap)}
-          caption={`${billingCopy.usage.documents}: ${billingCopy.usage.of(usage.documentsUsed, usage.documentsCap)}`}
+          title={billingCopy.usage.sidebarTitle}
+          caption={billingCopy.usage.of(usage.documentsUsed, usage.documentsCap)}
           href="/app/settings/billing"
         />
       }

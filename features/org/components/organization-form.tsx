@@ -167,7 +167,7 @@ export function OrganizationForm({
       />
       <p className="-mt-4 text-xs text-muted-foreground">{copy.timezone.hint}</p>
 
-      <PillButton type="submit" size="sm" className="self-start" disabled={pending || uploading}>
+      <PillButton type="submit" size="sm" className="self-start" pending={pending || uploading}>
         {copy.save}
       </PillButton>
     </form>

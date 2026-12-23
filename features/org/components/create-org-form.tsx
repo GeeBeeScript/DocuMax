@@ -76,7 +76,7 @@ export function CreateOrgForm() {
           </p>
         )}
       </fieldset>
-      <PillButton type="submit" size="lg" disabled={pending} className="w-full">
+      <PillButton type="submit" size="lg" pending={pending} className="w-full">
         {copy.submit}
       </PillButton>
     </form>

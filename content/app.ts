@@ -28,7 +28,17 @@ export interface AppNavItem {
   iconByKind?: Record<EntityKind, LucideIcon>;
   /** Only shown to these roles (all members when omitted). */
   roles?: readonly OrgRole[];
+  /** Sidebar group (defaults to "workspace"). */
+  group?: AppNavGroup;
 }
+
+export type AppNavGroup = "workspace" | "manage";
+
+/** Sidebar group headings, in display order. */
+export const appNavGroups: { id: AppNavGroup; label: string }[] = [
+  { id: "workspace", label: "Workspace" },
+  { id: "manage", label: "Manage" },
+];
 
 export const appNav: AppNavItem[] = [
   { label: "Dashboard", href: "/app", icon: LayoutGrid },
@@ -42,16 +52,29 @@ export const appNav: AppNavItem[] = [
   { label: "Review", href: "/app/review", icon: ClipboardCheck },
   { label: "Reports", href: "/app/reports", icon: FileChartColumn },
   { label: "Import & export", href: "/app/data", icon: ArrowDownUp },
-  { label: "Team", href: "/app/settings/members", icon: Users },
-  { label: "Organization", href: "/app/settings/organization", icon: Settings, roles: ["owner", "admin"] },
+  { label: "Team", href: "/app/settings/members", icon: Users, group: "manage" },
+  {
+    label: "Organization",
+    href: "/app/settings/organization",
+    icon: Settings,
+    roles: ["owner", "admin"],
+    group: "manage",
+  },
   {
     label: "Review settings",
     href: "/app/settings/review",
     icon: SlidersHorizontal,
     roles: ["owner", "admin"],
+    group: "manage",
   },
-  { label: "Audit log", href: "/app/settings/audit", icon: History, roles: ["owner", "admin"] },
-  { label: "Billing", href: "/app/settings/billing", icon: CreditCard, roles: ["owner"] },
+  {
+    label: "Audit log",
+    href: "/app/settings/audit",
+    icon: History,
+    roles: ["owner", "admin"],
+    group: "manage",
+  },
+  { label: "Billing", href: "/app/settings/billing", icon: CreditCard, roles: ["owner"], group: "manage" },
 ];
 
 export const roleMeta: Record<OrgRole, { label: string; description: string }> = {
@@ -66,7 +89,15 @@ export const roleMeta: Record<OrgRole, { label: string; description: string }> =
 };
 
 export const shellCopy = {
-  orgSwitcher: { label: "Switch organization", create: "Create organization" },
+  orgSwitcher: {
+    label: "Switch organization",
+    create: "Create organization",
+    /** Menu heading. */
+    heading: "Your organizations",
+    /** Visible cue on the switcher card: "Switch" when there's somewhere to go, else "New". */
+    switchCue: "Switch",
+    newCue: "New",
+  },
   userMenu: { label: "Account menu", logOut: "Log out" },
   openNav: "Open navigation",
   /** Top bar: plan chip, review inbox, upload and help. */
@@ -82,6 +113,24 @@ export const shellCopy = {
   },
   upload: "Upload",
   help: { label: "Help and support" },
+  /** Screen-reader text while a page loads (route loading.tsx files). */
+  loading: {
+    dashboard: "Loading your dashboard…",
+    documents: "Loading documents…",
+    document: "Loading the document…",
+    entities: "Loading your list…",
+    entity: "Loading details…",
+    review: "Loading the review queue…",
+    reviewItem: "Loading the record…",
+    reports: "Loading reports…",
+    data: "Loading import and export…",
+    settings: "Loading settings…",
+    members: "Loading your team…",
+    audit: "Loading the audit log…",
+    billing: "Loading plan and billing…",
+    checkout: "Opening secure checkout…",
+    generic: "Loading…",
+  },
 };
 
 export const dashboardCopy = {
@@ -846,6 +895,8 @@ export const billingCopy = {
   paymentFailed: "Your last payment failed. Update your card to keep your plan.",
   usage: {
     title: "This month",
+    /** Sidebar usage card heading. */
+    sidebarTitle: "Documents this month",
     documents: "Documents",
     seats: "Seats",
     of: (used: number, cap: number | null) =>

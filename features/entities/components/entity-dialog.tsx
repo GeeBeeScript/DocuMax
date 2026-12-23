@@ -121,7 +121,7 @@ export function EntityDialog({
             <PillButton type="button" variant="ghost" size="sm" onClick={() => onOpenChange(false)}>
               {copy.cancel}
             </PillButton>
-            <PillButton type="submit" size="sm" disabled={pending}>
+            <PillButton type="submit" size="sm" pending={pending}>
               {copy.save}
             </PillButton>
           </DialogFooter>

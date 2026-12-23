@@ -1,5 +1,6 @@
+import { appNav, shellCopy } from "@/content/app";
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { Inbox } from "lucide-react";
 import { AppNav } from "./app-nav";
 import { AppSidebar } from "./app-sidebar";
@@ -115,6 +116,19 @@ describe("AppNav", () => {
     render(<AppNav entityKind="property" role="admin" />);
     expect(screen.getByRole("link", { name: "Audit log" })).toBeInTheDocument();
   });
+
+  it("groups daily work and management under labelled lists, dropping empty groups", () => {
+    const { unmount } = render(<AppNav entityKind="property" role="owner" />);
+    const workspace = screen.getByRole("list", { name: "Workspace" });
+    const manage = screen.getByRole("list", { name: "Manage" });
+    expect(within(workspace).getByRole("link", { name: "Documents" })).toBeInTheDocument();
+    expect(within(manage).getByRole("link", { name: "Billing" })).toBeInTheDocument();
+    expect(within(workspace).queryByRole("link", { name: "Team" })).toBeNull();
+    unmount();
+    const onlyWork = appNav.filter((item) => (item.group ?? "workspace") === "workspace");
+    render(<AppNav entityKind="property" role="owner" items={onlyWork} />);
+    expect(screen.queryByRole("list", { name: "Manage" })).toBeNull();
+  });
 });
 
 describe("OrgSwitcher", () => {
@@ -122,7 +136,7 @@ describe("OrgSwitcher", () => {
     { id: "a", name: "Alpha PM", roleLabel: "Owner", kindLabel: "Properties" },
     { id: "b", name: "Beta Trades", roleLabel: "Viewer" },
   ];
-  const labels = { label: "Switch organization", create: "Create organization" };
+  const labels = shellCopy.orgSwitcher;
 
   it("shows the active org and switches to another", async () => {
     const onSwitch = vi.fn().mockResolvedValue({ ok: true });
@@ -130,11 +144,20 @@ describe("OrgSwitcher", () => {
     const trigger = screen.getByRole("button", { name: "Switch organization" });
     expect(trigger).toHaveTextContent("Alpha PM");
     expect(trigger).toHaveTextContent("AP"); // initials avatar
-    expect(trigger).toHaveTextContent("Properties");
+    expect(trigger).toHaveTextContent("Owner · Properties"); // footer strip: role and kind
+    expect(trigger.querySelector("[data-slot=switch-cue]")).toHaveTextContent(labels.switchCue);
     fireEvent.click(trigger);
+    expect(await screen.findByText(labels.heading)).toBeInTheDocument();
+    expect(await screen.findByRole("menuitem", { name: /Alpha PM/ })).toHaveTextContent("Owner · Properties");
     fireEvent.click(await screen.findByRole("menuitem", { name: /Beta Trades/ }));
     await waitFor(() => expect(onSwitch).toHaveBeenCalledWith("b"));
     expect(screen.queryByRole("menuitem", { name: /Alpha PM/ })).toBeNull(); // menu closed
+  });
+
+  it("cues 'New' instead of 'Switch' when there is only one organization", () => {
+    render(<OrgSwitcher orgs={orgs.slice(0, 1)} activeId="a" onSwitch={vi.fn()} labels={labels} />);
+    const trigger = screen.getByRole("button", { name: "Switch organization" });
+    expect(trigger.querySelector("[data-slot=switch-cue]")).toHaveTextContent(labels.newCue);
   });
 
   it("offers creating another organization", async () => {

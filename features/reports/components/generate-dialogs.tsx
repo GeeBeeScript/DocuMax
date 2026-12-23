@@ -70,7 +70,7 @@ function GenerateDialog({
             <PillButton variant="ghost" size="sm" onClick={() => onOpenChange(false)} disabled={pending}>
               {copy.cancel}
             </PillButton>
-            <PillButton type="submit" size="sm" disabled={pending}>
+            <PillButton type="submit" size="sm" pending={pending}>
               {copy.generate}
             </PillButton>
           </DialogFooter>

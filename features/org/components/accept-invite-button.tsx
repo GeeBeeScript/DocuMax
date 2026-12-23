@@ -15,7 +15,7 @@ export function AcceptInviteButton({ token }: { token: string }) {
       <PillButton
         type="button"
         size="lg"
-        disabled={pending}
+        pending={pending}
         className="w-full"
         onClick={() =>
           startTransition(async () => {

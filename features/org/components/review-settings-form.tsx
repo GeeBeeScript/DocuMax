@@ -73,7 +73,7 @@ export function ReviewSettingsForm({
           </p>
         </div>
       </div>
-      <PillButton type="submit" size="sm" className="self-start" disabled={pending}>
+      <PillButton type="submit" size="sm" className="self-start" pending={pending}>
         {copy.save}
       </PillButton>
     </form>

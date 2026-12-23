@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Noto_Sans, Plus_Jakarta_Sans } from "next/font/google";
+import { Suspense } from "react";
+import { NavigationProgress } from "@/components/app/navigation-progress";
 import { MotionProvider } from "@/components/motion/motion-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { siteConfig } from "@/content/site";
@@ -39,6 +41,10 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${display.variable} ${body.variable}`}>
       <body>
+        {/* useSearchParams needs a Suspense boundary so static pages stay static. */}
+        <Suspense fallback={null}>
+          <NavigationProgress />
+        </Suspense>
         <MotionProvider>{children}</MotionProvider>
         <Toaster theme="light" position="bottom-right" />
       </body>

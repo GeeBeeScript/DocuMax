@@ -53,7 +53,7 @@ export function BulkApproveButton({ recordIds }: { recordIds: readonly string[] 
             <PillButton variant="ghost" size="sm" onClick={() => setOpen(false)} disabled={pending}>
               {copy.cancel}
             </PillButton>
-            <PillButton size="sm" onClick={confirm} disabled={pending}>
+            <PillButton size="sm" onClick={confirm} pending={pending}>
               {copy.confirm}
             </PillButton>
           </DialogFooter>

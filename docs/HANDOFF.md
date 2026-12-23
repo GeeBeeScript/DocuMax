@@ -116,6 +116,17 @@ and `AI_PROVIDER=openrouter` in `.env.local` (costs money per document; `npm run
 
 Newest first. One entry per session: date, what changed (commits), test results, anything left half-done.
 
+- 2026-12-23 - local session: Paddle live test, app shell, loading states, styling pass.
+  - Live go-live test passed: $0 checkout with a one-off 100% code → webhooks 200 (IP allowlist works with real
+    Paddle) → Pro; upgrade to Business (`do_not_bill`), cancel at period end, immediate cancel → Free. Code archived,
+    test subscription cancelled.
+  - Open for the owner: live tax mode is `exclusive` while sandbox is `location`; decide whether to align them.
+  - Plan celebration on checkout success (confetti, unlocked features), top bar items (section title, plan chip,
+    review inbox, help, upload) (45c4485).
+  - Loading states everywhere: route `loading.tsx` skeletons, top progress bar, `PillButton pending` on action
+    buttons. Org switcher redesigned (no chevrons; role · kind strip and a "Switch" cue), nav grouped into
+    Workspace / Manage, usage card in the sidebar footer, page header keeps actions on the title row.
+
 - 2026-12-22 - local session: Paddle go-live migration check (c3f9944).
   - Audit sandbox vs live: catalog identical (1 product, 4 prices; no discounts in sandbox), live client token,
     live key, one live webhook (secret matches `app.env`), payment link on the apex. Nothing recreated or deleted.

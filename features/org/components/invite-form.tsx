@@ -72,7 +72,7 @@ export function InviteForm() {
           options={roleOptions(INVITABLE_ROLES)}
           {...form.register("role")}
         />
-        <PillButton type="submit" size="sm" disabled={pending} className="h-10 sm:mt-6">
+        <PillButton type="submit" size="sm" pending={pending} className="h-10 sm:mt-6">
           {copy.submit}
         </PillButton>
       </form>

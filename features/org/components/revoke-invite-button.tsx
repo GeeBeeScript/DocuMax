@@ -13,7 +13,7 @@ export function RevokeInviteButton({ inviteId, email }: { inviteId: string; emai
       type="button"
       size="sm"
       variant="ghost"
-      disabled={pending}
+      pending={pending}
       aria-label={`${membersCopy.actions.revoke} invite for ${email}`}
       onClick={() =>
         startTransition(async () => {

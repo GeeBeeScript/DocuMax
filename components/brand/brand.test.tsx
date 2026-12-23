@@ -25,6 +25,28 @@ describe("PillButton", () => {
     expect(link).toHaveAttribute("href", "/pricing");
     expect(link.className).toContain("bg-yellow");
   });
+
+  it("shows a spinner, disables and marks busy while pending", () => {
+    const { rerender } = render(<PillButton>Save</PillButton>);
+    const btn = screen.getByRole("button", { name: "Save" });
+    expect(btn).toBeEnabled();
+    expect(btn).not.toHaveAttribute("aria-busy");
+    expect(btn.querySelector("[data-slot=pending-spinner]")).toBeNull();
+
+    rerender(<PillButton pending>Save</PillButton>);
+    expect(btn).toBeDisabled();
+    expect(btn).toHaveAttribute("aria-busy", "true");
+    expect(btn.querySelector("[data-slot=pending-spinner]")).not.toBeNull();
+  });
+
+  it("stays disabled when disabled even if not pending", () => {
+    render(
+      <PillButton disabled pending={false}>
+        Delete
+      </PillButton>,
+    );
+    expect(screen.getByRole("button", { name: "Delete" })).toBeDisabled();
+  });
 });
 
 describe("StickyNote", () => {

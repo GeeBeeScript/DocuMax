@@ -224,7 +224,7 @@ export function ImportWizard({
       )}
 
       <div className="flex gap-2">
-        <PillButton size="sm" disabled={pending} onClick={start}>
+        <PillButton size="sm" pending={pending} onClick={start}>
           {copy.start}
         </PillButton>
         <PillButton variant="ghost" size="sm" disabled={pending} onClick={reset}>

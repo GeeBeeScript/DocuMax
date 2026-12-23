@@ -34,12 +34,15 @@ export function PlanPicker({
   const [interval, setInterval] = useState<BillingInterval>("monthly");
   const [currency, setCurrency] = useDisplayCurrency(rates);
   const [pending, startTransition] = useTransition();
-  const go = (action: () => ReturnType<typeof openBillingPortal>) =>
+  const [clicked, setClicked] = useState<PlanId | null>(null);
+  const go = (id: PlanId, action: () => ReturnType<typeof openBillingPortal>) => {
+    setClicked(id);
     startTransition(async () => {
       const result = await action();
       if (result.ok) window.location.assign(result.data.url);
       else toast.error(result.error);
     });
+  };
   const rank = (id: PlanId) => ORDER.indexOf(id);
 
   return (
@@ -120,7 +123,8 @@ export function PlanPicker({
                     <PillButton
                       size="sm"
                       disabled={pending}
-                      onClick={() => go(() => startCheckout({ plan: id, interval }))}
+                      pending={pending && clicked === id}
+                      onClick={() => go(id, () => startCheckout({ plan: id, interval }))}
                     >
                       {!isCurrent
                         ? rank(id) > rank(current)
@@ -154,7 +158,7 @@ export function ManageBillingButton() {
     <PillButton
       variant="outline"
       size="sm"
-      disabled={pending}
+      pending={pending}
       onClick={() =>
         startTransition(async () => {
           const result = await openBillingPortal();

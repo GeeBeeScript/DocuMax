@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState, useTransition, type ReactNode } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { ArrowLeft, ChevronLeft, ChevronRight, Keyboard } from "lucide-react";
@@ -46,6 +45,8 @@ export interface ReviewNav {
 const copy = reviewCopy.item;
 const f = documentsCopy.record.fields;
 const dateTime = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeStyle: "short" });
+
+type ReviewAction = "correct" | "approve" | "reject" | "reopen";
 
 type FieldKind = "text" | "date" | "money" | "number" | "currency" | "select";
 interface FieldSpec {
@@ -97,6 +98,8 @@ export function ReviewWorkspace({
   const router = useRouter();
   const [draft, setDraft] = useState<Draft>(() => toDraft(record, lineItems));
   const [pending, startTransition] = useTransition();
+  /** Which decision is running, so only its button shows the spinner. */
+  const [inFlight, setInFlight] = useState<ReviewAction | null>(null);
   const [dialog, setDialog] = useState<"reject" | "approve" | null>(null);
   const [dialogError, setDialogError] = useState<string | null>(null);
   const [showHelp, setShowHelp] = useState(false);
@@ -168,12 +171,13 @@ export function ReviewWorkspace({
     }
   };
 
-  const submit = (action: "correct" | "approve" | "reject" | "reopen", reason?: string) => {
+  const submit = (action: ReviewAction, reason?: string) => {
     if (action !== "reopen" && parseErrors.length) {
       toast.error(copy.actions.fixErrors);
       focusField(parseErrors[0]);
       return;
     }
+    setInFlight(action);
     startTransition(async () => {
       const result = await reviewRecord({
         recordId: record.id,
@@ -346,6 +350,7 @@ export function ReviewWorkspace({
                     <PillButton
                       variant="outline"
                       size="sm"
+                      pending={pending && inFlight === "reopen"}
                       disabled={pending}
                       onClick={() => submit("reopen")}
                     >
@@ -438,13 +443,24 @@ export function ReviewWorkspace({
                 >
                   {changeCount > 0 ? copy.actions.unsaved(changeCount) : null}
                 </span>
-                <PillButton type="submit" variant="outline" size="sm" disabled={pending || changeCount === 0}>
+                <PillButton
+                  type="submit"
+                  variant="outline"
+                  size="sm"
+                  disabled={pending || changeCount === 0}
+                  pending={pending && inFlight === "correct"}
+                >
                   {copy.actions.save}
                 </PillButton>
                 <PillButton variant="ghost" size="sm" disabled={pending} onClick={reject}>
                   {copy.actions.reject} <Kbd className="hidden sm:inline-flex">R</Kbd>
                 </PillButton>
-                <PillButton size="sm" disabled={pending} onClick={approve}>
+                <PillButton
+                  size="sm"
+                  disabled={pending}
+                  pending={pending && inFlight === "approve" && !dialog}
+                  onClick={approve}
+                >
                   {copy.actions.approve}{" "}
                   <Kbd className="hidden border-ink-soft bg-ink-soft text-paper sm:inline-flex">A</Kbd>
                 </PillButton>
